@@ -5,10 +5,10 @@
   <p>The best solution for one-stop projection integration of the Minecraft Bedrock Server.</p>
 
   <p>
-    <img src="https://img.shields.io/badge/release-v4.0.0-4c8bf5?style=flat-square" alt="LitematicaBE v4.0.0">
-    <img src="https://img.shields.io/badge/Minecraft%20Bedrock-1.21.132-62b47a?style=flat-square" alt="Minecraft Bedrock 1.21.132">
-    <img src="https://img.shields.io/badge/LeviLamina-1.9.9-7b68ee?style=flat-square" alt="LeviLamina 1.9.9">
-    <img src="https://img.shields.io/badge/HologramLib-21.132.1-ffb300?style=flat-square" alt="HologramLib 21.132.1">
+    <img src="https://img.shields.io/badge/release-v26.60.1-4c8bf5?style=flat-square" alt="LitematicaBE v26.60.1">
+    <img src="https://img.shields.io/badge/Minecraft%20Bedrock-1.26.60-62b47a?style=flat-square" alt="Minecraft Bedrock 1.26.60">
+    <img src="https://img.shields.io/badge/LeviLamina-26.60-7b68ee?style=flat-square" alt="LeviLamina 26.60">
+    <img src="https://img.shields.io/badge/HologramLib-26.60.8-ffb300?style=flat-square" alt="HologramLib 26.60.8">
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL 3.0-blue?style=flat-square" alt="AGPL-3.0 license"></a>
   </p>
 
@@ -55,7 +55,7 @@ LitematicaBE 是一个面向基岩版（BDS + LeviLamina）服务端的投影集
     lip install github.com/copper-lamp/LitematicaBE
     ```
 
-    插件会安装到 `plugins/LitematicaBE/`，BP/RP 分别安装到 `behavior_packs/` 与 `resource_packs/`。
+    插件会安装到 `mods/LitematicaBE/`，BP/RP 分别安装到 `behavior_packs/` 与 `resource_packs/`。
 
 3. **启用扩展包**：把 BP/RP 的头 `pack_id` 与 `version` 写入 `worlds/<世界名>/world_behavior_packs.json` 和 `world_resource_packs.json`（或在存档中设置启用后上传存档至服务端），然后重启服务器。
 
@@ -67,13 +67,13 @@ LitematicaBE 是一个面向基岩版（BDS + LeviLamina）服务端的投影集
 
 4. 上传结构或投影文件：
 
-   - 服务器管理员：把需要加载的文件手动放入 `plugins/LitematicaBE/schematics/`
+   - 服务器管理员：把需要加载的文件手动放入 `mods/LitematicaBE/schematics/`
    - 普通玩家：访问本插件提供的上传站地址并上传你的文件（见[使用指南](#网页上传投影结构文件)）
 
 指定版本安装（推荐锁定版本）：
 
 ```shell
-lip install github.com/copper-lamp/LitematicaBE@4.0.0
+lip install github.com/copper-lamp/LitematicaBE@26.60.1
 ```
 
 升级用 `lip update github.com/copper-lamp/LitematicaBE`。
@@ -82,9 +82,9 @@ lip install github.com/copper-lamp/LitematicaBE@4.0.0
 
 | 组件 | 版本 |
 | ---- | ---- |
-| Minecraft Bedrock Server | 1.21.13X |
-| LeviLamina | 1.9.9 |
-| HologramLib | 21.132.1 |
+| Minecraft Bedrock Server | 1.26.60.x |
+| LeviLamina | 26.60.x |
+| HologramLib | 26.60.8 |
 
 - 当前正在积极推进各版本适配中，如若存在兼容问题，请向我们反馈您的服务器游戏版本以优先适配。
 
@@ -151,7 +151,7 @@ lip install github.com/copper-lamp/LitematicaBE@4.0.0
 
 ### 加载与放置投影
 
-1. 把 `.litematic` 或 `.mcstructure` 文件放进 `plugins/LitematicaBE/schematics/`（首次启动自动创建该目录）。
+1. 把 `.litematic` 或 `.mcstructure` 文件放进 `mods/LitematicaBE/schematics/`（首次启动自动创建该目录）。
 2. 游戏内执行 `/lit load <文件名>`（可省略扩展名；忽略大小写）。
 
 ```text
@@ -163,8 +163,8 @@ lip install github.com/copper-lamp/LitematicaBE@4.0.0
 服务器启动时插件在 `127.0.0.1:8686` 拉起一个轻量 HTTP 上传页：
 
 1. 打开 `http:// <服务器IP地址> :8686/`（非公网 IP 服务器需自行设置反代）；
-2. 令牌储存在 `plugins/LitematicaBE/config/upload.json` 的 `token`（首次启动自动生成）；
-3. 浏览器打开地址，选择上传 `.litematic` / `.mcstructure`，文件自动落盘到 `plugins/LitematicaBE/schematics/`；
+2. 令牌储存在 `mods/LitematicaBE/config/upload.json` 的 `token`（首次启动自动生成）；
+3. 浏览器打开地址，选择上传 `.litematic` / `.mcstructure`，文件自动落盘到 `mods/LitematicaBE/schematics/`；
 4. 回到游戏加载对应投影即可；
 5. 单文件默认上限 64 MB（`maxSizeMb` 可调）。
 
@@ -252,10 +252,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\update.ps1 -ServerRoot
 
 | 内容 | 目标位置 | 覆盖方式 |
 | ---- | ---- | ---- |
-| `bin/LitematicaBE/*` | `plugins/LitematicaBE/` | 就地覆盖，保留 `config/`、`data/` |
+| `bin/LitematicaBE/*` | `mods/LitematicaBE/` | 就地覆盖，保留 `config/`、`data/` |
 | `resources/addon/LitematicaBE_BP` | `behavior_packs/LitematicaBE_BP/` | 清空重写 |
 | `resources/addon/LitematicaBE_RP` | `resource_packs/LitematicaBE_RP/` | 清空重写 |
-| HologramLib 插件（前置） | `plugins/HologramLib/` | 不含，需自行安装 |
+| HologramLib 插件（前置） | `mods/HologramLib/` | 不含，需自行安装 |
 
 ## 目录结构
 

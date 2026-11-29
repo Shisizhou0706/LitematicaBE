@@ -4,10 +4,10 @@
   <p><strong>The best solution for one-stop schematic integration on Minecraft Bedrock servers</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/release-v4.0.0-4c8bf5?style=flat-square" alt="LitematicaBE v4.0.0">
-    <img src="https://img.shields.io/badge/Minecraft%20Bedrock-1.21.132-62b47a?style=flat-square" alt="Minecraft Bedrock 1.21.132">
-    <img src="https://img.shields.io/badge/LeviLamina-1.9.9-7b68ee?style=flat-square" alt="LeviLamina 1.9.9">
-    <img src="https://img.shields.io/badge/HologramLib-21.132.1-ffb300?style=flat-square" alt="HologramLib 21.132.1">
+    <img src="https://img.shields.io/badge/release-v26.60.1-4c8bf5?style=flat-square" alt="LitematicaBE v26.60.1">
+    <img src="https://img.shields.io/badge/Minecraft%20Bedrock-1.26.60-62b47a?style=flat-square" alt="Minecraft Bedrock 1.26.60">
+    <img src="https://img.shields.io/badge/LeviLamina-26.60-7b68ee?style=flat-square" alt="LeviLamina 26.60">
+    <img src="https://img.shields.io/badge/HologramLib-26.60.8-ffb300?style=flat-square" alt="HologramLib 26.60.8">
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL 3.0-blue?style=flat-square" alt="AGPL-3.0 license"></a>
   </p>
 
@@ -54,7 +54,7 @@ LitematicaBE is a schematic integration add-on for Bedrock Dedicated Server (BDS
     lip install github.com/copper-lamp/LitematicaBE
     ```
 
-    The add-on installs to `plugins/LitematicaBE/`, and the BP/RP install to `behavior_packs/` and `resource_packs/` respectively.
+    The add-on installs to `mods/LitematicaBE/`, and the BP/RP install to `behavior_packs/` and `resource_packs/` respectively.
 
 3. **Enable the add-on packs**: write the `pack_id` and `version` from the BP/RP headers into `worlds/<world name>/world_behavior_packs.json` and `world_resource_packs.json` (or enable them in a world on the client and upload that world to the server), then restart the server.
 
@@ -66,13 +66,13 @@ LitematicaBE is a schematic integration add-on for Bedrock Dedicated Server (BDS
 
 4. Upload schematics or structure files:
 
-   - Server admins: drop the files you want to load into `plugins/LitematicaBE/schematics/` manually
+   - Server admins: drop the files you want to load into `mods/LitematicaBE/schematics/` manually
    - Regular players: open the upload site this add-on provides and upload your files (see [Uploading schematic/structure files through the web](#uploading-schematicstructure-files-through-the-web))
 
 Install a specific version (pinning is recommended):
 
 ```shell
-lip install github.com/copper-lamp/LitematicaBE@4.0.0
+lip install github.com/copper-lamp/LitematicaBE@26.60.1
 ```
 
 To upgrade, run `lip update github.com/copper-lamp/LitematicaBE`.
@@ -81,9 +81,9 @@ To upgrade, run `lip update github.com/copper-lamp/LitematicaBE`.
 
 | Component | Version |
 | ---- | ---- |
-| Minecraft Bedrock Server | 1.21.13X |
-| LeviLamina | 1.9.9 |
-| HologramLib | 21.132.1 |
+| Minecraft Bedrock Server | 1.26.60.x |
+| LeviLamina | 26.60.x |
+| HologramLib | 26.60.8 |
 
 - Version support is being actively expanded. If you run into a compatibility problem, tell us your server's game version and we will prioritise it.
 
@@ -151,7 +151,7 @@ To upgrade, run `lip update github.com/copper-lamp/LitematicaBE`.
 
 ### Loading and Placing Schematics
 
-1. Put the `.litematic` or `.mcstructure` files into `plugins/LitematicaBE/schematics/` (the folder is created automatically on first launch).
+1. Put the `.litematic` or `.mcstructure` files into `mods/LitematicaBE/schematics/` (the folder is created automatically on first launch).
 2. Run `/lit load <file name>` in game (the extension can be omitted; case-insensitive).
 
 ```text
@@ -163,8 +163,8 @@ To upgrade, run `lip update github.com/copper-lamp/LitematicaBE`.
 On server startup the add-on spins up a lightweight HTTP upload page at `127.0.0.1:8686`:
 
 1. Open `http://<server IP>:8686/` (servers without a public IP need a reverse proxy set up yourself);
-2. The token is stored in `token` in `plugins/LitematicaBE/config/upload.json` (generated automatically on first launch);
-3. Open the address in a browser and select the `.litematic` / `.mcstructure` file to upload — it is written to `plugins/LitematicaBE/schematics/` automatically;
+2. The token is stored in `token` in `mods/LitematicaBE/config/upload.json` (generated automatically on first launch);
+3. Open the address in a browser and select the `.litematic` / `.mcstructure` file to upload — it is written to `mods/LitematicaBE/schematics/` automatically;
 4. Go back in game and load the schematic;
 5. The default per-file limit is 64 MB (`maxSizeMb` is adjustable).
 
@@ -252,10 +252,10 @@ Handled by `tools/deploy.ps1` (called automatically by `update.ps1`):
 
 | Contents | Destination | Overwrite policy |
 | ---- | ---- | ---- |
-| `bin/LitematicaBE/*` | `plugins/LitematicaBE/` | Overwritten in place, `config/` and `data/` preserved |
+| `bin/LitematicaBE/*` | `mods/LitematicaBE/` | Overwritten in place, `config/` and `data/` preserved |
 | `resources/addon/LitematicaBE_BP` | `behavior_packs/LitematicaBE_BP/` | Wiped and rewritten |
 | `resources/addon/LitematicaBE_RP` | `resource_packs/LitematicaBE_RP/` | Wiped and rewritten |
-| HologramLib add-on (dependency) | `plugins/HologramLib/` | Not included — install it yourself |
+| HologramLib add-on (dependency) | `mods/HologramLib/` | Not included — install it yourself |
 
 ## Repository Layout
 

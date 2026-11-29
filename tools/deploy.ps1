@@ -6,7 +6,7 @@
     Copies the built mod, the ghost-block behavior/resource packs and the bundled
     holo_core.dll next to the plugin, then checks the HologramLib prerequisite.
 
-      bin/LitematicaBE                 -> plugins/LitematicaBE
+      bin/LitematicaBE                 -> mods/LitematicaBE
       resources/addon/LitematicaBE_BP  -> behavior_packs/LitematicaBE_BP
       resources/addon/LitematicaBE_RP  -> resource_packs/LitematicaBE_RP
 
@@ -64,10 +64,10 @@ if ($null -eq $launcher) {
 Write-Ok "root      : $ServerRoot"
 Write-Ok "launcher  : $launcher"
 
-if (Test-Path (Join-Path $ServerRoot 'plugins\LeviLamina\LeviLamina.dll')) {
+if (Test-Path (Join-Path $ServerRoot 'mods\LeviLamina\LeviLamina.dll')) {
     Write-Ok 'LeviLamina: present'
 } else {
-    Write-Warn2 'plugins\LeviLamina\LeviLamina.dll not found - install LeviLamina first.'
+    Write-Warn2 'mods\LeviLamina\LeviLamina.dll not found - install LeviLamina first.'
 }
 
 # ------------------------------------------------------------ running server?
@@ -104,7 +104,7 @@ Write-Ok 'addons    : BP + RP'
 # place. The packs are wiped and rewritten so leftovers from the old LSE-based
 # packs cannot survive.
 $targets = @(
-    @{ Source = $buildDir; Target = (Join-Path $ServerRoot 'plugins\LitematicaBE'); Label = 'plugin'; Wipe = $false },
+    @{ Source = $buildDir; Target = (Join-Path $ServerRoot 'mods\LitematicaBE'); Label = 'plugin'; Wipe = $false },
     @{ Source = $bpSource; Target = (Join-Path $ServerRoot 'behavior_packs\LitematicaBE_BP'); Label = 'BP'; Wipe = $true },
     @{ Source = $rpSource; Target = (Join-Path $ServerRoot 'resource_packs\LitematicaBE_RP'); Label = 'RP'; Wipe = $true }
 )
@@ -143,7 +143,7 @@ foreach ($item in $targets) {
 # --------------------------------------------------------------- prerequisites
 Write-Step 'Checking prerequisites'
 
-$hologramLibDir = Join-Path $ServerRoot 'plugins\HologramLib'
+$hologramLibDir = Join-Path $ServerRoot 'mods\HologramLib'
 if (Test-Path (Join-Path $hologramLibDir 'HologramLib.dll')) {
     try {
         $manifest = Get-Content (Join-Path $hologramLibDir 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -152,10 +152,10 @@ if (Test-Path (Join-Path $hologramLibDir 'HologramLib.dll')) {
         Write-Warn2 'HologramLib present, but manifest.json could not be parsed.'
     }
 } else {
-    Write-Warn2 'HologramLib missing under plugins\HologramLib - /lit probe will report "none".'
+    Write-Warn2 'HologramLib missing under mods\HologramLib - /lit probe will report "none".'
 }
 
-$bundledCore = Join-Path $ServerRoot 'plugins\LitematicaBE\holo_core.dll'
+$bundledCore = Join-Path $ServerRoot 'mods\LitematicaBE\holo_core.dll'
 if (Test-Path $bundledCore) { Write-Ok "batch encoder: $bundledCore" } else { Write-Warn2 'holo_core.dll missing - batch path falls back to per-cell.' }
 
 # ------------------------------------------------------------ world pack hints

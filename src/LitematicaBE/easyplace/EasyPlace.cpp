@@ -16,6 +16,7 @@
 #include "mc/world/item/ItemStack.h"
 #include "mc/world/item/ItemUseMethod.h"
 #include "mc/world/item/ItemUsedOnEventContext.h"
+#include "mc/world/item/HandSlot.h"
 #include "mc/world/level/BlockPos.h"
 #include "mc/world/level/BlockSource.h"
 #include "mc/world/level/GameType.h"
@@ -145,7 +146,8 @@ void settlePlayer(::Player& player, std::vector<Pending> const& items) {
 
         // 1) 先退错物品：失败/部分成功就只按实际退到的数量扣料
         int const   wantRefund = std::min(need, available);
-        ::ItemStack refund{*p.carriedItem, wantRefund, p.carriedAux, nullptr};
+        ::ItemStack refund{};
+        refund.reinit(*p.carriedItem, wantRefund, p.carriedAux);
         (void)inv.addItem(refund);
         int const refunded = wantRefund - (refund.isNull() ? 0 : static_cast<int>(refund.mCount));
         if (refunded <= 0) {
@@ -160,10 +162,11 @@ void settlePlayer(::Player& player, std::vector<Pending> const& items) {
 
         // 3) 没扣够（背包在两次遍历之间变了）：把多退的那部分收回去，保持守恒
         if (remaining > 0) {
-            ::ItemStack undo{*p.carriedItem, remaining, p.carriedAux, nullptr};
+            ::ItemStack undo{};
+            undo.reinit(*p.carriedItem, remaining, p.carriedAux);
             for (int i = 0; i < size && !undo.isNull() && undo.mCount > 0; ++i) {
                 auto const& stack = inv.getItem(i);
-                if (stack.isNull() || stack.getItem() != p.carriedItem) {
+                if (stack.isNull() || stack.mItem.get() != p.carriedItem) {
                     continue;
                 }
                 int const have = static_cast<int>(stack.mCount);
@@ -354,12 +357,12 @@ LL_TYPE_INSTANCE_HOOK(
         tCtx.slot   = player->getSelectedItemSlot();
         // `instance` 在某些服务端调用链里可能是空栈（或不是手上的那一栈），那种情况下用 `getCarriedItem()` 兜底，否则物品会计会拿不到「被扣的是哪个物品」。
         if (!instance.isNull()) {
-            tCtx.carriedItem = instance.getItem();
+            tCtx.carriedItem = instance.mItem.get();
             tCtx.carriedAux  = instance.mAuxValue;
         } else {
             auto const& carried = player->getCarriedItem();
             if (!carried.isNull()) {
-                tCtx.carriedItem = carried.getItem();
+                tCtx.carriedItem = carried.mItem.get();
                 tCtx.carriedAux  = carried.mAuxValue;
             }
         }
@@ -399,10 +402,9 @@ LL_TYPE_INSTANCE_HOOK(
     ::InteractionResult,
     ::ItemStack&             item,
     ::Actor&                 entity,
-    int                      x,
-    int                      y,
-    int                      z,
+    ::BlockPos const&        pos,
     uchar                    face,
+    ::HandSlot               handSlot,
     ::Vec3 const&            clickPos,
     ::ItemUsedOnEventContext ctx
 ) {
@@ -417,9 +419,9 @@ LL_TYPE_INSTANCE_HOOK(
     // 必须在设置 tCtx 之前返回，否则残留的上下文会让后续 $(setBlock) 误判成本次放置。
     if (player != nullptr) {
         if (auto const& interceptor = gInterceptor; interceptor != nullptr) {
-            if (interceptor(*player, item, ::BlockPos{x, y, z}, face)) {
+            if (interceptor(*player, item, pos, face)) {
                 tCtx = saved;
-                return ::InteractionResult{::InteractionResult::Result::Success};
+                return ::InteractionResult{true, false};
             }
         }
     }
@@ -429,18 +431,18 @@ LL_TYPE_INSTANCE_HOOK(
         tCtx.player = player;
         tCtx.slot   = player->getSelectedItemSlot();
         if (!item.isNull()) {
-            tCtx.carriedItem = item.getItem();
+            tCtx.carriedItem = item.mItem.get();
             tCtx.carriedAux  = item.mAuxValue;
         } else {
             auto const& carried = player->getCarriedItem();
             if (!carried.isNull()) {
-                tCtx.carriedItem = carried.getItem();
+                tCtx.carriedItem = carried.mItem.get();
                 tCtx.carriedAux  = carried.mAuxValue;
             }
         }
     }
 
-    auto const result = origin(item, entity, x, y, z, face, clickPos, ctx);
+    auto const result = origin(item, entity, pos, face, handSlot, clickPos, ctx);
 
     flushContext();
     tCtx = saved;

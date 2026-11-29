@@ -7,7 +7,7 @@
 # 命令文件里一行一条（写入 stdin，不需要前导斜杠）。
 
 param(
-    [string]$ServerDir = "C:\Users\25491\Desktop\MCBEserver1.21.132",
+    [string]$ServerDir = "C:\Users\25491\Desktop\MCBEserver1.26.60",
     [Parameter(Mandatory = $true)][string]$CommandsFile,
     [int]$BootTimeoutSeconds = 240,
     [int]$AfterCommandSeconds = 4,

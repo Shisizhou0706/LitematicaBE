@@ -1,0 +1,14 @@
+{
+    "name": "LitematicaBE",
+    "entry": "LitematicaBE.dll",
+    "version": "4.0.0",
+    "type": "native",
+    "platform": "server",
+    "author": "LitematicaBE",
+    "description": "Server-side Litematica projection for Minecraft Bedrock: renders schematics as client-side fake blocks, leaving the world untouched.",
+    "dependencies": [
+        {
+            "name": "HologramLib"
+        }
+    ]
+}

@@ -3,19 +3,19 @@
 #include "LitematicaBE/core/nbt/NbtWriter.h"
 #include "LitematicaBE/core/schematic/LitematicFile.h" // isAirOrVoid
 
-#include "mc/nbt/ByteArrayTag.h"
-#include "mc/nbt/ByteTag.h"
-#include "mc/nbt/CompoundTag.h"
-#include "mc/nbt/CompoundTagVariant.h"
-#include "mc/nbt/DoubleTag.h"
-#include "mc/nbt/FloatTag.h"
-#include "mc/nbt/Int64Tag.h"
-#include "mc/nbt/IntArrayTag.h"
-#include "mc/nbt/IntTag.h"
-#include "mc/nbt/ListTag.h"
-#include "mc/nbt/ShortTag.h"
-#include "mc/nbt/StringTag.h"
-#include "mc/nbt/Tag.h"
+#include "mc/deps/nbt/ByteArrayTag.h"
+#include "mc/deps/nbt/ByteTag.h"
+#include "mc/deps/nbt/CompoundTag.h"
+#include "mc/deps/nbt/CompoundTagVariant.h"
+#include "mc/deps/nbt/DoubleTag.h"
+#include "mc/deps/nbt/FloatTag.h"
+#include "mc/deps/nbt/Int64Tag.h"
+#include "mc/deps/nbt/IntArrayTag.h"
+#include "mc/deps/nbt/IntTag.h"
+#include "mc/deps/nbt/ListTag.h"
+#include "mc/deps/nbt/ShortTag.h"
+#include "mc/deps/nbt/StringTag.h"
+#include "mc/deps/nbt/Tag.h"
 
 #include "mc/world/item/SaveContext.h"
 #include "mc/world/level/BlockPos.h"
@@ -204,7 +204,7 @@ void probeBlockStates(::Block const& block, std::vector<StateValue>& out, bool& 
         (void)id;
         // `TypedStorage<…, BlockState const*>` 对指针是「直接就是指针」（见 ll/api/base/Alias.h 的
         // TypedStorageType 特化），所以这里不需要 `.get()`。
-        auto const* state = instance.mState;
+        ::BlockState const* state = instance.mState.get();
         if (state == nullptr) {
             continue;
         }
@@ -219,7 +219,9 @@ void probeBlockStates(::Block const& block, std::vector<StateValue>& out, bool& 
         // 主路径：让引擎自己把这一条状态写成一个 NBT 项 —— 值和对的类型都是它给的
         // （`upside_down_bit` 是 Byte、`facing_direction` 是 Int、`cardinal_direction` 是 String）。
         ::CompoundTag probed;
-        state->toNBT(probed, static_cast<int>(data));
+        if (auto stateTag = state->_toNBT(static_cast<int>(data))) {
+            probed.put(state->mName.get().getString(), std::move(stateTag));
+        }
 
         bool filled = false;
         if (probed.size() == 1) {

@@ -50,7 +50,7 @@ namespace savetool  = litematicabe::command::savetool;
 
 using ActionFn = std::function<void(::Player&)>;
 
-constexpr char const* kVersion = "4.0.0";
+constexpr char const* kVersion = "26.60.1";
 
 // ───────────────────────────────── 小工具 ─────────────────────────────────
 

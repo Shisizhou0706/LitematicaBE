@@ -1,5 +1,32 @@
 # Changelog
 
+## [26.60.1] - 2026-11-29
+
+适配 BDS 1.26.60 / LeviLamina 26.60（协议 2225）线；插件版本号改为与目标 BDS 线对齐。
+
+### Changed
+
+- **基线**：BDS 1.21.132 / LeviLamina 1.9.9 / HologramLib 21.132.1 → **BDS 1.26.60 / LeviLamina 26.60.x / HologramLib 26.60.8**。
+- **依赖**：`lip.toml` 的 LeviLamina 约束改为 `>=26.60.0 <26.61.0`；`xmake` 默认 `--levilamina_version=26.60.0`。
+- **部署目录**：`plugins/` → `mods/`（26.60 服务端不再使用 `plugins/`）。
+- **API 兼容（26.60）**：
+  - `mc/nbt/*.h` → `mc/deps/nbt/*.h`；
+  - `ItemStackBase::getItem()` → `mItem.get()`；`ItemStack{...}` 构造 → `reinit(...)`；
+  - `Item::useOn` 参数改为 `(ItemStack&, Actor&, BlockPos const&, uchar, HandSlot, Vec3 const&, ctx)`；
+  - `InteractionResult` 改为位域 `{mSuccess, mSwing}`；
+  - `BlockStateInstance::mState` 取址、`BlockState::toNBT` → `_toNBT` + `CompoundTag::put`；
+  - `DimensionManager::mDimensions` / `forEachDimension` 移除，降级到 `Level::mRegions`。
+- **新增** `tools/build-release-26.60.ps1`：一条命令产出 `mods/LitematicaBE` + BP/RP + 世界包示例 + `INSTALL.md` 的 zip。
+
+### Added
+
+- **协议库编译期依赖**：`bedrock-protocol` 静态库（`..\.llsdk\endstone-proto\install`），用于 `SubChunkPacket`(174) / `SubChunkRequestPacket`(175) 的编解码。
+
+### Known issues
+
+- 客户端靠近时，`SubChunkPacket`(174) 会覆盖 `UpdateSubchunkBlocks`(172) 铺的 ghost，**当前 POC 拦截方案仍在验证**（见 `docs/upgrade-26.60.md` §12）。
+- 纯数字文件名需带扩展名（`111` 不可用，用 `111.litematic`）。
+
 ## [4.0.0] - 2026-11-25
 
 从 LSE Node.js 插件（3.1.1）迁移为 LeviLamina 原生模组，使用 C++ 重构。

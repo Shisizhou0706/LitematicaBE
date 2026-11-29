@@ -12,7 +12,7 @@
 #include "mc/world/level/DimensionManager.h"
 #include "mc/world/level/Level.h"
 #include "mc/world/level/block/Block.h"
-#include "mc/nbt/CompoundTag.h"
+#include "mc/deps/nbt/CompoundTag.h"
 #include "mc/world/level/block/states/BlockState.h"
 #include "mc/world/level/dimension/Dimension.h"
 
@@ -170,7 +170,7 @@ void diagnose(::CommandOutput& output) {
         }
     }
     output.success("mRegions = {}", (*level->mRegions).size());
-    output.success("mDimensions = {}", (*level->getDimensionManager().mDimensions).size());
+    // 26.60: DimensionManager::mDimensions removed; diagnostic dropped.
     output.success("playerList = {}", level->getPlayerList().size());
 
     // ---- 值域探测：门 / 活板门 / 铁轨 / 拉杆 ----

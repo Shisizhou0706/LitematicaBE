@@ -22,7 +22,7 @@ SetBlockFilter             gFilter = nullptr;
 
 // 运行时捕获到的 BlockSource。
 //
-// 背景：LL 1.9.9 在这个服务端上 `Level::getDimension()` 始终返回空 weak_ptr，
+// 背景：LL 26.60 在这个服务端上 `Level::getDimension()` 始终返回空 weak_ptr，
 // `mRegions` / `mDimensions` 读出来也都是 0（结构布局与 BDS 实际不符），于是「往世界里写方块」拿不到 BlockSource。改成运行时捕获，两个入口：
 //   * 区块创建（`LevelChunk::createNewNoCustomDeleter`）—— 参数直接带 `Dimension&`，世界加载时一定发生，无玩家也能命中；
 //   * `BlockSource::$getBlock` / `$setBlock` —— 世界开始活动后一定能命中。
@@ -54,7 +54,7 @@ ll::memory::HookRegistrar<BlockSourceCaptureHook> gCaptureHook;
 
 // 写入方块：BlockSource::$setBlock(pos, block, flags, syncMsg, ctx)
 //
-// 实测（LL 1.9.9 / BDS 1.21.132）玩家「挖」和「放」都走这里：
+// 实测（LL 26.60 / BDS 1.26.60）玩家「挖」和「放」都走这里：
 //   * 挖掉 → block 是 air，此时把那格的 ghost 补回去；
 //   * 放方块 → block 不是 air，不覆盖（玩家盖上的真方块优先）。
 // BlockSource::removeBlock 这条路径玩家破坏时不走（计数恒为 0），因此不挂。

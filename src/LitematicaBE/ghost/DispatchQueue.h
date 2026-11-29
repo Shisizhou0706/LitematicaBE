@@ -18,7 +18,7 @@ namespace litematicabe::ghost {
 // 一个 3 万格的投影会编出上百个包，一次性 flush 会让主线程和客户端都顶不住；
 // 这里把包排进队列，每个服务器刻只发 `packetsPerTick` 个（默认 8，与库内部的发包预算同量级）。
 //
-// 驱动方式：LL 1.9.9 不发布 `LevelTickEvent`（注册即失败），所以不挂事件 ——
+// 驱动方式：LL 26.60 不发布 `LevelTickEvent`（注册即失败），所以不挂事件 ——
 // 由 `ProjectionManager` 的 1 秒轮询调用 `pump()`，`pump()` 按真实经过的时间补齐
 // 错过的 tick 预算（每 50ms 一个 tick，单次最多补 40 个），吞吐不丢、也不需要事件。
 //

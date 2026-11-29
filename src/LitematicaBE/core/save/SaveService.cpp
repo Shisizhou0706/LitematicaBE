@@ -280,24 +280,7 @@ schematic::JavaRegion toJavaRegion(RegionScan const& scan) {
     }
 
     // 控制台空服：维度表是唯一还活着的入口（`Level::getDimension` 在本服务端恒返回空，但 `DimensionManager::mDimensions` 是实打实的容器）。
-    {
-        ::Dimension* first    = nullptr;
-        ::Dimension* matching = nullptr;
-        level->getDimensionManager().forEachDimension([&](::Dimension& dimension) {
-            if (first == nullptr) {
-                first = &dimension;
-            }
-            if (static_cast<std::int32_t>(dimension.getDimensionId()) == dimid) {
-                matching = &dimension;
-                return false;
-            }
-            return true;
-        });
-        if (auto* chosen = matching != nullptr ? matching : first; chosen != nullptr) {
-            how = matching != nullptr ? "维度表（目标维度）" : "维度表（默认维度）";
-            return &chosen->getBlockSourceFromMainChunkSource();
-        }
-    }
+    // 26.60: forEachDimension is MCNAPI (not exported); fall through to mRegions.
 
     auto& regions = *level->mRegions;
     for (auto* region : regions) {

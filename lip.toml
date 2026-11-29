@@ -1,6 +1,6 @@
 format = 4
 id = "github.com/Shisizhou0706/LitematicaBE"
-version = "4.0.0"
+version = "26.60.1"
 
 [info]
 name = "LitematicaBE"
@@ -10,14 +10,14 @@ logo = "https://raw.githubusercontent.com/Shisizhou0706/LitematicaBE/main/resour
 
 # 只有服务端变体：投影是服务端能力，客户端侧不需要任何产物。
 # 前置 HologramLib 不写进 deps —— 它的发布线按 BDS 版本切分，需要与底座基线严格一致，
-# 由部署方按 README 的说明放入 plugins/。本插件的 manifest.json 已声明对该插件的依赖。
+# Deploy must place it under mods/ (see README). manifest.json declares the HologramLib dependency.
 
 [[variants.""]]
 side = "server"
 platform = "win-x64"
 
 [variants."".deps]
-"github.com/LiteLDev/LeviLamina" = ">=1.9.9 <1.10.0"
+"github.com/LiteLDev/LeviLamina" = ">=26.60.0 <26.61.0"
 
 [[variants."".assets]]
 type = "zip"

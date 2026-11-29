@@ -2,12 +2,12 @@
     LitematicaBE — Minecraft Bedrock 服务端投影插件（LeviLamina 原生模组）
 
     目标基线
-      BDS          1.21.132.x
-      LeviLamina   1.9.9（1.9.x 线）
-      LSE          0.17.13（仅旧实现参考；新实现不依赖脚本引擎）
+      BDS          1.26.60.x（协议 2225）
+      LeviLamina   26.60.x
     前置
-      HologramLib  头文件 + 导入库放在仓库根的 hologramlib/ 目录（不入库，见 README）
-                   目录被 .gitignore 忽略；缺失时构建为「无前置」形态，运行期降级。
+      HologramLib  26.60.8 line: headers + import lib + holo_core.dll under hologramlib/ (gitignored; see README)
+                    Missing it builds a no-prerequisite variant that degrades at runtime.
+      Protocol     bedrock-protocol static lib (174/175 subchunk codec): ..\.llsdk\endstone-proto\install
 
     构建
       xmake f -c -y -p windows -a x64 -m release
@@ -19,9 +19,9 @@ add_rules("mode.debug", "mode.release")
 add_repositories("levimc-repo https://github.com/LiteLDev/xmake-repo.git")
 
 option("levilamina_version")
-    set_default("1.9.9")
+    set_default("26.60.0")
     set_showmenu(true)
-    set_description("LeviLamina 版本（默认 1.9.9）；留空表示使用 xmake-repo 的最新版本")
+    set_description("LeviLamina 版本（默认 26.60.0）；留空表示使用 xmake-repo 的最新版本")
 option_end()
 
 option("hologramlib_dir")
@@ -83,7 +83,7 @@ target("LitematicaBE")
     add_rules("@levibuildscript/linkrule")
     add_rules("@levibuildscript/modpacker", {
         modName = "LitematicaBE",
-        modVersion = "4.0.0",
+        modVersion = "26.60.1",
         modPlatform = "server"
     })
 
@@ -123,6 +123,20 @@ target("LitematicaBE")
 
     add_packages("levilamina")
     add_packages("miniz")
+
+    -- 协议库（EndstoneMC/bedrock-protocol 的静态库）：174/175 子区块包的编码器。
+    -- 编译期依赖，不随插件分发；缺目录则不启用（POC 关闭，回落 172 通道）。
+    local proto_dir = path.join(os.projectdir(), "..", ".llsdk", "endstone-proto", "install")
+    if os.isdir(proto_dir) then
+        add_includedirs(path.join(proto_dir, "include"))
+        add_linkdirs(path.join(proto_dir, "lib"))
+        add_links("bedrock_protocol")
+        add_defines("LITEMATICABE_WITH_PROTOCOL=1")
+        print("[LitematicaBE] protocol lib: " .. proto_dir)
+    else
+        add_defines("LITEMATICABE_WITH_PROTOCOL=0")
+        print("[LitematicaBE] protocol lib not found under " .. proto_dir .. ", subchunk interceptor disabled")
+    end
 
     -- 内置上传服务用 Winsock。
     if is_plat("windows") then

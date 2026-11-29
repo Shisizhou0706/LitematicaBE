@@ -1,11 +1,11 @@
 #include "LitematicaBE/core/place/PlaceGuard.h"
 
-#include "mc/nbt/ByteTag.h"
-#include "mc/nbt/CompoundTag.h"
-#include "mc/nbt/ListTag.h"
-#include "mc/nbt/StringTag.h"
-#include "mc/nbt/Tag.h"
-#include "mc/nbt/UniqueTagPtr.h"
+#include "mc/deps/nbt/ByteTag.h"
+#include "mc/deps/nbt/CompoundTag.h"
+#include "mc/deps/nbt/ListTag.h"
+#include "mc/deps/nbt/StringTag.h"
+#include "mc/deps/nbt/Tag.h"
+#include "mc/deps/nbt/UniqueTagPtr.h"
 #include "mc/world/actor/player/Inventory.h"
 #include "mc/world/item/Item.h"
 #include "mc/world/item/ItemStack.h"
@@ -162,11 +162,11 @@ bool isShulkerStack(::ItemStackBase const& stack) {
     if (stack.isNull() || stack.mCount == 0 || stack.mUserData == nullptr) {
         return false;
     }
-    auto const* item = stack.getItem();
+    auto const* item = stack.mItem.get();
     if (item == nullptr) {
         return false;
     }
-    auto const* type = item->mBlockType->get();
+    auto const* type = item->mBlockType;
     return type != nullptr && nameHas(type->getTypeName(), "shulker_box");
 }
 
@@ -245,8 +245,8 @@ bool stackIsBlockType(::ItemStackBase const& stack, ::BlockType const& type) {
     if (stack.mBlock != nullptr && &stack.mBlock->getBlockType() == &type) {
         return true;
     }
-    auto const* item = stack.getItem();
-    return item != nullptr && item->mBlockType->get() == &type;
+    auto const* item = stack.mItem.get();
+    return item != nullptr && item->mBlockType == &type;
 }
 
 int findBlockItemSlot(::Inventory& inv, ::BlockType const& type, int preferSlot) {

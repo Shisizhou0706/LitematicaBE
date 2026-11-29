@@ -16,7 +16,7 @@ namespace litematicabe::mapping {
 // 直接抛 Java 的 `facing` 过去，注册表认不出来就整条状态查询失败、退回默认朝向 ——
 // 这就是「活塞朝向反了、楼梯上下颠倒」的成因。
 //
-// 键形态取自结构文件实测（Bedrock 1.21.132 的 palette）：
+// 键形态取自结构文件实测（Bedrock 1.26.60 的 palette）：
 // 裸键 —— `weirdo_direction` / `facing_direction` / `upside_down_bit` /
 //        `open_bit` / `torch_facing_direction` / `direction` / `repeater_delay` /
 //        `redstone_signal` / `liquid_depth` / `pillar_axis` / `lever_direction`

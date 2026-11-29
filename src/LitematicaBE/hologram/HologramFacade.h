@@ -26,7 +26,7 @@ enum class DisplayPath {
 //   1. `HologramLib.dll` 的导出表（若前置把编码器一并导出）；
 //   2. 进程内已加载的 `holo_core.dll`；
 //   3. 本插件目录下的 `holo_core.dll`；
-//   4. `plugins/HologramLib/holo_core.dll`；
+//   4. `mods/HologramLib/holo_core.dll`；
 //   5. 系统搜索路径上的 `holo_core.dll`。
 // 全都没有时 `BatchEncoder` 为空，批量通道降级为逐格。
 struct BatchApi {

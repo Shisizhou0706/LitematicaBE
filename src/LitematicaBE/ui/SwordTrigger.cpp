@@ -92,7 +92,7 @@ void onSwingMainThread(::Player& player) {
 // 服务端在 `ServerNetworkHandler::$handle(AnimatePacket)` 里处理。
 // 这是**唯一**能在服务端观测到左键的锚点：
 //   * `Actor::swing` 是虚函数且 `MCFOLD`（COMDAT 折叠），地址不可信，hook 即崩（实测过）；
-//   * `PlayerSwingEvent` 在 LL 1.9.9 服务端没有 emitter。
+//   * `PlayerSwingEvent` 在 LL 26.60 服务端没有 emitter。
 //
 // `$handle` 有 75 个重载，必须显式转成确定类型再交给 hook 宏。
 using HandleAnimateFn =
