@@ -43,8 +43,9 @@ jobs:
           xmake -y
           Pop-Location
 
+      # 与 build.yml 一致：26.60.x 基线（SDK 头文件在 mc/deps/nbt/*）
       - run: |
-          xmake f -c -a x64 -m release -p windows -y --levilamina_version=1.9.9
+          xmake f -c -a x64 -m release -p windows -y --levilamina_version=26.60.0
 
       # 同 build.yml：rapidjson 1.1.0 的 const 成员赋值在 clang 22 下报错
       - name: Patch rapidjson const-assign (clang 22)
