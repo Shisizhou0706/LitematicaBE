@@ -1,0 +1,8 @@
+﻿tickingarea add 0 100 0 129 102 0 abfixtures true
+# wait 5
+fill 0 100 0 129 102 0 air
+lit load stair-corners.litematic 0 101 0
+lit place
+# wait 8
+lit saveat both stair-corners-out 0 101 0 129 101 0
+# wait 5

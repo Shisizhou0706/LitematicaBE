@@ -1,0 +1,106 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lit:g_wildflowers",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "lit:growth": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "lit:dir": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_round2_wildflowers",
+        "bone_visibility": {
+          "stage_1": "q.block_state('lit:growth') >= 1",
+          "stage_2": "q.block_state('lit:growth') >= 2",
+          "stage_3": "q.block_state('lit:growth') >= 3"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ghost_wildflowers",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "stem": {
+          "texture": "ghost_wildflowers_stem_green",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:replaceable": {},
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#888888"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:dir') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

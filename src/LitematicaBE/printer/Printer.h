@@ -13,10 +13,8 @@ namespace litematicabe::printer {
 // 把投影里还没落地的方块**真实写进世界**，并从背包扣掉对应方块（生存模式）。
 //
 // 实现要点：
-//   * 只读投影会话的 public 接口（`targetCell` / `isFilled` / `markFilled` / `shown`），
-//     `ProjectionSession` 内部一行不动 —— 扫描、放置、扣料都在本模块完成；
-//   * 写方块复用 `/lit place` 验证过的那条路：
-//     `BlockSource::setBlockAndRetainCompatibleBlockActor(pos, block, 3)` + `mSerializationIdHash` 回读校验；
+//   * 从投影会话读取目标主层和附加层，扫描、风险判断和扣料由打印机负责；
+//   * 和 `/lit place` 共用单格写入及回读；不写蓝图未声明的附加层；
 //   * **不挂任何 hook**：定时器跑在服务端主线程，`tCtx.player` 为空，
 //     轻松放置的 `$setBlock` 前置过滤器自然放行，两套功能互不干扰；
 //   * 放完一格就 `markFilled()` —— ghost 层之后不再覆盖它，进服/传送/心跳的

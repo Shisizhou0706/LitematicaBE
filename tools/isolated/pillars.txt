@@ -1,0 +1,8 @@
+﻿tickingarea add 0 100 0 61 102 0 pillarcheck true
+# wait 5
+fill 0 100 0 61 102 0 air
+lit load pillars.litematic 0 101 0
+lit place
+# wait 8
+lit saveat both pillars-out 0 101 0 61 101 0
+# wait 3

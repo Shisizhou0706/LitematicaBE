@@ -31,7 +31,7 @@ struct SaveResult {
     std::size_t                       bytes{};
     std::size_t                       loadedChunks{};
     std::size_t                       failedChunks{};
-    std::uint64_t                     stateFallback{};
+    std::uint64_t                     liquidCells{};
     std::uint64_t                     entities{};
     std::size_t                       verifyChecked{};
     std::size_t                       verifyMatched{};
@@ -60,7 +60,7 @@ bool saveSelection(
     SaveResult&                 result
 );
 
-// `/lit savediag <x> <y> <z>`：读一个方块，打印名字与状态提取结果（排查类型兜底用）。
+// `/lit savediag <x> <y> <z>`：打印 mSerializationId 的原始名字、状态值和类型。
 void diagnoseBlock(::CommandOutput& output, ::Player* player, int x, int y, int z);
 
 // 无人值守自检：环境变量 `LITEMATICABE_SELF_TEST="x1 y1 z1 x2 y2 z2 [名字] [格式]"`。

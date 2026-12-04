@@ -1,9 +1,12 @@
 #include "LitematicaBE/core/schematic/McstructureWriter.h"
 
 #include "LitematicaBE/core/nbt/NbtWriter.h"
+#include "LitematicaBE/core/schematic/McstructureFile.h"
+
+#include <bit>
 
 #include <cstdint>
-#include <cstdlib>
+#include <algorithm>
 #include <string>
 #include <utility>
 #include <vector>
@@ -15,29 +18,72 @@ namespace {
 namespace nb    = litematicabe::core::nbt;
 namespace store = litematicabe::core::save;
 
-// 一条状态按原类型写成 NBT 子标签（类型错了结构方块会退回默认状态）。
-nb::TagPtr stateTag(store::StateValue const& state) {
-    auto const type = static_cast<nb::TagType>(state.tagType);
-    switch (type) {
-    case nb::TagType::Byte:
-        return nb::makeByte(std::strtoll(state.value.c_str(), nullptr, 10));
-    case nb::TagType::Short:
-        return nb::makeShort(std::strtoll(state.value.c_str(), nullptr, 10));
-    case nb::TagType::Int:
-        return nb::makeInt(std::strtoll(state.value.c_str(), nullptr, 10));
-    case nb::TagType::Long:
-        return nb::makeLong(std::strtoll(state.value.c_str(), nullptr, 10));
-    case nb::TagType::Float:
-        return nb::makeFloat(std::strtod(state.value.c_str(), nullptr));
-    case nb::TagType::Double:
-        return nb::makeDouble(std::strtod(state.value.c_str(), nullptr));
-    case nb::TagType::String:
-    default:
-        return nb::makeString(state.value);
+bool validIndices(std::vector<std::int32_t> const& layer, std::size_t paletteSize) {
+    return std::ranges::all_of(layer, [paletteSize](auto index) {
+        return index == -1 || (index >= 0 && static_cast<std::size_t>(index) < paletteSize);
+    });
+}
+
+bool statesMatch(nb::TagPtr const& expected, nb::TagPtr const& actual) {
+    if (!actual || !actual->isCompound()) return false;
+    if (!expected) return actual->compound.empty();
+    if (expected->compound.size() != actual->compound.size()) return false;
+    for (auto const& [key, value] : expected->compound) {
+        auto const* other = actual->find(key);
+        if (!value || !other || value->type != other->type) return false;
+        switch (value->type) {
+        case nb::TagType::Byte:
+        case nb::TagType::Short:
+        case nb::TagType::Int:
+        case nb::TagType::Long:
+            if (value->intValue != other->intValue) return false;
+            break;
+        case nb::TagType::Float:
+        case nb::TagType::Double:
+            if (std::bit_cast<std::uint64_t>(value->doubleValue)
+                != std::bit_cast<std::uint64_t>(other->doubleValue)) return false;
+            break;
+        case nb::TagType::String:
+            if (value->stringValue != other->stringValue) return false;
+            break;
+        default:
+            return false;
+        }
     }
+    return true;
 }
 
 } // namespace
+
+std::string verifyMcstructure(
+    McstructureFile const& file, store::RegionScan const& scan, McstructureWriteOptions const& options
+) {
+    if (file.origin[0] != scan.originX || file.origin[1] != scan.originY || file.origin[2] != scan.originZ
+        || file.size[0] != scan.sizeX || file.size[1] != scan.sizeY || file.size[2] != scan.sizeZ) {
+        return "原点或尺寸与扫描快照不符";
+    }
+    if (file.palette.size() != scan.palette.size()) return "调色板长度与扫描快照不符";
+    for (std::size_t i = 0; i < scan.palette.size(); ++i) {
+        if (file.palette[i].name != scan.palette[i].name
+            || !statesMatch(scan.palette[i].typedStates, file.palette[i].typedStates)) {
+            return "调色板名字、状态值或类型不符，下标 " + std::to_string(i) + "：" + scan.palette[i].name;
+        }
+    }
+    if (file.blocks.size() != scan.grid.size()
+        || file.liquids.size() != (options.writeLiquidLayer ? scan.grid.size() : 0)
+        || (!scan.liquids.empty() && scan.liquids.size() != scan.grid.size())) {
+        return "方块层或附加层长度与扫描快照不符";
+    }
+    for (std::size_t i = 0; i < scan.grid.size(); ++i) {
+        if (file.blocks[i] != (scan.grid[i] < 0 ? 0 : scan.grid[i])) {
+            return "主层方块与扫描快照不符，网格下标 " + std::to_string(i);
+        }
+        if (options.writeLiquidLayer && file.liquids[i] != (scan.liquids.empty() ? -1 : scan.liquids[i])) {
+            return "附加层方块与扫描快照不符，网格下标 " + std::to_string(i);
+        }
+    }
+    return {};
+}
 
 McstructureBuild buildMcstructure(store::RegionScan const& scan, McstructureWriteOptions const& options) {
     McstructureBuild build;
@@ -47,8 +93,13 @@ McstructureBuild buildMcstructure(store::RegionScan const& scan, McstructureWrit
         return build;
     }
     auto const volume = scan.volume();
-    if (scan.grid.size() != static_cast<std::size_t>(volume)) {
-        build.error = "扫描网格与选区尺寸不一致";
+    if (scan.grid.size() != static_cast<std::size_t>(volume) || scan.palette.empty()
+        || (!scan.liquids.empty() && scan.liquids.size() != scan.grid.size())) {
+        build.error = "扫描网格或调色板与选区尺寸不一致";
+        return build;
+    }
+    if (!validIndices(scan.grid, scan.palette.size()) || !validIndices(scan.liquids, scan.palette.size())) {
+        build.error = "结构层含非法调色板下标";
         return build;
     }
 
@@ -63,11 +114,10 @@ McstructureBuild buildMcstructure(store::RegionScan const& scan, McstructureWrit
     layers->list.push_back(std::move(layer0));
 
     if (options.writeLiquidLayer) {
-        // 第二层是液体层：没有液体时整层 -1（与旧项目一致，结构方块也认这种写法）。
         auto layer1 = nb::makeList(nb::TagType::Int);
         layer1->list.reserve(scan.grid.size());
         for (std::size_t i = 0; i < scan.grid.size(); ++i) {
-            layer1->list.push_back(nb::makeInt(-1));
+            layer1->list.push_back(nb::makeInt(scan.liquids.empty() ? -1 : scan.liquids[i]));
         }
         layers->list.push_back(std::move(layer1));
     }
@@ -79,11 +129,11 @@ McstructureBuild buildMcstructure(store::RegionScan const& scan, McstructureWrit
         auto entry = nb::makeCompound();
         nb::put(*entry, "name", nb::makeString(slot.name));
 
-        auto states = nb::makeCompound();
-        for (auto const& state : slot.states) {
-            nb::put(*states, state.key, stateTag(state));
+        if (slot.typedStates && !slot.typedStates->isCompound()) {
+            build.error = "调色板 states 必须是 Compound";
+            return build;
         }
-        nb::put(*entry, "states", std::move(states));
+        nb::put(*entry, "states", slot.typedStates ? slot.typedStates : nb::makeCompound());
         nb::put(*entry, "version", nb::makeInt(options.blockVersion));
         palette->list.push_back(std::move(entry));
     }

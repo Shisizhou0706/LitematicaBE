@@ -1,50 +1,76 @@
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
 
 namespace litematicabe::hologram {
 
-// HologramLib 形状绘制（DebugShape）接入点。
-//
-// HologramLib 以独立 DLL 分发，随附导入库只带 import descriptor、没有函数符号，
-// 链接期拿不到 `IHologramLib::getInstance`。因此这里不引用任何导入符号：运行期从
-// `HologramLib.dll` 的导出表解析 `?getInstance@IHologramLib@hologramlib@@SAAEAV12@XZ`
-// 得到 `IHologramLib&`，再经虚表调用 `shapes()`。
-//
-// 形状只存在于客户端：`createBox` 画一个长方体线框，`draw` 后全体在线玩家可见，
-// `destroy` 收回；不写世界、不落盘。
+enum class BoxStyle { Box, Lines };
+
+struct BoxVisual {
+    // 世界空间的两个角；方块范围的调用方负责先把包含端转换为 max + 1。
+    std::array<float, 3> min;
+    std::array<float, 3> max;
+    std::array<float, 4> color;
+    std::int32_t dimension;
+    BoxStyle style{BoxStyle::Box};
+
+    bool operator==(BoxVisual const&) const = default;
+};
+
+// 调用仅限服务器线程。每个实例对应一个逻辑框；每位观看者独占一组句柄。
+// 所有者在逻辑框关闭、观看者失去权限或插件停用时调用相应的 hide / clear。
+class ScopedBoxSet {
+public:
+    ScopedBoxSet() = default;
+    ScopedBoxSet(ScopedBoxSet const&) = delete;
+    ScopedBoxSet& operator=(ScopedBoxSet const&) = delete;
+
+    void show(std::string const& viewer, BoxVisual const& box);
+    void hide(std::string const& viewer);
+    void retainOnly(std::unordered_set<std::string> const& viewers);
+    void clear();
+    [[nodiscard]] std::size_t size() const noexcept { return mShown.size(); }
+
+private:
+    static constexpr std::size_t kEdgeCount = 12;
+
+    struct Entry {
+        BoxVisual box;
+        std::array<std::int64_t, kEdgeCount> ids{};
+    };
+
+    static void destroy(Entry const& entry);
+    static bool draw(Entry& entry, std::string const& viewer);
+
+    std::unordered_map<std::string, Entry> mShown;
+};
+
+// 前置由加载器管理；能力探测失败时仅停用辅助框，不影响方块投影。
 class ShapeDrawer {
 public:
     static ShapeDrawer& getInstance();
-
-    // 形状通道是否可用（构建时带上头文件 + 运行期解析到 DLL 且 ABI 匹配）。
     [[nodiscard]] bool available();
-
-    // 不可用时一律返回 false / 0，调用方不需要判空。
-
-    [[nodiscard]] std::int64_t createBox(float x1, float y1, float z1, float x2, float y2, float z2);
-    [[nodiscard]] std::int64_t createLine(float x1, float y1, float z1, float x2, float y2, float z2);
-    [[nodiscard]] bool         setColor(std::int64_t id, float r, float g, float b, float a);
-    [[nodiscard]] bool         setMaxRenderDistance(std::int64_t id, float distance);
-    [[nodiscard]] bool         setLocation(std::int64_t id, float x, float y, float z);
-    [[nodiscard]] bool         draw(std::int64_t id);
-    [[nodiscard]] bool         update(std::int64_t id);
-    [[nodiscard]] bool         remove(std::int64_t id);
-    [[nodiscard]] bool         destroy(std::int64_t id);
-    [[nodiscard]] bool         exists(std::int64_t id);
-
-    // 最近一次探测结论（日志 / `/lit probe` / `/lit box` 用）。
     [[nodiscard]] char const* reason() const noexcept { return mReason; }
 
 private:
-    ShapeDrawer() = default;
+    friend class ScopedBoxSet;
 
+    ShapeDrawer() = default;
     void resolve();
 
-    void*       mShapes{};
-    void*       mShapeExt{};
-    bool        mProbed{};
-    bool        mAvailable{};
+    using Corner = std::array<float, 3>;
+    [[nodiscard]] std::int64_t createBox(Corner const& min, Corner const& max);
+    [[nodiscard]] std::int64_t createLine(Corner const& start, Corner const& end);
+    [[nodiscard]] bool drawScoped(std::int64_t id, BoxVisual const& box, std::string const& viewer);
+    void destroy(std::int64_t id);
+
+    void* mShapes{};
+    bool mProbed{};
     char const* mReason{"not probed"};
 };
 

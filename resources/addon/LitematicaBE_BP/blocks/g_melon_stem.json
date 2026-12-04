@@ -5,13 +5,100 @@
       "identifier": "lit:g_melon_stem",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:age": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "lit:dir": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_fixed_melon_stem",
+        "bone_visibility": {
+          "age_0": "q.block_state('lit:age') == 0",
+          "age_1": "q.block_state('lit:age') == 1",
+          "age_2": "q.block_state('lit:age') == 2",
+          "age_3": "q.block_state('lit:age') == 3",
+          "age_4": "q.block_state('lit:age') == 4",
+          "age_5": "q.block_state('lit:age') == 5",
+          "age_6": "q.block_state('lit:age') == 6",
+          "mature": "q.block_state('lit:age') == 7 && q.block_state('lit:dir') < 2",
+          "connected": "q.block_state('lit:age') == 7 && q.block_state('lit:dir') >= 2"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_melon_stem",
+          "texture": "ghost_melon_stem_disconnected_00ff00",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "stem_00ff00": {
+          "texture": "ghost_melon_stem_disconnected_00ff00",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "stem_20f704": {
+          "texture": "ghost_melon_stem_disconnected_20f704",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "stem_40ef08": {
+          "texture": "ghost_melon_stem_disconnected_40ef08",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "stem_60e70c": {
+          "texture": "ghost_melon_stem_disconnected_60e70c",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "stem_80df10": {
+          "texture": "ghost_melon_stem_disconnected_80df10",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "stem_a0d714": {
+          "texture": "ghost_melon_stem_disconnected_a0d714",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "stem_c0cf18": {
+          "texture": "ghost_melon_stem_disconnected_c0cf18",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "stem_e0c71c": {
+          "texture": "ghost_melon_stem_disconnected_e0c71c",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "attached_e0c71c": {
+          "texture": "ghost_melon_stem_connected_e0c71c",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
@@ -24,6 +111,56 @@
       "minecraft:replaceable": {},
       "minecraft:light_dampening": 0,
       "minecraft:map_color": "#888888"
-    }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:dir') == 2",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 3",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 4",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 5",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      }
+    ]
   }
 }

@@ -1,0 +1,8 @@
+﻿tickingarea add 0 100 0 65 102 0 abfixtures true
+# wait 5
+fill 0 100 0 65 102 0 air
+lit load trapdoors.litematic 0 101 0
+lit place
+# wait 8
+lit saveat both trapdoors-out 0 101 0 65 101 0
+# wait 5

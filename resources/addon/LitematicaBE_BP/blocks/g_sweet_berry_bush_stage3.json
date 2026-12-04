@@ -8,7 +8,7 @@
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.lit_missing_berry_bush",
       "minecraft:material_instances": {
         "*": {
           "texture": "ghost_sweet_berry_bush_stage3",

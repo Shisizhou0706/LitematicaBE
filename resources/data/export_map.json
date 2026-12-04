@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "D:\\GitHub\\LitematicaBE\\src\\mappings\\BlockMappingRegistry.js",
-  "count": 817,
+  "count": 818,
   "blocks": {
     "acacia_door": {
       "java": "minecraft:acacia_door"
@@ -1094,6 +1094,9 @@
     },
     "hanging_roots": {
       "java": "minecraft:hanging_roots"
+    },
+    "hardened_clay": {
+      "java": "minecraft:terracotta"
     },
     "hay_block": {
       "java": "minecraft:hay_block",

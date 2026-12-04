@@ -15,6 +15,10 @@ class CommandOutput;
 class Player;
 class Block;
 
+namespace litematicabe::printer {
+struct SessionAccess;
+}
+
 namespace litematicabe::ghost {
 
 // 一份投影的显示会话（可同时存在多份，由 `ProjectionManager` 管理）。
@@ -26,9 +30,7 @@ namespace litematicabe::ghost {
 // （假方块只存在于客户端，发回真实方块就等于擦掉它）。
 class ProjectionSession {
 public:
-    ProjectionSession(std::uint32_t id, std::string label);
-
-    ~ProjectionSession();
+    ProjectionSession(std::uint32_t id, std::string label, std::int32_t dimension);
 
     struct LayerRange {
         std::int32_t from{}; // 世界 y 下限（含）
@@ -36,6 +38,7 @@ public:
     };
 
     [[nodiscard]] std::uint32_t id() const noexcept { return mId; }
+    [[nodiscard]] std::int32_t dimension() const noexcept { return mDimension; }
     [[nodiscard]] std::string const& label() const noexcept { return mLabel; }
 
     // 解析文件、映射、剔除，并把结果记进会话（不发送）。
@@ -54,7 +57,8 @@ public:
     std::size_t prepareLayers(::CommandOutput& output, std::int32_t from, std::int32_t to);
 
     // 收回当前显示的全部方块（读真实方块发回）。
-    std::size_t clear(::CommandOutput& output, ::Player& player);
+    std::size_t clear(::CommandOutput& output, ::Player& player) { return clear(output, &player); }
+    std::size_t clear(::CommandOutput& output, ::Player* player);
 
     // 整体旋转 90°（顺时针，绕 load 原点；player 为空时只更新缓存）。
     std::size_t rotate(::CommandOutput& output, ::Player* player);
@@ -218,6 +222,9 @@ public:
     [[nodiscard]] MirrorInfo mirror() const;
 
 private:
+    friend class ProjectionManager;
+    friend struct printer::SessionAccess;
+
     struct Entry {
         std::int32_t  x{};    // 当前世界坐标（随旋转变化）
         std::int32_t  y{};
@@ -226,10 +233,11 @@ private:
         std::int32_t  odx{};  // 相对 load 原点的原始 X（旋转前）
         std::int32_t  odz{};  // 相对 load 原点的原始 Z
         std::uint32_t paletteId{}; // mPalette 下标：真实放置用的原始状态串
+        std::uint32_t extraPaletteId{}; // mExtraPalette 下标，0 = 无附加层写入
+        bool hidden{}; // 无模型或被表面剔除；放置始终保留
     };
 
-    // 把状态串收进调色板，返回下标（同一串只存一份）。
-    std::uint32_t internPalette(std::string const& stateText);
+    [[nodiscard]] Entry const* findCell(std::int32_t x, std::int32_t y, std::int32_t z) const;
 
     static std::uint64_t packKey(std::int32_t x, std::int32_t y, std::int32_t z) noexcept;
     static void
@@ -238,9 +246,22 @@ private:
     // 子区块格号形式的重发（`afterGhostPush` 用，避免坐标来回换算）。
     std::size_t repaintSubchunkKeyFor(::Player& player, std::uint64_t subKey);
 
-    void repaintOne(std::int32_t x, std::int32_t y, std::int32_t z, std::uint32_t runtimeId);
+    void repaintOne(std::int32_t x, std::int32_t y, std::int32_t z);
+    void sendRepaint(std::int32_t x, std::int32_t y, std::int32_t z);
+    void scheduleFilledCorrection(::Player& player);
+    void invalidateDisplay();
+    [[nodiscard]] bool acceptsViewer(::Player& player) const;
+    [[nodiscard]] bool isShownY(std::int32_t y) const noexcept;
+    [[nodiscard]] std::vector<EncodedPacket> encodeRestoration(::Player& player) const;
+    void recordViewer(std::string const& name);
+    std::size_t publishLayers(std::vector<EncodedPacket> const& packets, std::size_t& players);
+    bool encodeLayers(::CommandOutput& output, LayerRange range,
+                      std::vector<std::size_t>& indices, std::vector<EncodedPacket>& packets) const;
 
     std::uint32_t               mId{};
+    std::int32_t                mDimension{};
+    std::uint64_t               mDisplayGeneration{};
+    bool                        mWireframeHidden{};
     std::string                 mLabel;
     // `/lit load` 的玩家名（空 = 控制台创建）。可见性按它查 `ghost/share` 的开关。
     std::string                 mOwner;
@@ -267,7 +288,7 @@ private:
 
     // 原始状态串调色板（`.mcstructure` 是 Bedrock 口径，`.litematic` 是 Java 口径）。
     std::vector<std::string>                       mPalette;
-    std::unordered_map<std::string, std::uint32_t> mPaletteIds;
+    std::vector<std::string>                       mExtraPalette; // 附加层 Bedrock 状态，0 保留为空
 
     // `mPalette` 的预解析结果（下标与 `mPalette` 一一对应）。
     // 轻松放置按格查目标方块时只做一次数组下标，运行期不再碰字符串与解析器。

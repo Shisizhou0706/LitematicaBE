@@ -1,0 +1,9 @@
+﻿tickingarea add 0 100 0 9 102 0 connectedwalls true
+# wait 5
+fill 0 100 0 9 102 0 air
+fill 0 100 0 9 100 0 stone
+lit load connected-walls.litematic 0 101 0
+lit place
+# wait 8
+lit saveat both connected-walls-out 0 101 0 9 101 0
+# wait 3

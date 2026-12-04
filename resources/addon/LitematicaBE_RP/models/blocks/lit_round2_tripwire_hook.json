@@ -1,0 +1,638 @@
+{
+  "format_version": "1.19.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.lit_round2_tripwire_hook",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 3,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                1,
+                6
+              ],
+              "size": [
+                4,
+                8,
+                2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    6,
+                    7
+                  ],
+                  "uv_size": [
+                    4,
+                    8
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "south": {
+                  "uv": [
+                    6,
+                    7
+                  ],
+                  "uv_size": [
+                    4,
+                    8
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "east": {
+                  "uv": [
+                    14,
+                    7
+                  ],
+                  "uv_size": [
+                    2,
+                    8
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    7
+                  ],
+                  "uv_size": [
+                    2,
+                    8
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "up": {
+                  "uv": [
+                    6,
+                    14
+                  ],
+                  "uv_size": [
+                    4,
+                    2
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "down": {
+                  "uv": [
+                    6,
+                    0
+                  ],
+                  "uv_size": [
+                    4,
+                    2
+                  ],
+                  "material_instance": "trip_wire_base"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "loose",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.7999999999999998,
+                3.8,
+                -0.09999999999999964
+              ],
+              "size": [
+                3.6,
+                0.8,
+                3.6
+              ],
+              "pivot": [
+                0,
+                6,
+                -2.8
+              ],
+              "rotation": [
+                45,
+                0,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    1
+                  ],
+                  "material_instance": "trip_wire_source"
+                },
+                "south": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    1
+                  ],
+                  "material_instance": "trip_wire_source"
+                },
+                "east": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    1
+                  ],
+                  "material_instance": "trip_wire_source"
+                },
+                "west": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    1
+                  ],
+                  "material_instance": "trip_wire_source"
+                },
+                "up": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "trip_wire_source"
+                },
+                "down": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "trip_wire_source"
+                }
+              }
+            },
+            {
+              "origin": [
+                -0.5999999999999996,
+                5.2,
+                1.5999999999999996
+              ],
+              "size": [
+                1.4,
+                1.6,
+                5.6
+              ],
+              "pivot": [
+                0,
+                6,
+                6
+              ],
+              "rotation": [
+                -45,
+                0,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    7,
+                    9
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "east": {
+                  "uv": [
+                    7,
+                    9
+                  ],
+                  "uv_size": [
+                    7,
+                    2
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "west": {
+                  "uv": [
+                    7,
+                    9
+                  ],
+                  "uv_size": [
+                    7,
+                    2
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "up": {
+                  "uv": [
+                    7,
+                    9
+                  ],
+                  "uv_size": [
+                    2,
+                    7
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "down": {
+                  "uv": [
+                    7,
+                    9
+                  ],
+                  "uv_size": [
+                    2,
+                    7
+                  ],
+                  "material_instance": "trip_wire_base"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "attached",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.7999999999999998,
+                4.2,
+                -1.2999999999999998
+              ],
+              "size": [
+                3.6,
+                0.8,
+                3.6
+              ],
+              "pivot": [
+                0,
+                4.2,
+                -1.2999999999999998
+              ],
+              "rotation": [
+                22.5,
+                0,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    1
+                  ],
+                  "material_instance": "trip_wire_source"
+                },
+                "south": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    1
+                  ],
+                  "material_instance": "trip_wire_source"
+                },
+                "east": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    1
+                  ],
+                  "material_instance": "trip_wire_source"
+                },
+                "west": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    1
+                  ],
+                  "material_instance": "trip_wire_source"
+                },
+                "up": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "trip_wire_source"
+                },
+                "down": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "trip_wire_source"
+                }
+              }
+            },
+            {
+              "origin": [
+                -0.5999999999999996,
+                5.2,
+                1.5999999999999996
+              ],
+              "size": [
+                1.4,
+                1.6,
+                5.6
+              ],
+              "pivot": [
+                -0.5999999999999996,
+                5.2,
+                2
+              ],
+              "rotation": [
+                10,
+                0,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    7,
+                    9
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "east": {
+                  "uv": [
+                    7,
+                    9
+                  ],
+                  "uv_size": [
+                    7,
+                    2
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "west": {
+                  "uv": [
+                    7,
+                    9
+                  ],
+                  "uv_size": [
+                    7,
+                    2
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "up": {
+                  "uv": [
+                    7,
+                    9
+                  ],
+                  "uv_size": [
+                    2,
+                    7
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "down": {
+                  "uv": [
+                    7,
+                    9
+                  ],
+                  "uv_size": [
+                    2,
+                    7
+                  ],
+                  "material_instance": "trip_wire_base"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "powered",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.7999999999999998,
+                3.4,
+                -1.2999999999999998
+              ],
+              "size": [
+                3.6,
+                0.8,
+                3.6
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    1
+                  ],
+                  "material_instance": "trip_wire_source"
+                },
+                "south": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    1
+                  ],
+                  "material_instance": "trip_wire_source"
+                },
+                "east": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    1
+                  ],
+                  "material_instance": "trip_wire_source"
+                },
+                "west": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    1
+                  ],
+                  "material_instance": "trip_wire_source"
+                },
+                "up": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "trip_wire_source"
+                },
+                "down": {
+                  "uv": [
+                    5,
+                    3
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "trip_wire_source"
+                }
+              }
+            },
+            {
+              "origin": [
+                -0.5999999999999996,
+                5.2,
+                1.5999999999999996
+              ],
+              "size": [
+                1.4,
+                1.6,
+                5.6
+              ],
+              "pivot": [
+                0,
+                6,
+                6
+              ],
+              "rotation": [
+                30,
+                0,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    7,
+                    9
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "east": {
+                  "uv": [
+                    7,
+                    9
+                  ],
+                  "uv_size": [
+                    7,
+                    2
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "west": {
+                  "uv": [
+                    7,
+                    9
+                  ],
+                  "uv_size": [
+                    7,
+                    2
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "up": {
+                  "uv": [
+                    7,
+                    9
+                  ],
+                  "uv_size": [
+                    2,
+                    7
+                  ],
+                  "material_instance": "trip_wire_base"
+                },
+                "down": {
+                  "uv": [
+                    7,
+                    9
+                  ],
+                  "uv_size": [
+                    2,
+                    7
+                  ],
+                  "material_instance": "trip_wire_base"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -271,6 +271,43 @@ bool looksLikeGzip(std::uint8_t const* data, std::size_t size) {
 
 // gzip = 头（10 字节 + 可选字段）+ raw deflate + 8 字节 trailer。
 // miniz 的 mz_inflateInit2 只认 zlib 头（15）或裸流（-15），所以这里自己跳过头。
+bool inflateStream(std::uint8_t const* p, std::size_t n, int windowBits, std::string& out) {
+    mz_stream stream{};
+    if (mz_inflateInit2(&stream, windowBits) != MZ_OK) {
+        return false;
+    }
+    stream.next_in  = p;
+    stream.avail_in = static_cast<unsigned int>(n);
+
+    constexpr std::size_t kChunk = 256 * 1024;
+    std::string           buffer(kChunk, '\0');
+
+    int status = MZ_OK;
+    do {
+        stream.next_out  = reinterpret_cast<unsigned char*>(buffer.data());
+        stream.avail_out = static_cast<unsigned int>(buffer.size());
+
+        status = mz_inflate(&stream, MZ_NO_FLUSH);
+        if (status != MZ_OK && status != MZ_STREAM_END) {
+            mz_inflateEnd(&stream);
+            return false;
+        }
+        out.append(buffer.data(), buffer.size() - stream.avail_out);
+        if (out.size() > (256ull << 20)) {
+            mz_inflateEnd(&stream);
+            return false;
+        }
+        if (status == MZ_OK && stream.avail_out == buffer.size() && stream.avail_in == 0) {
+            // 输入耗尽但流未结束：文件截断
+            mz_inflateEnd(&stream);
+            return false;
+        }
+    } while (status != MZ_STREAM_END);
+
+    mz_inflateEnd(&stream);
+    return true;
+}
+
 bool gzipDecompress(std::string_view input, std::string& out) {
     auto const* p = reinterpret_cast<std::uint8_t const*>(input.data());
     auto const  n = input.size();
@@ -307,43 +344,29 @@ bool gzipDecompress(std::string_view input, std::string& out) {
         return false;
     }
 
-    mz_stream stream{};
-    if (mz_inflateInit2(&stream, -MZ_DEFAULT_WINDOW_BITS) != MZ_OK) {
-        return false;
-    }
-    stream.next_in  = p + pos;
-    stream.avail_in = static_cast<unsigned int>(n - pos);
+    return inflateStream(p + pos, n - pos, -MZ_DEFAULT_WINDOW_BITS, out);
+}
 
-    constexpr std::size_t kChunk = 256 * 1024;
-    std::string           buffer(kChunk, '\0');
-
-    int status = MZ_OK;
-    do {
-        stream.next_out  = reinterpret_cast<unsigned char*>(buffer.data());
-        stream.avail_out = static_cast<unsigned int>(buffer.size());
-
-        status = mz_inflate(&stream, MZ_NO_FLUSH);
-        if (status != MZ_OK && status != MZ_STREAM_END) {
-            mz_inflateEnd(&stream);
-            return false;
-        }
-        out.append(buffer.data(), buffer.size() - stream.avail_out);
-        if (out.size() > (256ull << 20)) {
-            mz_inflateEnd(&stream);
-            return false;
-        }
-        if (status == MZ_OK && stream.avail_out == buffer.size() && stream.avail_in == 0) {
-            // 输入耗尽但流未结束：文件截断
-            mz_inflateEnd(&stream);
-            return false;
-        }
-    } while (status != MZ_STREAM_END);
-
-    mz_inflateEnd(&stream);
-    return true;
+bool looksLikeZlib(std::uint8_t const* data, std::size_t size) {
+    // CMF 低 4 位 = 8（deflate），且 (CMF<<8|FLG) % 31 == 0
+    return size >= 2 && (data[0] & 0x0F) == 8 && ((static_cast<unsigned>(data[0]) << 8) | data[1]) % 31 == 0;
 }
 
 } // namespace
+
+bool inflateAny(std::uint8_t const* data, std::size_t size, std::string& out) {
+    if (data == nullptr || size < 2) {
+        return false;
+    }
+    if (looksLikeGzip(data, size)) {
+        return gzipDecompress(std::string_view{reinterpret_cast<char const*>(data), size}, out);
+    }
+    if (looksLikeZlib(data, size)) {
+        return inflateStream(data, size, MZ_DEFAULT_WINDOW_BITS, out);
+    }
+    return inflateStream(data, size, -MZ_DEFAULT_WINDOW_BITS, out);
+}
+
 
 Tag const* Tag::find(std::string_view key) const {
     if (type != TagType::Compound) {

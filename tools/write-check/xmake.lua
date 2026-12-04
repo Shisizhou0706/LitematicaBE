@@ -30,6 +30,7 @@ target("lit_write_check")
     add_includedirs(path.join(repo, "src"))
     add_files(
         "main.cpp",
+        path.join(repo, "tests/native_save_roundtrip.cpp"),
         path.join(repo, "src/LitematicaBE/core/nbt/NbtTag.cpp"),
         path.join(repo, "src/LitematicaBE/core/nbt/NbtWriter.cpp"),
         path.join(repo, "src/LitematicaBE/core/schematic/LitematicFile.cpp"),

@@ -1,0 +1,9 @@
+﻿tickingarea add 0 100 0 15 102 1 cornerwalls true
+# wait 5
+fill 0 100 0 15 102 1 air
+fill 0 100 0 15 100 1 stone
+lit load corner-walls.litematic 0 101 0
+lit place
+# wait 8
+lit saveat both corner-walls-out 0 101 0 15 101 1
+# wait 3

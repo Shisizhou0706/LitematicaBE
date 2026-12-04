@@ -38,7 +38,8 @@ public:
         int                           baseX,
         int                           baseY,
         int                           baseZ,
-        std::string const&            owner = {}
+        std::string const&            owner = {},
+        std::int32_t                  dimension = 0
     );
 
     // `/lit share` 切换可见性之后调用：把属于该玩家的会话按新状态重发 / 收回。
@@ -59,7 +60,7 @@ public:
     void list(::CommandOutput& output) const;
 
     // 方块变化分发：哪份投影包含该坐标就由谁补格（可能同时命中多份）。
-    void requestRepaintAt(std::int32_t x, std::int32_t y, std::int32_t z);
+    void requestRepaintAt(std::int32_t x, std::int32_t y, std::int32_t z, std::int32_t dimension);
 
     // 轻松放置：跨会话查「这格投影要求什么方块」。
     //
@@ -103,6 +104,7 @@ private:
 
     void schedulePump(std::int64_t delayMs);
     void pollPlayers();
+    void forgetViewer(std::string const& name);
     [[nodiscard]] std::string nextLabel(std::string const& file) const;
 
     std::map<std::uint32_t, std::unique_ptr<ProjectionSession>> mSessions;
@@ -111,6 +113,7 @@ private:
 
     bool          mPolling{};
     std::uint32_t mPollTicks{};
+    std::uint64_t mRunGeneration{};
 
     // 玩家状态是全局的（与会话无关），检测到变化就通知所有会话补发。
     std::unordered_map<std::string, std::int32_t> mSeenDimension;

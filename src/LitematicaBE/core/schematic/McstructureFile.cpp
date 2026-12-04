@@ -17,14 +17,6 @@ std::string tagString(Tag const* tag) {
     return tag != nullptr && tag->type == TagType::String ? tag->stringValue : std::string{};
 }
 
-std::string stripNamespace(std::string const& key) {
-    constexpr std::string_view kPrefix = "minecraft:";
-    if (key.size() > kPrefix.size() && key.compare(0, kPrefix.size(), kPrefix) == 0) {
-        return key.substr(kPrefix.size());
-    }
-    return key;
-}
-
 // 状态值统一字符串化（基岩侧可能是 byte/int/string/float）。
 std::string valueToString(Tag const* tag) {
     if (tag == nullptr) {
@@ -103,6 +95,7 @@ Tag const* paletteBody(Tag const* palette) {
 
 ReadError readMcstructure(std::filesystem::path const& file, McstructureFile& out) {
     ReadError error;
+    out.container.clear();
 
     // .mcstructure 是小端 NBT；部分工具会 gzip，parseFile 内部已经处理。
     auto parsed = nbt::parseFile(file, nbt::Endian::Little);
@@ -135,7 +128,29 @@ ReadError readMcstructure(std::filesystem::path const& file, McstructureFile& ou
         out.origin[2] = origin[2];
     }
 
-    auto const* structure = root->find("structure");
+    // `structure` 有两种形态：原生 Compound；某些工具写成压缩后的 ByteArray
+    // （根上还有 `compression: 1`）。后者先就地解压再当 Compound 用。
+    nbt::ParseResult inner; // 必须活到函数结束：structure 要指向它持有的 Tag
+    auto const*      structure = root->find("structure");
+    if (structure != nullptr && structure->type == TagType::ByteArray) {
+        std::string plain;
+        if (nbt::inflateAny(structure->byteArray.data(), structure->byteArray.size(), plain)
+            && !plain.empty()) {
+            inner = nbt::parse(
+                reinterpret_cast<std::uint8_t const*>(plain.data()),
+                plain.size(),
+                nbt::Endian::Little
+            );
+            if (inner.ok() && inner.root->isCompound()) {
+                structure = inner.root.get();
+                out.container = "structure=ByteArray";
+            }
+        }
+        if (structure != nullptr && structure->type == TagType::ByteArray) {
+            error.message = "structure 是压缩字节数组但解压/解析失败（文件损坏？）";
+            return error;
+        }
+    }
     if (structure == nullptr || !structure->isCompound()) {
         error.message = "缺少 structure（不是 .mcstructure 文件？）";
         return error;
@@ -162,7 +177,10 @@ ReadError readMcstructure(std::filesystem::path const& file, McstructureFile& ou
         entry.name       = tagString(item->find("name"));
         entry.renderName = normaliseName(entry.name);
 
-        if (auto const* states = item->find("states"); states != nullptr && states->isCompound()) {
+        if (auto const it = item->compound.find("states"); it != item->compound.end() && it->second
+            && it->second->isCompound()) {
+            entry.typedStates = it->second;
+            auto const* states = entry.typedStates.get();
             entry.states.reserve(states->compound.size());
             for (auto const& [key, value] : states->compound) {
                 // 键保留原样：Bedrock 结构文件里状态键混用两套命名空间
@@ -246,10 +264,9 @@ bool forEachBlock(McstructureFile const& file, std::function<bool(BlockRef const
             return value;
         };
 
-        auto value = pick(file.blocks);
-        if (value < 0) {
-            value = pick(file.liquids); // 主层为空 → 用液体层
-        }
+        auto const primary = pick(file.blocks);
+        auto const extra = pick(file.liquids);
+        auto const value = primary >= 0 ? primary : extra; // 主层为空 → 保持原来的液体主层回退
         if (value < 0) {
             continue;
         }
@@ -263,6 +280,9 @@ bool forEachBlock(McstructureFile const& file, std::function<bool(BlockRef const
         ref.name         = entry.renderName;
         ref.properties   = &entry.states;
         ref.paletteIndex = static_cast<std::size_t>(value);
+        if (primary >= 0 && extra >= 0) {
+            ref.extraPaletteIndex = static_cast<std::size_t>(extra);
+        }
 
         if (!visit(ref)) {
             return true;

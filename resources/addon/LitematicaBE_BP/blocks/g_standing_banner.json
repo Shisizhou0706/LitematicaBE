@@ -1,0 +1,52 @@
+{
+  "format_version": "1.26.30",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lit:g_standing_banner",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "lit:dir": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_missing_standing_banner",
+        "n_way_visual_rotation": "lit:dir"
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ghost_banner_base",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:replaceable": {},
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#888888"
+    }
+  }
+}

@@ -95,7 +95,8 @@ LL_TYPE_INSTANCE_HOOK(
     bool const result = origin(pos, block, updateFlags, syncMsg, changeSourceContext);
     if (result && block.isAir()) {
         // 多投影：分发给所有包含该坐标的会话（可能同时命中多份）。
-        ProjectionManager::getInstance().requestRepaintAt(pos.x, pos.y, pos.z);
+        ProjectionManager::getInstance().requestRepaintAt(pos.x, pos.y, pos.z,
+                                                          static_cast<std::int32_t>(this->getDimensionId()));
     }
     return result;
 }

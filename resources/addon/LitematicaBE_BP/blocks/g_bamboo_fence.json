@@ -5,10 +5,36 @@
       "identifier": "lit:g_bamboo_fence",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:e": [
+          false,
+          true
+        ],
+        "lit:n": [
+          false,
+          true
+        ],
+        "lit:s": [
+          false,
+          true
+        ],
+        "lit:w": [
+          false,
+          true
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_fixed_bamboo_fence",
+        "bone_visibility": {
+          "east": "q.block_state('lit:e') == true",
+          "north": "q.block_state('lit:n') == true",
+          "south": "q.block_state('lit:s') == true",
+          "west": "q.block_state('lit:w') == true"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
           "texture": "ghost_bamboo_fence",

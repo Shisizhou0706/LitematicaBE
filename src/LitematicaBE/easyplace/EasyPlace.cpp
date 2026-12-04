@@ -1,5 +1,6 @@
 #include "LitematicaBE/easyplace/EasyPlace.h"
 
+#include "LitematicaBE/core/place/AssistState.h"
 #include "LitematicaBE/core/place/PlaceGuard.h"
 #include "LitematicaBE/ghost/BlockHook.h"
 #include "LitematicaBE/ghost/ProjectionManager.h"
@@ -294,10 +295,22 @@ filterSetBlock(::BlockSource& source, ::BlockPos const& pos, ::Block const& inco
         return ghost::SetBlockVerdict::Pass;
     }
 
-    ++sStats.candidates;
     ::Player& player = *ctx.player;
+    bool const creative = player.getPlayerGameType() == ::GameType::Creative;
+#if defined(LITEMATICABE_PISTON_AB) && LITEMATICABE_PISTON_AB
+    bool const sameType = incomingType == targetType;
+    // 不把蓝图的活动状态写进世界；原版放置、交互和扣料照常执行。
+    if (!place::canInjectAssistState(*target)
+        || (sameType && !place::onlyAssistGeometryDiffers(*target, incoming))
+        || (!sameType && !creative && !player.isOperator())) {
+        ++sStats.riskySkipped;
+        ctx.filled.push_back(pos);
+        return ghost::SetBlockVerdict::Pass;
+    }
+#endif
 
-    if (player.getPlayerGameType() == ::GameType::Creative) {
+    ++sStats.candidates;
+    if (creative) {
         out = target;
         ctx.filled.push_back(pos);
         ++sStats.replacedSameItem; // 创造模式不扣物品，按「无需会计」计数

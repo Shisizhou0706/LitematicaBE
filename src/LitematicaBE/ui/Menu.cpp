@@ -1,4 +1,4 @@
-﻿#include "LitematicaBE/ui/Menu.h"
+#include "LitematicaBE/ui/Menu.h"
 
 #include "LitematicaBE/ui/ActionSink.h"
 
@@ -71,13 +71,7 @@ std::string thousandsOf(std::uint64_t value) {
     return out;
 }
 
-// `std::filesystem::path` → UTF-8 `std::string`（Windows 上 `string()` 是 GBK，直接用会乱码）。
-std::string utf8Of(std::filesystem::path const& path) {
-    auto const u8 = path.u8string();
-    return std::string(reinterpret_cast<char const*>(u8.data()), u8.size());
-}
-
-std::string filenameOf(std::string const& file) { return utf8Of(std::filesystem::path(file).filename()); }
+std::string utf8Of(std::filesystem::path const& path) { return util::toUtf8(path); }
 
 // 解析整数；带空白容错，失败返回 false（调用方报错，不静默兜底）。
 bool parseInt(std::string const& raw, int& out) {
@@ -142,8 +136,8 @@ std::vector<std::string> projectFiles() {
         if (!entry.is_regular_file(ec)) {
             continue;
         }
-        auto const ext = entry.path().extension().string();
-        if (ext != ".litematic" && ext != ".mcstructure") {
+        auto const ext = entry.path().extension();
+        if (ext != L".litematic" && ext != L".mcstructure") {
             continue;
         }
         files.push_back(utf8Of(entry.path().filename()));
@@ -156,7 +150,7 @@ std::vector<std::string> projectFiles() {
 std::unordered_set<std::string> loadedFileNames() {
     std::unordered_set<std::string> names;
     ghost::ProjectionManager::getInstance().forEachSession([&names](ghost::ProjectionSession& session) {
-        names.insert(filenameOf(session.file()));
+        names.insert(session.file());
         return true;
     });
     return names;

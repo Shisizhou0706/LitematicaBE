@@ -34,7 +34,7 @@ struct Options {
     std::size_t  maxVolume{1'000'000};          // `.mcstructure`（含 both）的体积上限，读方块前截停
     std::size_t  maxVolumeLitematic{8'000'000}; // 只写 `.litematic` 时的上限（位打包更省）
     bool         includeBlockEntities{true};    // 箱子/告示牌等方块实体内容是否进文件
-    bool         writeLiquidLayer{true};        // `.mcstructure` 第二层整层 -1 占位
+    bool         writeLiquidLayer{true};        // `.mcstructure` 是否保存世界的附加层（液体等）
     std::int64_t blockVersion{18168865};        // `block_palette[*].version`
     std::int64_t dataVersion{3953};             // `.litematic` 的 `MinecraftDataVersion`
     bool         overwrite{false};              // 同名文件是否覆盖（默认不覆盖，报错让玩家改名）

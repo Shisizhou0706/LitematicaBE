@@ -1,5 +1,5 @@
 {
-  "format_version": "1.19.0",
+  "format_version": "1.21.0",
   "minecraft:geometry": [
     {
       "description": {
@@ -99,6 +99,7 @@
                     16,
                     16
                   ],
+                  "uv_rotation": 180,
                   "material_instance": "top"
                 }
               }

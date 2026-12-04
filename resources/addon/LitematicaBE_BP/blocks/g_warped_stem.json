@@ -5,13 +5,56 @@
       "identifier": "lit:g_warped_stem",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:axis": [
+          "y",
+          "x",
+          "z"
+        ]
       }
     },
     "components": {
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_warped_stem",
+          "texture": "ghost_fixed_warped_stem_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "north": {
+          "texture": "ghost_fixed_warped_stem_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "south": {
+          "texture": "ghost_fixed_warped_stem_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "east": {
+          "texture": "ghost_fixed_warped_stem_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "west": {
+          "texture": "ghost_fixed_warped_stem_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "up": {
+          "texture": "ghost_warped_stem_top",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "down": {
+          "texture": "ghost_warped_stem_top",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
@@ -24,6 +67,44 @@
       "minecraft:replaceable": {},
       "minecraft:light_dampening": 0,
       "minecraft:map_color": "#888888"
-    }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:axis') == 'x'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              90
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:axis') == 'y'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:axis') == 'z'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              90,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    ]
   }
 }

@@ -5,13 +5,48 @@
       "identifier": "lit:g_tripwire_hook",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:dir": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "lit:attached": [
+          false,
+          true
+        ],
+        "lit:powered": [
+          false,
+          true
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_round2_tripwire_hook",
+        "bone_visibility": {
+          "loose": "q.block_state('lit:attached') == false && q.block_state('lit:powered') == false",
+          "attached": "q.block_state('lit:attached') == true && q.block_state('lit:powered') == false",
+          "powered": "q.block_state('lit:powered') == true"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_tripwire_hook",
+          "texture": "ghost_planks_oak",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "trip_wire_base": {
+          "texture": "ghost_planks_oak",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "trip_wire_source": {
+          "texture": "ghost_trip_wire_source",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
@@ -24,6 +59,56 @@
       "minecraft:replaceable": {},
       "minecraft:light_dampening": 0,
       "minecraft:map_color": "#888888"
-    }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:dir') == 0",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 1",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 2",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 3",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      }
+    ]
   }
 }

@@ -1,0 +1,127 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lit:g_cyan_candle_cake",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "lit:lit": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_round2_candle_cake",
+        "bone_visibility": {
+          "flame": "q.block_state('lit:lit') == true"
+        }
+      },
+      "minecraft:material_instances": {
+        "bottom": {
+          "texture": "ghost_cake_bottom",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "side": {
+          "texture": "ghost_cake_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "top": {
+          "texture": "ghost_cake_top",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "*": {
+          "texture": "ghost_cake_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "cut": {
+          "texture": "ghost_cake_inner",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "candle": {
+          "texture": "ghost_round2_cyan_candle",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "flame": {
+          "texture": "ghost_particles_0_24",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:replaceable": {},
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#888888"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:lit') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "bottom": {
+              "texture": "ghost_cake_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "side": {
+              "texture": "ghost_cake_side",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "top": {
+              "texture": "ghost_cake_top",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "*": {
+              "texture": "ghost_cake_side",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "cut": {
+              "texture": "ghost_cake_inner",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "candle": {
+              "texture": "ghost_cyan_candle_lit",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "flame": {
+              "texture": "ghost_particles_0_24",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

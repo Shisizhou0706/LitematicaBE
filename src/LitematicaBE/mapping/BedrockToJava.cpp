@@ -393,6 +393,19 @@ JavaBlock BedrockToJava::convert(std::string const& bedrockName, std::vector<Bed
         }
     };
 
+    if (bare == "hopper" && has("toggle_bit")) {
+        put("enabled", toBool(get("toggle_bit")) ? "false" : "true");
+        consumed.insert("toggle_bit");
+    }
+    std::string_view furnace = bare;
+    bool const litFurnace = furnace.starts_with("lit_");
+    if (litFurnace) furnace.remove_prefix(4);
+    if (furnace == "furnace" || furnace == "blast_furnace" || furnace == "smoker") {
+        block.name = withNamespace(furnace);
+        renamed = litFurnace;
+        put("lit", litFurnace ? "true" : "false");
+    }
+
     // ── 族规则（值域/键名都要翻的） ──
     bool const isStairs   = endsWith(bare, "_stairs") || bare == "stairs";
     bool const isSlab     = endsWith(bare, "_slab") || bare == "double_stone_slab";
@@ -404,6 +417,21 @@ JavaBlock BedrockToJava::convert(std::string const& bedrockName, std::vector<Bed
     // 活塞族：本体 / 黏性 / 活塞头 / 活塞臂 / 移动中的活塞壳
     bool const isPiston = contains(bare, "piston");
 
+    if (isStairs && has("corner")) {
+        auto const corner = get("corner");
+        if (corner == "none" || corner == "straight") put("shape", "straight");
+        else if (corner == "inner_left" || corner == "inner_right" || corner == "outer_left" || corner == "outer_right") {
+            put("shape", corner);
+        }
+        consumed.insert("corner");
+    }
+    if (isTrapdoor && has("direction")) {
+        auto const direction = get("direction");
+        if (direction.size() == 1 && direction[0] >= '0' && direction[0] <= '3') {
+            put("facing", stairFacingOf(direction[0] - '0'));
+            consumed.insert("direction");
+        }
+    }
     if (isStairs || isTrapdoor) {
         if (has("weirdo_direction")) {
             put("facing", stairFacingOf(toInt(get("weirdo_direction"))));
@@ -430,6 +458,10 @@ JavaBlock BedrockToJava::convert(std::string const& bedrockName, std::vector<Bed
     }
 
     if (isSlab) {
+        if (bare.ends_with("_double_slab")) {
+            block.name = withNamespace(bare.substr(0, bare.size() - std::string_view("_double_slab").size()) + "_slab");
+            put("type", "double");
+        }
         if (has("top_slot_bit")) {
             put("type", toBool(get("top_slot_bit")) ? "top" : "bottom");
             consumed.insert("top_slot_bit");
@@ -492,6 +524,30 @@ JavaBlock BedrockToJava::convert(std::string const& bedrockName, std::vector<Bed
     if (isRail && has("rail_direction")) {
         put("shape", railShapeOf(toInt(get("rail_direction"))));
         consumed.insert("rail_direction");
+    }
+
+    if (isRail && has("rail_data_bit")) {
+        put("powered", toBool(get("rail_data_bit")) ? "true" : "false");
+        consumed.insert("rail_data_bit");
+    }
+
+    if (endsWith(bare, "_leaves") && has("persistent_bit")) {
+        put("persistent", toBool(get("persistent_bit")) ? "true" : "false");
+        consumed.insert("persistent_bit");
+    }
+
+    if (endsWith(bare, "_wall")) {
+        for (auto const* face : {"east", "north", "south", "west"}) {
+            auto const key = std::string("wall_connection_type_") + face;
+            auto const value = get(key);
+            if (value == "short") put(face, "low");
+            else if (value == "none" || value == "tall") put(face, value);
+            consumed.insert(key);
+        }
+        if (has("wall_post_bit")) {
+            put("up", toBool(get("wall_post_bit")) ? "true" : "false");
+            consumed.insert("wall_post_bit");
+        }
     }
 
     // ── 通用状态 ──

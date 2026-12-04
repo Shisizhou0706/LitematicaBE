@@ -1,0 +1,975 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.lit_fixed_melon_stem",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 3,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "age_0",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                1,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    1
+                  ],
+                  "material_instance": "stem_00ff00"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    1
+                  ],
+                  "material_instance": "stem_00ff00"
+                }
+              },
+              "pivot": [
+                0.0,
+                -0.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                1,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    1
+                  ],
+                  "material_instance": "stem_00ff00"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    1
+                  ],
+                  "material_instance": "stem_00ff00"
+                }
+              },
+              "pivot": [
+                0.0,
+                -0.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "age_1",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                3,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    3
+                  ],
+                  "material_instance": "stem_20f704"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    3
+                  ],
+                  "material_instance": "stem_20f704"
+                }
+              },
+              "pivot": [
+                0.0,
+                0.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                3,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    3
+                  ],
+                  "material_instance": "stem_20f704"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    3
+                  ],
+                  "material_instance": "stem_20f704"
+                }
+              },
+              "pivot": [
+                0.0,
+                0.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "age_2",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                5,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    5
+                  ],
+                  "material_instance": "stem_40ef08"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    5
+                  ],
+                  "material_instance": "stem_40ef08"
+                }
+              },
+              "pivot": [
+                0.0,
+                1.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                5,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    5
+                  ],
+                  "material_instance": "stem_40ef08"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    5
+                  ],
+                  "material_instance": "stem_40ef08"
+                }
+              },
+              "pivot": [
+                0.0,
+                1.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "age_3",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                7,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    7
+                  ],
+                  "material_instance": "stem_60e70c"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    7
+                  ],
+                  "material_instance": "stem_60e70c"
+                }
+              },
+              "pivot": [
+                0.0,
+                2.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                7,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    7
+                  ],
+                  "material_instance": "stem_60e70c"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    7
+                  ],
+                  "material_instance": "stem_60e70c"
+                }
+              },
+              "pivot": [
+                0.0,
+                2.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "age_4",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                9,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    9
+                  ],
+                  "material_instance": "stem_80df10"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    9
+                  ],
+                  "material_instance": "stem_80df10"
+                }
+              },
+              "pivot": [
+                0.0,
+                3.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                9,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    9
+                  ],
+                  "material_instance": "stem_80df10"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    9
+                  ],
+                  "material_instance": "stem_80df10"
+                }
+              },
+              "pivot": [
+                0.0,
+                3.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "age_5",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                11,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    11
+                  ],
+                  "material_instance": "stem_a0d714"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    11
+                  ],
+                  "material_instance": "stem_a0d714"
+                }
+              },
+              "pivot": [
+                0.0,
+                4.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                11,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    11
+                  ],
+                  "material_instance": "stem_a0d714"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    11
+                  ],
+                  "material_instance": "stem_a0d714"
+                }
+              },
+              "pivot": [
+                0.0,
+                4.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "age_6",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                13,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    13
+                  ],
+                  "material_instance": "stem_c0cf18"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    13
+                  ],
+                  "material_instance": "stem_c0cf18"
+                }
+              },
+              "pivot": [
+                0.0,
+                5.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                13,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    13
+                  ],
+                  "material_instance": "stem_c0cf18"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    13
+                  ],
+                  "material_instance": "stem_c0cf18"
+                }
+              },
+              "pivot": [
+                0.0,
+                5.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mature",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                15,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    15
+                  ],
+                  "material_instance": "stem_e0c71c"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    15
+                  ],
+                  "material_instance": "stem_e0c71c"
+                }
+              },
+              "pivot": [
+                0.0,
+                6.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                15,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    15
+                  ],
+                  "material_instance": "stem_e0c71c"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    15
+                  ],
+                  "material_instance": "stem_e0c71c"
+                }
+              },
+              "pivot": [
+                0.0,
+                6.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "connected",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                7,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    7
+                  ],
+                  "material_instance": "attached_e0c71c"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    7
+                  ],
+                  "material_instance": "attached_e0c71c"
+                }
+              },
+              "pivot": [
+                0.0,
+                2.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -8,
+                -1,
+                0
+              ],
+              "size": [
+                16,
+                7,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    7
+                  ],
+                  "material_instance": "attached_e0c71c"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    7
+                  ],
+                  "material_instance": "attached_e0c71c"
+                }
+              },
+              "pivot": [
+                0.0,
+                2.5,
+                0.0
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ]
+            },
+            {
+              "origin": [
+                0,
+                -1,
+                -8
+              ],
+              "size": [
+                0,
+                15,
+                16
+              ],
+              "uv": {
+                "east": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    15
+                  ],
+                  "material_instance": "attached_e0c71c"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    1
+                  ],
+                  "uv_size": [
+                    16,
+                    15
+                  ],
+                  "material_instance": "attached_e0c71c"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

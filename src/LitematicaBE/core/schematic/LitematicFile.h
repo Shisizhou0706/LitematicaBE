@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <filesystem>
 #include <functional>
 #include <string>
@@ -33,6 +34,7 @@ struct BlockRef {
     std::string_view                                name;
     std::vector<std::pair<std::string, std::string>> const* properties{};
     std::size_t                                     paletteIndex{};
+    std::optional<std::size_t>                      extraPaletteIndex; // 仅 mcstructure 主层与附加层同时存在
 };
 
 struct LitematicFile {

@@ -1,6 +1,6 @@
 #include "LitematicaBE/mapping/BlockStateResolve.h"
 
-#include "mc/deps/core/string/HashedString.h"
+#include "LitematicaBE/mapping/PlaceRegistry.h"
 #include "mc/world/level/block/Block.h"
 
 #include <cctype>
@@ -30,7 +30,7 @@ std::string unquote(std::string s) {
 }
 
 // 把 `k=v,k2=v2` 拆成 BlockStatesType。与库的 parseBlockState 同口径。
-bool parseStates(std::string_view body, ::Block::BlockStatesType& outStates) {
+bool parseStates(std::string_view body, StatePairs& outStates) {
     std::vector<std::string> parts;
     std::string              current;
     bool                     inQuote   = false;
@@ -76,24 +76,7 @@ bool parseStates(std::string_view body, ::Block::BlockStatesType& outStates) {
             return false;
         }
 
-        if (val == "true" || val == "false") {
-            outStates.emplace_back(key, val == "true");
-            continue;
-        }
-
-        char* end      = nullptr;
-        long  intValue = std::strtol(val.c_str(), &end, 10);
-        if (end != nullptr && *end == '\0' && !val.empty()) {
-            outStates.emplace_back(key, static_cast<int>(intValue));
-            continue;
-        }
-
-        double floatValue = std::strtod(val.c_str(), &end);
-        if (end != nullptr && *end == '\0' && !val.empty()) {
-            outStates.emplace_back(key, static_cast<float>(floatValue));
-            continue;
-        }
-
+        if (val.empty()) return false;
         outStates.emplace_back(key, val);
     }
     return true;
@@ -127,7 +110,7 @@ bool BlockStateResolve::resolve(std::string_view stateText, std::uint32_t& outId
         return false;
     }
 
-    ::Block::BlockStatesType states;
+    StatePairs states;
     auto const               open = key.find('[');
     if (open != std::string::npos) {
         auto const close = key.rfind(']');
@@ -141,7 +124,7 @@ bool BlockStateResolve::resolve(std::string_view stateText, std::uint32_t& outId
         }
     }
 
-    auto block = ::Block::tryGetFromRegistry(::HashedString{name}, states);
+    auto const* block = detail::lookupJavaTarget(name, states, false);
     if (!block) {
         ++mStats.failures;
         return false;

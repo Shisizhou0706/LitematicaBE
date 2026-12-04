@@ -9,6 +9,7 @@
 // 不依赖 BDS / LeviLamina，可以脱离游戏跑：
 //   xmake -y && ./build/windows/x64/release/lit_write_check.exe
 
+#include "LitematicaBE/core/nbt/NbtWriter.h"
 #include "LitematicaBE/core/save/RegionScan.h"
 #include "LitematicaBE/core/schematic/LitematicFile.h"
 #include "LitematicaBE/core/schematic/LitematicWriter.h"
@@ -25,6 +26,7 @@ namespace {
 
 namespace save = litematicabe::core::save;
 namespace sch  = litematicabe::core::schematic;
+namespace nb   = litematicabe::core::nbt;
 
 int gFailures = 0;
 int gChecks   = 0;
@@ -73,9 +75,10 @@ save::PaletteSlot stairsSlot() {
     save::PaletteSlot slot;
     slot.name = "minecraft:oak_stairs";
     // 一条 Int（值域）/ 一条 Byte（布尔）/ 一条 String（枚举）—— 三种类型都要保真
-    slot.states.push_back(save::StateValue{"weirdo_direction", "2", 3});
-    slot.states.push_back(save::StateValue{"upside_down_bit", "1", 1});
-    slot.states.push_back(save::StateValue{"custom_kind", "alpha", 8});
+    slot.typedStates = nb::makeCompound();
+    nb::put(*slot.typedStates, "weirdo_direction", nb::makeInt(2));
+    nb::put(*slot.typedStates, "upside_down_bit", nb::makeByte(1));
+    nb::put(*slot.typedStates, "minecraft:corner", nb::makeString("none"));
     return slot;
 }
 
@@ -154,7 +157,7 @@ void roundTripMcstructure(Fixture const& fixture, std::filesystem::path const& f
         auto const& want = fixture.palette[i];
         auto const& got  = parsed.palette[i];
         check(want.name == got.name || want.name == got.renderName, "mcstructure palette[" + std::to_string(i) + "] 名字");
-        check(want.states.size() == got.states.size(), "mcstructure palette[" + std::to_string(i) + "] 状态条数");
+        check((want.typedStates ? want.typedStates->compound.size() : 0) == got.states.size(), "mcstructure palette[" + std::to_string(i) + "] 状态条数");
     }
 
     std::size_t seen    = 0;
@@ -201,8 +204,11 @@ void roundTripLitematic(Fixture const& fixture, std::filesystem::path const& fil
     for (auto const& slot : scan.palette) {
         sch::JavaPaletteSlot java;
         java.name = slot.name;
-        for (auto const& state : slot.states) {
-            java.properties.emplace_back(state.key, state.value);
+        if (slot.typedStates) {
+            for (auto const& [key, tag] : slot.typedStates->compound) {
+                java.properties.emplace_back(key, tag->type == nb::TagType::String
+                                                     ? tag->stringValue : std::to_string(tag->intValue));
+            }
         }
         region.palette.push_back(std::move(java));
     }
@@ -271,14 +277,15 @@ void roundTripLitematic(Fixture const& fixture, std::filesystem::path const& fil
             return true;
         }
         // 属性逐条比对（值一律字符串）
-        if (ref.properties == nullptr || ref.properties->size() != slot.states.size()) {
+        auto const& expected = region.palette[static_cast<std::size_t>(want)].properties;
+        if (ref.properties == nullptr || ref.properties->size() != expected.size()) {
             ++mismatch;
             return true;
         }
-        for (auto const& state : slot.states) {
+        for (auto const& [expectedKey, expectedValue] : expected) {
             bool found = false;
             for (auto const& [key, value] : *ref.properties) {
-                if (key == state.key && value == state.value) {
+                if (key == expectedKey && value == expectedValue) {
                     found = true;
                     break;
                 }
@@ -296,6 +303,8 @@ void roundTripLitematic(Fixture const& fixture, std::filesystem::path const& fil
 }
 
 } // namespace
+
+void nativeSaveRoundTrip(std::filesystem::path const& path, void (*check)(bool, std::string const&));
 
 int main() {
     auto const dir = std::filesystem::temp_directory_path() / "lit_write_check";
@@ -339,6 +348,7 @@ int main() {
         roundTripLitematic(fixture, dir / "tiny.litematic");
     }
 
+    nativeSaveRoundTrip(dir / "native-layers.mcstructure", check);
     std::printf("\n%d 项检查，失败 %d 项\n", gChecks, gFailures);
     if (gFailures == 0) {
         std::printf("[ok] 写入侧回归全部通过\n");

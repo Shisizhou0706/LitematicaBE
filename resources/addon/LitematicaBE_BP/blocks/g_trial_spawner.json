@@ -1,0 +1,620 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lit:g_trial_spawner",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "lit:stage": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "lit:ominous": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ghost_trial_spawner_side_inactive",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "north": {
+          "texture": "ghost_trial_spawner_side_inactive",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "south": {
+          "texture": "ghost_trial_spawner_side_inactive",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "east": {
+          "texture": "ghost_trial_spawner_side_inactive",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "west": {
+          "texture": "ghost_trial_spawner_side_inactive",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "up": {
+          "texture": "ghost_trial_spawner_top_inactive",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "down": {
+          "texture": "ghost_trial_spawner_bottom",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:replaceable": {},
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#888888"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:stage') == 1 && q.block_state('lit:ominous') == false",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_trial_spawner_top_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_trial_spawner_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:stage') == 2 && q.block_state('lit:ominous') == false",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_trial_spawner_top_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_trial_spawner_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:stage') == 3 && q.block_state('lit:ominous') == false",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_trial_spawner_top_ejecting_reward",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_trial_spawner_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:stage') == 4 && q.block_state('lit:ominous') == false",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_trial_spawner_side_active",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_trial_spawner_top_ejecting_reward",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_trial_spawner_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:stage') == 5 && q.block_state('lit:ominous') == false",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_trial_spawner_side_inactive",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_trial_spawner_side_inactive",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_trial_spawner_side_inactive",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_trial_spawner_side_inactive",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_trial_spawner_side_inactive",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_trial_spawner_top_inactive",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_trial_spawner_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:stage') == 0 && q.block_state('lit:ominous') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_trial_spawner_side_inactive_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_trial_spawner_side_inactive_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_trial_spawner_side_inactive_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_trial_spawner_side_inactive_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_trial_spawner_side_inactive_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_trial_spawner_top_inactive_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_trial_spawner_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:stage') == 1 && q.block_state('lit:ominous') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_trial_spawner_top_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_trial_spawner_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:stage') == 2 && q.block_state('lit:ominous') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_trial_spawner_top_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_trial_spawner_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:stage') == 3 && q.block_state('lit:ominous') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_trial_spawner_top_ejecting_reward_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_trial_spawner_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:stage') == 4 && q.block_state('lit:ominous') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_trial_spawner_side_active_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_trial_spawner_top_ejecting_reward_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_trial_spawner_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:stage') == 5 && q.block_state('lit:ominous') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_trial_spawner_side_inactive_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_trial_spawner_side_inactive_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_trial_spawner_side_inactive_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_trial_spawner_side_inactive_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_trial_spawner_side_inactive_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_trial_spawner_top_inactive_ominous",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_trial_spawner_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

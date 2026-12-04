@@ -78,12 +78,13 @@ else
 end
 
 target("LitematicaBE")
-    -- 版本号与 src/LitematicaBE/Version.h、lip.toml、CHANGELOG 由 tools/lit_tools/version.py
-    -- 一起校验（`python -m lit_tools version`），任何一处漂移都会让 CI 变红。
+    -- 方块映射改由 StructGen 的新表驱动（见 src/LitematicaBE/mapping/StructGenMap.*）。
+    -- LITEMATICABE_PISTON_AB 只保留为活塞 A/B 实验开关：默认 0，主线走 /lit 与完整放置语义；
+    -- 需要单独比对活塞映射时把它改成 1 再构建，届时命令前缀会变为 /litab。
     add_rules("@levibuildscript/linkrule")
     add_rules("@levibuildscript/modpacker", {
         modName = "LitematicaBE",
-        modVersion = "26.60.1",
+        modVersion = "26.60.2",
         modPlatform = "server"
     })
 
@@ -124,6 +125,16 @@ target("LitematicaBE")
     add_packages("levilamina")
     add_packages("miniz")
 
+    -- 固定 Windows x64 Release SDK（clang-cl / C++20 / MD，fmt 由 LeviLamina 提供）。
+    -- 不链接可变的 ../StructGen 工作树；构建前校验发布归档、头文件和配套表。
+    local sg_dir = path.join(project_root, "..", "StructGen-1.0.1")
+    local sg_data = path.join(project_root, "resources", "data", "structgen", "blockmap")
+    local sg_link_dir = path.join(project_root, "build", "structgen-link")
+    add_includedirs(path.join(sg_dir, "include"))
+    add_linkdirs(sg_link_dir)
+    add_links("StructGenProjection")
+    add_defines("LITEMATICABE_WITH_STRUCTGEN=1", "LITEMATICABE_PISTON_AB=0")
+
     -- 协议库（EndstoneMC/bedrock-protocol 的静态库）：174/175 子区块包的编码器。
     -- 编译期依赖，不随插件分发；缺目录则不启用（POC 关闭，回落 172 通道）。
     local proto_dir = path.join(os.projectdir(), "..", ".llsdk", "endstone-proto", "install")
@@ -146,6 +157,23 @@ target("LitematicaBE")
     add_headerfiles("src/**.h")
     add_files("src/**.cpp")
     add_includedirs("src")
+
+    local pack_rc = path.join(project_root, "build", "embedded", "projection_packs.rc")
+    add_files(pack_rc, {always_added = true})
+    before_build(function (target)
+        import("core.project.config")
+        if target:plat() ~= "windows" or target:arch() ~= "x64" or config.mode() ~= "release" then
+            raise("StructGen v1.0.1 SDK requires Windows x64 Release")
+        end
+        local runtime = config.get("vs_runtime")
+        if runtime and runtime ~= "MD" then
+            raise("StructGen v1.0.1 SDK requires the MD runtime")
+        end
+        os.vrunv("python", {"-B", path.join(project_root, "tools", "structgen", "prepare_sdk.py"),
+                           sg_dir, sg_data, path.join(sg_link_dir, "StructGenProjection.lib")})
+        os.vrunv("python", {"-B", path.join(project_root, "tools", "embed_projection_packs.py"),
+                           path.join(project_root, "resources", "addon"), pack_rc})
+    end)
 
     -- HologramLib：编译期直链（前置缺失时只定义宏，不 include 也不链接）
     if hl_include then
@@ -172,7 +200,12 @@ target("LitematicaBE")
         -- 批量编码器（holo_core_encode_update_subchunk_blocks / holo_free）只在 holo_core.dll 里，
         -- HologramLib.lib 没有这些导入符号。按发布约定随插件分发这个 DLL；
         -- 同时把运行期映射表放进 data/，插件启动时从模组目录读。
-        after_build(function (target)
+    else
+        add_defines("LITEMATICABE_WITH_HOLOGRAMLIB=0")
+    end
+
+    after_build(function (target)
+        if hl_include then
             local src = hl_dir .. "/holo_core.dll"
             if os.isfile(src) then
                 local targets = {
@@ -191,19 +224,22 @@ target("LitematicaBE")
                 print("[LitematicaBE] warning: " .. src .. " not found, release will lack the batch encoder")
             end
 
-            -- 运行期数据表：映射表 + 遮挡白名单（resources/data/*.json，不含 source/ 与 generated/）
-            local dataFiles = os.files(path.join(os.projectdir(), "resources", "data", "*.json"))
-            if #dataFiles > 0 then
-                local dataDst = path.join(os.projectdir(), "bin", target:name(), "data")
-                os.mkdir(dataDst)
-                for _, file in ipairs(dataFiles) do
-                    os.cp(file, path.join(dataDst, path.filename(file)))
-                end
-                print("[LitematicaBE] copied runtime data -> " .. dataDst)
-            else
-                print("[LitematicaBE] warning: no resources/data/*.json (run lit-tools mapgen / occlusion)")
-            end
-        end)
-    else
-        add_defines("LITEMATICABE_WITH_HOLOGRAMLIB=0")
-    end
+        end
+
+        -- 映射数据与 HologramLib 无关；单独放入打包目录供模组启动时读取。
+        local dataDst = path.join(os.projectdir(), "bin", target:name(), "data")
+        os.mkdir(dataDst)
+        local dataFiles = os.files(path.join(project_root, "resources", "data", "*.json"))
+        for _, file in ipairs(dataFiles) do
+            os.cp(file, path.join(dataDst, path.filename(file)))
+        end
+        if #dataFiles == 0 then
+            print("[LitematicaBE] warning: no resources/data/*.json (run lit-tools mapgen / occlusion)")
+        end
+        local sgDst = path.join(dataDst, "structgen", "blockmap")
+        os.mkdir(sgDst)
+        for _, name in ipairs({"blockmap.json", "state_families.json", "bedrock_states.json", "j2b_states.json"}) do
+            os.cp(path.join(sg_data, name), path.join(sgDst, name))
+        end
+        print("[LitematicaBE] copied verified structgen blockmap -> " .. sgDst)
+    end)

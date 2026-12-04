@@ -15,7 +15,7 @@ namespace litematicabe::core::schematic {
 struct McstructureWriteOptions {
     std::int64_t blockVersion{18168865}; //< `block_palette[*].version`（实测样本值）
     std::int64_t formatVersion{1};       //< 根上的 `format_version`
-    bool         writeLiquidLayer{true}; //< 是否写第二层（整层 -1 占位）
+    bool         writeLiquidLayer{true}; //< 是否保留附加层（无内容时整层 -1）
 };
 
 struct McstructureBuild {
@@ -34,6 +34,14 @@ struct McstructureBuild {
 //   * `block_indices[0]` 主层，`block_indices[1]` 液体层（无内容时整层 -1）；
 //   * palette 0 号是 air；`states` 的值类型按 CBDS 原样（Byte/Int/String）。
 McstructureBuild buildMcstructure(core::save::RegionScan const& scan, McstructureWriteOptions const& options);
+
+struct McstructureFile;
+// 比对本 writer 写出的文件与原始快照，返回首个差异；不经过投影的状态文字或液体归一化。
+std::string verifyMcstructure(
+    McstructureFile const& file,
+    core::save::RegionScan const& scan,
+    McstructureWriteOptions const& options
+);
 
 // 构建并落盘（未压缩的小端 NBT）。
 bool writeMcstructureFile(

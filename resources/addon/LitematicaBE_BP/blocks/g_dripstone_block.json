@@ -15,6 +15,42 @@
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
+        },
+        "north": {
+          "texture": "ghost_dripstone_block",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "south": {
+          "texture": "ghost_dripstone_block",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "east": {
+          "texture": "ghost_dripstone_block",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "west": {
+          "texture": "ghost_dripstone_block",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "up": {
+          "texture": "ghost_dripstone_block",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "down": {
+          "texture": "ghost_dripstone_block",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
         }
       },
       "minecraft:collision_box": false,

@@ -92,8 +92,8 @@ bool loadOptions(std::string& error) {
 bool reloadOptions(std::string& error) { return loadOptions(error); }
 
 bool checkAccess(::Player const& player, std::string& reason) {
-    if (gOptions.requireAdmin && !player.isOperator()) {
-        reason = "需要管理员（OP）身份 —— config/place.json 的 requireAdmin 现在是开着的";
+    if (!player.isOperator()) {
+        reason = "一键放置仅限管理员（OP）";
         return false;
     }
     if (gOptions.requireCreative && player.getPlayerGameType() != ::GameType::Creative) {
@@ -106,7 +106,7 @@ bool checkAccess(::Player const& player, std::string& reason) {
 std::string describe() {
     std::string text = "§b[直接放置]§r /lit place：";
     text += gOptions.requireCreative ? "需要创造模式" : "任意游戏模式";
-    text += gOptions.requireAdmin ? "｜需要管理员" : "｜不限身份";
+    text += "｜需要管理员";
     return text;
 }
 

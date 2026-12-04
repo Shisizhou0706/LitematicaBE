@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from . import addon, exportmap, fixture, mapping, mapgen, occlusion, paths, placemap, version
+from . import addon, coverage_v2, exportmap, fixture, ghostmap_v2, mapgen, mapgen_v2, mapping, observed, occlusion, paths, placemap, version
 
 
 def _cmd_version(_: argparse.Namespace) -> int:
@@ -112,6 +112,45 @@ def _cmd_exportmap(_: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_observed(args: argparse.Namespace) -> int:
+    return observed.main(["--dir", args.dir] + (["--out", args.out] if args.out else []))
+
+
+def _cmd_mapgen_v2(_: argparse.Namespace) -> int:
+    return mapgen_v2.main()
+
+
+def _cmd_check_v2(_: argparse.Namespace) -> int:
+    table = ghostmap_v2.load_table(paths.data_dir() / "ghost_map_v2.json")
+    engine = ghostmap_v2.GhostMapV2(table, ghostmap_v2.load_registry(paths.bp_dir()))
+    report = engine.validate()
+    print(f"族 {report['families']}｜精确方块 {report['blocks']}｜全局 {report['globals']}｜换名 {report['overrides']}")
+    direct = report["missingDirectGhosts"]
+    print(f"blocks/换名里写死但不存在的 ghost：{len(direct)}")
+    for ghost, count in sorted(direct.items())[:20]:
+        print(f"  {ghost}  x{count}", file=sys.stderr)
+    family = report["missingFamilyTemplates"]
+    print(f"族兜底模板缺口（走 needsGhost）：{len(family)}")
+    for ghost in sorted(family)[:20]:
+        print(f"  {ghost}")
+    print(f"状态键与目标 ghost 声明不符：{len(report['badStates'])}")
+    for line in report["badStates"][:20]:
+        print(f"  {line}", file=sys.stderr)
+    if direct or report["badStates"]:
+        return 1
+    print("[ok] 表自洽（其余缺口见 resources/data/source/ghost_map_v2.missing.json）")
+    return 0
+
+
+def _cmd_coverage_v2(args: argparse.Namespace) -> int:
+    argv = []
+    if args.json:
+        argv += ["--json", args.json]
+    if args.top:
+        argv += ["--top", str(args.top)]
+    return coverage_v2.main(argv)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="lit_tools", description="LitematicaBE 离线工具链")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -140,6 +179,20 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser(
         "exportmap", help="生成导出 .litematic 用的基岩→Java 反查表 resources/data/export_map.json"
     ).set_defaults(func=_cmd_exportmap)
+    p_observed = sub.add_parser("observed", help="把一批 .mcstructure 的调色板固化成回归观测集")
+    p_observed.add_argument("--dir", required=True, help="样本目录（递归）或单个 .mcstructure")
+    p_observed.add_argument("--out", default=None, help="输出路径")
+    p_observed.set_defaults(func=_cmd_observed)
+    sub.add_parser(
+        "mapgen-v2", help="生成 resources/data/ghost_map_v2.json（仅 .mcstructure，诚实映射 + needsGhost）"
+    ).set_defaults(func=_cmd_mapgen_v2)
+    sub.add_parser("check-v2", help="加载期静态校验 ghost_map_v2.json 的自洽性").set_defaults(
+        func=_cmd_check_v2
+    )
+    p_cov2 = sub.add_parser("coverage-v2", help="用观测集算 v2 表的三档命中率")
+    p_cov2.add_argument("--json", default=None, help="把完整报告写到该路径")
+    p_cov2.add_argument("--top", type=int, default=30, help="Generic/缺口榜单条数")
+    p_cov2.set_defaults(func=_cmd_coverage_v2)
     return parser
 
 

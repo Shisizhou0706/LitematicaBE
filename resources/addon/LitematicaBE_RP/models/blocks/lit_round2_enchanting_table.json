@@ -1,0 +1,489 @@
+{
+  "format_version": "1.19.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.lit_round2_enchanting_table",
+        "texture_width": 64,
+        "texture_height": 32,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                12,
+                16
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    64,
+                    32
+                  ],
+                  "material_instance": "north"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    64,
+                    32
+                  ],
+                  "material_instance": "south"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    64,
+                    32
+                  ],
+                  "material_instance": "east"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    64,
+                    32
+                  ],
+                  "material_instance": "west"
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    64,
+                    32
+                  ],
+                  "material_instance": "up"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    64,
+                    32
+                  ],
+                  "material_instance": "down"
+                }
+              }
+            },
+            {
+              "origin": [
+                -7,
+                13,
+                -5
+              ],
+              "size": [
+                6,
+                0,
+                10
+              ],
+              "pivot": [
+                -1,
+                13,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                9
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    16,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    10
+                  ],
+                  "material_instance": "book"
+                },
+                "down": {
+                  "uv": [
+                    16,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    10
+                  ],
+                  "material_instance": "book"
+                }
+              }
+            },
+            {
+              "origin": [
+                1,
+                13,
+                -5
+              ],
+              "size": [
+                6,
+                0,
+                10
+              ],
+              "pivot": [
+                1,
+                13,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                -9
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    10
+                  ],
+                  "material_instance": "book"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    10
+                  ],
+                  "material_instance": "book"
+                }
+              }
+            },
+            {
+              "origin": [
+                -1,
+                13,
+                -5
+              ],
+              "size": [
+                2,
+                0,
+                10
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    12,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    10
+                  ],
+                  "material_instance": "book"
+                },
+                "down": {
+                  "uv": [
+                    12,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    10
+                  ],
+                  "material_instance": "book"
+                }
+              }
+            },
+            {
+              "origin": [
+                -5,
+                13,
+                -4
+              ],
+              "size": [
+                5,
+                1,
+                8
+              ],
+              "pivot": [
+                0,
+                14,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                9
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    11
+                  ],
+                  "uv_size": [
+                    5,
+                    1
+                  ],
+                  "material_instance": "book"
+                },
+                "south": {
+                  "uv": [
+                    1,
+                    11
+                  ],
+                  "uv_size": [
+                    5,
+                    1
+                  ],
+                  "material_instance": "book"
+                },
+                "east": {
+                  "uv": [
+                    1,
+                    11
+                  ],
+                  "uv_size": [
+                    8,
+                    1
+                  ],
+                  "material_instance": "book"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    11
+                  ],
+                  "uv_size": [
+                    8,
+                    1
+                  ],
+                  "material_instance": "book"
+                },
+                "up": {
+                  "uv": [
+                    1,
+                    11
+                  ],
+                  "uv_size": [
+                    5,
+                    8
+                  ],
+                  "material_instance": "book"
+                }
+              }
+            },
+            {
+              "origin": [
+                0,
+                13,
+                -4
+              ],
+              "size": [
+                5,
+                1,
+                8
+              ],
+              "pivot": [
+                0,
+                14,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                -9
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    11
+                  ],
+                  "uv_size": [
+                    5,
+                    1
+                  ],
+                  "material_instance": "book"
+                },
+                "south": {
+                  "uv": [
+                    1,
+                    11
+                  ],
+                  "uv_size": [
+                    5,
+                    1
+                  ],
+                  "material_instance": "book"
+                },
+                "east": {
+                  "uv": [
+                    1,
+                    11
+                  ],
+                  "uv_size": [
+                    8,
+                    1
+                  ],
+                  "material_instance": "book"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    11
+                  ],
+                  "uv_size": [
+                    8,
+                    1
+                  ],
+                  "material_instance": "book"
+                },
+                "up": {
+                  "uv": [
+                    1,
+                    11
+                  ],
+                  "uv_size": [
+                    5,
+                    8
+                  ],
+                  "material_instance": "book"
+                }
+              }
+            },
+            {
+              "origin": [
+                -5,
+                14,
+                -4
+              ],
+              "size": [
+                5,
+                0,
+                8
+              ],
+              "pivot": [
+                0,
+                14,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                24
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    1,
+                    11
+                  ],
+                  "uv_size": [
+                    5,
+                    8
+                  ],
+                  "material_instance": "book"
+                },
+                "down": {
+                  "uv": [
+                    1,
+                    11
+                  ],
+                  "uv_size": [
+                    5,
+                    8
+                  ],
+                  "material_instance": "book"
+                }
+              }
+            },
+            {
+              "origin": [
+                0,
+                14,
+                -4
+              ],
+              "size": [
+                5,
+                0,
+                8
+              ],
+              "pivot": [
+                0,
+                14,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                -24
+              ],
+              "uv": {
+                "up": {
+                  "uv": [
+                    1,
+                    11
+                  ],
+                  "uv_size": [
+                    5,
+                    8
+                  ],
+                  "material_instance": "book"
+                },
+                "down": {
+                  "uv": [
+                    1,
+                    11
+                  ],
+                  "uv_size": [
+                    5,
+                    8
+                  ],
+                  "material_instance": "book"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

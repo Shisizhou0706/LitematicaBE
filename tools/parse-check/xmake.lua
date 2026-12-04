@@ -24,5 +24,6 @@ target("lit_parse_check")
     add_files(
         "main.cpp",
         path.join(repo, "src/LitematicaBE/core/nbt/NbtTag.cpp"),
+        path.join(repo, "src/LitematicaBE/core/util/TextEncoding.cpp"),
         path.join(repo, "src/LitematicaBE/core/schematic/LitematicFile.cpp")
     )

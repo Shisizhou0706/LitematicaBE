@@ -1,8 +1,11 @@
 #include "LitematicaBE/printer/Printer.h"
 
+#include "LitematicaBE/core/place/AssistState.h"
 #include "LitematicaBE/core/place/PlaceGuard.h"
+#include "LitematicaBE/ghost/CellWrite.h"
 #include "LitematicaBE/ghost/ProjectionManager.h"
 #include "LitematicaBE/ghost/ProjectionSession.h"
+#include "LitematicaBE/mapping/PlaceResolve.h"
 #include "LitematicaBE/printer/PrinterConfig.h"
 
 #include "ll/api/mod/Mod.h"
@@ -13,6 +16,7 @@
 #include "mc/world/actor/Actor.h"
 #include "mc/world/actor/player/Inventory.h"
 #include "mc/world/actor/player/Player.h"
+#include "mc/world/item/ItemStack.h"
 #include "mc/world/level/BlockPos.h"
 #include "mc/world/level/BlockSource.h"
 #include "mc/world/level/ChunkPos.h"
@@ -36,12 +40,29 @@
 
 namespace litematicabe::printer {
 
+struct SessionAccess {
+    static bool target(ghost::ProjectionSession const& session, int x, int y, int z,
+                       ::Block const*& primary, ::Block const*& extra, bool& hasExtra) {
+        auto const* entry = session.findCell(x, y, z);
+        if (!entry || entry->paletteId >= session.mPaletteBlocks.size()) return false;
+        primary = session.mPaletteBlocks[entry->paletteId];
+        if (!primary) return false;
+        hasExtra = entry->extraPaletteId != 0;
+        if (!hasExtra) return true;
+#if defined(LITEMATICABE_PISTON_AB) && LITEMATICABE_PISTON_AB
+        (void)extra;
+        return true; // 不解析附加层；调用方在候选阶段跳过整格。
+#else
+        if (entry->extraPaletteId >= session.mExtraPalette.size()) return false;
+        extra = mapping::PlaceResolve::getInstance().resolve(session.mExtraPalette[entry->extraPaletteId], true).block;
+        return extra != nullptr;
+#endif
+    }
+};
+
 namespace {
 
 namespace place = litematicabe::core::place;
-
-// 放置时的方块更新标志：0x1 通知邻居 + 0x2 同步到客户端（与 `/lit place` 同一组值）。
-constexpr int kPlaceUpdateFlags = 3;
 
 // 全部状态都在服务端主线程读写（定时器 / 命令回调同一线程），因此不加锁。
 Options                                       gOptions{};
@@ -101,25 +122,20 @@ struct Candidate {
     int            z{};
     float          dist2{};
     ::Block const* target{}; //< 该格投影要求的目标方块（注册表单例，整轮有效）
+    ::Block const* extra{};  //< nullptr = 蓝图未声明附加层
 };
 
-// 逐格写入 + 回读校验；失败时补载一次区块再试。
-bool writeCell(::BlockSource& source, ::BlockPos const& pos, ::Block const& target) {
-    auto const written = [&]() {
-        // 不能拿 mNetworkId 比对：方块类型级的值，同类型不同状态共用一个 id。
-        return source.getBlock(pos).mSerializationIdHash == target.mSerializationIdHash;
-    };
-
-    bool ok = source.setBlockAndRetainCompatibleBlockActor(pos, target, kPlaceUpdateFlags);
-    if (ok && written()) {
-        return true;
+bool prepareCell(::BlockSource& source, ::BlockPos const& pos) {
+    if (pos.y < source.getMinHeight() || pos.y >= source.getMaxHeight()) return false;
+    if (!source.getChunkAt(pos)) {
+        (void)source.getChunkSource().$getOrLoadChunk(::ChunkPos{pos}, ::ChunkSource::LoadMode::None, false);
     }
+    return source.getChunkAt(pos) != nullptr;
+}
 
-    // 未加载区块的写入会静默失败：补载一次再重试。
-    (void)source.getChunkSource()
-        .$getOrLoadChunk(::ChunkPos{pos.x >> 4, pos.z >> 4}, ::ChunkSource::LoadMode::None, false);
-    ok = source.setBlockAndRetainCompatibleBlockActor(pos, target, kPlaceUpdateFlags);
-    return ok && written();
+bool canReplace(::Block const& current, bool onlyAir, std::vector<std::string_view> const& extraReplaceable) {
+    return current.isAir() || (!onlyAir && place::isReplaceableForPrint(
+        current, extraReplaceable.data(), static_cast<unsigned>(extraReplaceable.size())));
 }
 
 void runForPlayer(::Player& player, ghost::ProjectionSession& session);
@@ -141,7 +157,9 @@ void runOnce() {
         if (player.isDead()) {
             return true;
         }
-        if (player.getPlayerGameType() == ::GameType::Spectator) {
+        if (player.getPlayerGameType() == ::GameType::Spectator
+            || static_cast<std::int32_t>(player.getDimensionId()) != session->dimension()
+            || !session->visibleTo(player.getRealName())) {
             return true;
         }
         runForPlayer(player, *session);
@@ -199,10 +217,18 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
                     continue;
                 }
                 ::Block const* target = nullptr;
-                if (!session.targetCell(x, y, z, target) || target == nullptr) {
-                    continue; // 不在投影里，或该格解析不出可放置方块
+                ::Block const* extra = nullptr;
+                bool hasExtra = false;
+                if (!SessionAccess::target(session, x, y, z, target, extra, hasExtra)) {
+                    continue; // 不在投影里，或声明的层无法解析
                 }
-                if (session.isFilled(x, y, z)) {
+#if defined(LITEMATICABE_PISTON_AB) && LITEMATICABE_PISTON_AB
+                if (hasExtra || !place::canInjectAssistState(*target)) {
+                    ++sStats.riskySkipped;
+                    continue;
+                }
+#endif
+                if (!hasExtra && session.isFilled(x, y, z)) {
                     continue;
                 }
                 // 玩家刚拆掉这一格：冷却期内不补，否则玩家永远拆不掉打印区，
@@ -215,7 +241,7 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
                     ++sStats.playerCellSkipped;
                     continue;
                 }
-                candidates.push_back({x, y, z, d2, target});
+                candidates.push_back({x, y, z, d2, target, extra});
             }
         }
     }
@@ -237,7 +263,11 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
     auto&      inv        = player.getInventory();
     auto const opts       = gOptions; // 本轮快照：reload 不会在一轮中途改参数
     bool const creative   = player.getPlayerGameType() == ::GameType::Creative;
+#if defined(LITEMATICABE_PISTON_AB) && LITEMATICABE_PISTON_AB
+    bool const needItem   = !creative || !opts.creativeFree;
+#else
     bool const needItem   = creative ? !opts.creativeFree : opts.consumeInSurvival;
+#endif
     int const  preferSlot = player.getSelectedItemSlot();
 
     std::vector<std::string_view> extraReplaceable;
@@ -259,44 +289,41 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
             break;
         }
 
-        ::Block const* target = cell.target;
-        if (target == nullptr) {
-            continue;
-        }
-
         ::BlockPos const pos{cell.x, cell.y, cell.z};
-        auto const&      current = source.getBlock(pos);
+        if (!prepareCell(source, pos)) {
+            ++sStats.writeFailed;
+            continue;
+        }
+        auto const& current = source.getBlock(pos);
+        auto const* currentExtra = cell.extra ? &source.getExtraBlock(pos) : nullptr;
+        bool const primaryChange = current != *cell.target;
+        bool const extraChange = currentExtra && *currentExtra != *cell.extra;
 
-        // 世界已经是目标方块：顺手登记已填充，ghost 层不再盖它。
-        if (current.mSerializationIdHash == target->mSerializationIdHash) {
-            session.markFilled(cell.x, cell.y, cell.z);
-            ++sStats.alreadyRight;
+        // 轻松放置只核对主层；打印时必须回读蓝图声明的两层。
+        if (!primaryChange && !extraChange) {
+            if (!session.isFilled(cell.x, cell.y, cell.z)) {
+                session.markFilled(cell.x, cell.y, cell.z);
+                ++sStats.alreadyRight;
+            }
+            continue;
+        }
+        if ((primaryChange && !canReplace(current, opts.onlyAir, extraReplaceable))
+            || (extraChange && !canReplace(*currentExtra, opts.onlyAir, extraReplaceable))) {
+            ++sStats.occupiedSkipped;
             continue;
         }
 
-        // 非空气格：只放空气，还是要连可替换方块一起顶掉。
-        if (!current.isAir()) {
-            bool const replaceable = !opts.onlyAir
-                                  && place::isReplaceableForPrint(
-                                      current,
-                                      extraReplaceable.data(),
-                                      static_cast<unsigned>(extraReplaceable.size())
-                                  );
-            if (!replaceable) {
-                ++sStats.occupiedSkipped;
-                continue;
-            }
-        }
-
-        auto const& targetType = target->getBlockType();
-        if (place::isRiskyType(targetType, riskFilter)) {
+        auto const& targetType = cell.target->getBlockType();
+        if (place::isRiskyType(targetType, riskFilter)
+            || (extraChange && place::isRiskyType(cell.extra->getBlockType(), riskFilter))) {
             ++sStats.riskySkipped;
             continue;
         }
 
-        // 扣料：手上没有就看背包。创造模式默认豁免。
+        // 只补附加层不重复扣主方块材料。创造模式默认豁免。
+        bool const needsPrimaryItem = needItem && primaryChange;
         int slot = -1;
-        if (needItem) {
+        if (needsPrimaryItem) {
             slot = place::findBlockItemSlot(inv, targetType, preferSlot);
             if (slot < 0) {
                 ++sStats.noItem;
@@ -305,13 +332,35 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
             }
         }
 
-        if (!writeCell(source, pos, *target)) {
-            ++sStats.writeFailed;
-            continue;
+#if defined(LITEMATICABE_PISTON_AB) && LITEMATICABE_PISTON_AB
+        // 先预扣，避免同步的方块更新回调换槽后，方块已经落地但无料可扣。
+        ::ItemStack refund;
+        if (needsPrimaryItem) {
+            refund = inv.getItem(slot);
+            refund.mCount = 1;
+            inv.removeItem(slot, 1);
+            invDirty = true;
         }
+        auto const written = ghost::detail::writeCell(source, pos, *cell.target, nullptr);
+        if (!written.primaryOk && !refund.isNull() && source.getBlock(pos) == current) {
+            auto const& remaining = inv.getItem(slot);
+            if (remaining.isNull()) {
+                inv.setItem(slot, refund);
+            } else if (remaining.sameItemAndAuxAndBlockData(refund)
+                       && !remaining.mUserData.get() && !refund.mUserData.get()
+                       && remaining.mCount < remaining.getMaxStackSize()) {
+                ::ItemStack restored{remaining};
+                ++restored.mCount;
+                inv.setItem(slot, restored);
+            } else {
+                (void)inv.addItem(refund);
+            }
+        }
+#else
+        auto const written = ghost::detail::writeCell(source, pos, *cell.target, cell.extra);
 
-        // 写成功之后才扣料；槽位在两步之间没变，这里再确认一次只是防御。
-        if (needItem) {
+        // 主层已落地就扣主材料，即使附加层失败；之后重试只补附加层，不重复扣料。
+        if (written.primaryOk && needsPrimaryItem) {
             if (!place::stackIsBlockType(inv.getItem(slot), targetType)) {
                 slot = place::findBlockItemSlot(inv, targetType, preferSlot);
             }
@@ -322,8 +371,15 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
                 ++sStats.freePlaced;
             }
         }
+#endif
 
-        // ghost 层：这一格从此是真方块，后续发包跳过它。
+        if (!written.primaryOk || !written.extraOk) {
+            if (written.primaryOk && primaryChange) ++placed; // 部分写入也计入本轮限额
+            ++sStats.writeFailed;
+            continue;
+        }
+
+        // ghost 层：蓝图要求的层都已落地，后续发包跳过这格。
         session.markFilled(cell.x, cell.y, cell.z);
         ++placed;
         ++sStats.placed;

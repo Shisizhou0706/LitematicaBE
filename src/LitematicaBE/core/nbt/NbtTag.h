@@ -84,6 +84,11 @@ ParseResult parse(std::uint8_t const* data, std::size_t size, Endian endian);
 // @param endian 默认大端：`.litematic` 是 Java NBT；`.mcstructure` 传 `Endian::Little`。
 ParseResult parseFile(std::filesystem::path const& file, Endian endian = Endian::Big);
 
+// 自动识别 gzip / zlib / 裸 deflate 并解压。
+// `.mcstructure` 的 `structure` 在某些工具写出时是压缩后的 ByteArray，需要先过这一道。
+// 上限 256 MiB；不认识的字节返回 false（不抛异常）。
+bool inflateAny(std::uint8_t const* data, std::size_t size, std::string& out);
+
 // 便捷入口（.litematic）。
 inline ParseResult parseBigEndian(std::uint8_t const* data, std::size_t size) {
     return parse(data, size, Endian::Big);

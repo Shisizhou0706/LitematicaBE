@@ -1,0 +1,134 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lit:g_coral_fan_hang",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "lit:dir": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "lit:type": [
+          false,
+          true
+        ],
+        "lit:dead": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.lit_missing_wall_coral_fan",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ghost_coral_fan_blue",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:replaceable": {},
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#888888"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:dir') == 0",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 1",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 2",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 3",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:type') == true && q.block_state('lit:dead') == false",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_coral_fan_pink",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:type') == false && q.block_state('lit:dead') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_coral_fan_blue_dead",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:type') == true && q.block_state('lit:dead') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_coral_fan_pink_dead",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -18,6 +18,7 @@
 #include "ll/api/command/CommandRegistrar.h"
 
 #include "mc/server/commands/CommandOrigin.h"
+#include "mc/server/commands/CommandOriginType.h"
 #include "mc/server/commands/CommandOutput.h"
 #include "mc/server/commands/CommandPermissionLevel.h"
 #include "mc/world/actor/player/Player.h"
@@ -125,6 +126,15 @@ std::optional<core::save::Format> formatOf(std::string const& kind) {
         return nullptr;
     }
     return static_cast<::Player*>(actor);
+}
+
+void placeFromOrigin(::CommandOutput& output, ::CommandOrigin const& origin, int from, int to) {
+    auto* player = playerOf(origin);
+    if (!player && origin.getOriginType() != ::CommandOriginType::DedicatedServer) {
+        output.error("一键放置仅限管理员玩家或服务端控制台");
+        return;
+    }
+    schematic::placeProjection(output, player, from, to);
 }
 
 template <class Fn>
@@ -316,7 +326,7 @@ void runWithoutFile(::CommandOutput& output, ::CommandOrigin const& origin, LitA
             return;
         }
         auto const bounds = session->bounds();
-        schematic::placeProjection(output, playerOf(origin), bounds.from, bounds.to);
+        placeFromOrigin(output, origin, bounds.from, bounds.to);
         return;
     }
     case LitAction::unload: {
@@ -409,7 +419,15 @@ void registerLitCommand() {
     auto& registrar = ll::command::CommandRegistrar::getInstance(false);
     registrar.tryRegisterEnum<LitAction>();
 
+#if defined(LITEMATICABE_PISTON_AB) && LITEMATICABE_PISTON_AB
+    auto& cmd = registrar.getOrCreateCommand(
+        "litab",
+        "LitematicaBE 活塞映射测试插件（StructGen 新表）",
+        ::CommandPermissionLevel::Any
+    );
+#else
     auto& cmd = registrar.getOrCreateCommand("lit", "LitematicaBE 投影插件", ::CommandPermissionLevel::Any);
+#endif
 
     cmd.overload().execute([](::CommandOrigin const& origin, ::CommandOutput& output) {
         (void)origin;
@@ -436,7 +454,7 @@ void registerLitCommand() {
         .execute([](::CommandOrigin const& origin, ::CommandOutput& output, LitLayerParams const& params) {
             guard(output, [&] {
                 if (params.action == LitAction::place) {
-                    schematic::placeProjection(output, playerOf(origin), params.from, params.to);
+                    placeFromOrigin(output, origin, params.from, params.to);
                     return;
                 }
                 if (params.action != LitAction::layer) {
@@ -478,7 +496,7 @@ void registerLitCommand() {
                 }
                 if (params.action == LitAction::place) {
                     // /lit place 100 → 只放这一层（与 /lit place 100 100 等价）。
-                    schematic::placeProjection(output, playerOf(origin), params.from, params.from);
+                    placeFromOrigin(output, origin, params.from, params.from);
                     return;
                 }
                 if (params.action != LitAction::layer) {

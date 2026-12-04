@@ -24,11 +24,48 @@ python -m lit_tools mapping     # 生成 resources/data/generated/ghost_blocks.j
 | `fixture` | 合成 `tests/fixtures/mini.litematic` + `.expected.json` | 解析器回归没有基准（配合 `tools/parse-check/` 使用） |
 | `occlusion` | 从 Java 方块清单生成遮挡白名单 `occlusion.json`（表面剔除用），并体检误判 | 表面剔除会把玻璃/楼梯旁边的面也剔掉（投影缺块） |
 | `exportmap` | 从旧项目 `BlockMappingRegistry.js` + `resources/data/java_bedrock.json` 生成 `resources/data/export_map.json`（基岩名 → Java 名、基岩状态键 → Java 状态键），供 `.litematic` 导出用 | 导出 `.litematic` 时方块改名/状态名对照缺项，Litematica 里朝向丢失（内置族规则仍可兜住一部分） |
+| `observed` | 把一批 `.mcstructure` 的调色板固化成 `resources/data/source/mcstructure_observed.json`（名字 + 状态 + 格数，不含坐标） | `coverage-v2` 没有回归基准，命中率无从比较 |
+| `mapgen-v2` | 生成 `.mcstructure` → ghost 映射表 `resources/data/ghost_map_v2.json` + 缺口工单 `source/ghost_map_v2.missing.json` | 运行期映射缺表；BP 缺口无从得知 |
+| `check-v2` | 加载 `ghost_map_v2.json`：`blocks`/换名里写死的 ghost 是否都存在、族 `ghostStates` 的键是否被目标 ghost 声明 | 表里出现不存在的 ghost 或越权状态键，运行期直接写坏方块 |
+| `coverage-v2` | 用观测集跑三档命中率（Exact / FamilyFallback / Generic）+ 「补齐 `needsGhost` 后」的影子覆盖 | 改动族谱后无法判断是变好还是变坏 |
 
 `mapping` 的产物在 `resources/data/generated/` 下（已 gitignore）。需要固定版本时由发布流程打包，而不是提交进仓库。
 
 `mapgen` 的产物 `resources/data/ghost_map.json` **要入库**：它是运行期真正读的映射表，构建时会被复制到插件目录 `data/`。
 格式与维护流程见 [../docs/data-schema.md](../docs/data-schema.md)。
+
+`mapgen-v2` 的产物 `resources/data/ghost_map_v2.json` 同样入库（会被复制到 `data/`），配套的缺口工单
+`source/ghost_map_v2.missing.json` 留在 `source/` 不进包。表结构、口径与补 BP 契约见
+[../docs/ghost-mapping-v2-table.md](../docs/ghost-mapping-v2-table.md)。
+
+映射表三条命令的固定顺序与预期输出（改了族谱就三个都跑）：
+
+```bash
+cd tools
+python -m lit_tools mapgen-v2     # 族 26｜方块 26｜全局 97｜换名 1｜规则 150｜缺口 459
+python -m lit_tools check-v2      # exit 0：写死 ghost 缺失 0、状态键不符 0
+python -m lit_tools coverage-v2   # Exact 52.3%｜按格数 Generic 1.05%｜补齐缺口后 100%
+```
+
+### 内嵌投影包
+
+Windows 构建使用项目已有的 Python 工具链，将 `resources/addon` 内的 BP/RP 压缩并作为 DLL 资源嵌入。两份 manifest 的 `header.version` 应一致；发布更新时必须提高版本，不要复用版本号。
+
+插件在 `load()` 阶段读取配置中的世界名，只在 `worlds/<世界名>/behavior_packs/` 和 `worlds/<世界名>/resource_packs/` 安装或升级投影包。世界内已有相同或更新版本时不覆盖，世界引用采用实际保留的版本；全局包目录和其他 UUID 的引用保持不变。数据表和 `holo_core.dll` 仍按原方式随插件分发。
+
+### 羊毛楼梯投影离线回归
+
+从项目根目录执行（Windows PowerShell 用 `$env:PYTHONPATH = 'tools'` 单独设置环境变量）：
+
+```bash
+PYTHONPATH=tools python -B -m lit_tools mapgen
+PYTHONPATH=tools python -B -m lit_tools addon
+PYTHONPATH=tools python -B -m unittest discover -s tests -p 'test_wool_stairs_ghost.py'
+```
+
+16 色 `minecraft:<color>_wool_stairs` 复用现有 `lit:g_<color>_wool_stairs` / `_up`。`upside_down_bit` 兼容 `0`／`1` 和 `false`／`true`，`weirdo_direction` `0/1/2/3` 原样传给整型 `lit:dir`（东／西／南／北）。`minecraft:corner` 原样传给 `lit:corner`，使用 1.1.91 的直梯、内拐和外拐几何。
+
+[原版地形图集](https://github.com/Mojang/bedrock-samples/blob/main/resource_pack/textures/terrain_texture.json) 的 `wool` 是多色路径数组，浅灰路径后缀是 `silver`；它不是 16 个 `<color>_wool` 短名。若试用原版贴图，应先用各色独立的 RP 短名指向已核实的原版路径，验证客户端资源栈解析、资源包优先级和画面后再考虑扩展。[材质渲染文档](https://learn.microsoft.com/en-us/minecraft/creator/documents/customblockrenderlighting?view=minecraft-bedrock-stable) 显示 `alpha_test` 是裁切而非半透明混合，`blend` 也只利用纹理已有的 alpha，不能给不透明贴图自动添加透明度。本次保留原有 `ghost_*` 贴图、材质和 BP/RP 版本；离线校验不等于客户端已通过跨包路径或效果验证。
 
 ## parse-check/
 
@@ -41,6 +78,22 @@ xmake f -P . -y -p windows -a x64 -m release
 xmake -P . -y
 python check.py
 ```
+
+## mcstructure-check/
+
+`mcstructure-check/` 是 `.mcstructure` **读取侧**的离线回归工程：把 `NbtTag` / `LitematicFile` /
+`McstructureFile` 编成一个小 exe，直接对真实文件打印容器变体与解析摘要。
+
+```bash
+cd tools/mcstructure-check
+xmake f -P . -y -p windows -a x64 -m release
+xmake -P . -y
+./build/windows/x64/release/lit_mcstructure_check.exe <file.mcstructure> [...]
+```
+
+认三种容器：`native`（根 `structure` 是 Compound）、`gzip`（整包压缩）、`structure=ByteArray`
+（根 `structure` 是压缩字节数组 + `compression: 1`，早期工具链产物）。第三种在只认原生格式的读取器里
+会报「缺少 structure」，本工程用来验证兼容分支。详见 [mcstructure-check/README.md](mcstructure-check/README.md)。
 
 ## write-check/
 

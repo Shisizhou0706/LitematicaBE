@@ -95,7 +95,8 @@ private:
     std::unordered_map<std::string, Entry> mEntries;
 };
 
-// 选区线框（ShapeDrawer 全局形状）：与选区状态一起维护，清选区时收回。
+// 选区线框只发给选区所有者所在的匹配维度；清选区时销毁。
+// prune 同步当前视图：玩家离线、换维度、返回或选区显示设置变化。
 namespace box {
 void show(std::string const& playerName, Box const& box);
 void hide(std::string const& playerName);

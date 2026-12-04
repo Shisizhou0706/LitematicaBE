@@ -229,9 +229,10 @@ void printInfo(::CommandOutput& output, std::string const& file) {
 
         output.success("§b[投影信息]§r {}", pathToUtf8(path.filename()));
         output.success(
-            "格式：.mcstructure（基岩结构）格式版本 {} / 方块数据版本 {}",
+            "格式：.mcstructure（基岩结构）格式版本 {} / 方块数据版本 {}{}",
             structure.formatVersion,
-            structure.dataVersion
+            structure.dataVersion,
+            structure.container.empty() ? "" : "；容器：非原生（structure 为压缩字节数组，已就地解压）"
         );
         output.success(
             "尺寸：{} × {} × {}（{} 格），调色板 {} 项，方块实体 {}，实体 {}",
@@ -374,7 +375,8 @@ void loadProjection(::CommandOutput& output, ::Player& player, std::string const
 
     // owner = 执行者：可见性按他的 /lit share 开关决定（默认共享）。
     auto* session =
-        ghost::ProjectionManager::getInstance().create(output, path, pos.x, pos.y, pos.z, player.getRealName());
+        ghost::ProjectionManager::getInstance().create(output, path, pos.x, pos.y, pos.z, player.getRealName(),
+                                                       static_cast<std::int32_t>(player.getDimensionId()));
     if (session == nullptr) {
         return;
     }
@@ -512,8 +514,7 @@ void placeProjection(::CommandOutput& output, ::Player* player, int from, int to
         return;
     }
 
-    // 使用门槛（config/place.json）：默认要求创造模式、不要求管理员。
-    // 控制台没有玩家对象，不受这两条限制。
+    // 玩家一键放置必须是管理员；创造模式限制仍读取配置。
     if (player != nullptr) {
         std::string reason;
         if (!core::place::checkAccess(*player, reason)) {
@@ -608,9 +609,7 @@ void listFiles(::CommandOutput& output) {
         if (ext != ".litematic" && ext != ".mcstructure") {
             continue;
         }
-        // 文件名用 u8string：Windows 上 string() 是本地编码（GBK），直接输出到 UTF-8 的控制台会乱码。
-        auto const u8 = entry.path().filename().u8string();
-        files.emplace_back(std::string(reinterpret_cast<char const*>(u8.data()), u8.size()), entry.file_size(ec));
+        files.emplace_back(pathToUtf8(entry.path().filename()), entry.file_size(ec));
     }
     std::sort(files.begin(), files.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
 

@@ -1,0 +1,687 @@
+{
+  "format_version": "1.19.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.lit_round2_brewing_stand",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1,
+                0,
+                -1
+              ],
+              "size": [
+                2,
+                14,
+                2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    7,
+                    2
+                  ],
+                  "uv_size": [
+                    2,
+                    14
+                  ],
+                  "material_instance": "brewing_stand"
+                },
+                "south": {
+                  "uv": [
+                    7,
+                    2
+                  ],
+                  "uv_size": [
+                    2,
+                    14
+                  ],
+                  "material_instance": "brewing_stand"
+                },
+                "east": {
+                  "uv": [
+                    7,
+                    2
+                  ],
+                  "uv_size": [
+                    2,
+                    14
+                  ],
+                  "material_instance": "brewing_stand"
+                },
+                "west": {
+                  "uv": [
+                    7,
+                    2
+                  ],
+                  "uv_size": [
+                    2,
+                    14
+                  ],
+                  "material_instance": "brewing_stand"
+                },
+                "up": {
+                  "uv": [
+                    7,
+                    7
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "brewing_stand"
+                },
+                "down": {
+                  "uv": [
+                    7,
+                    7
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "brewing_stand_base"
+                }
+              }
+            },
+            {
+              "origin": [
+                -7,
+                0,
+                -3
+              ],
+              "size": [
+                6,
+                2,
+                6
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    14
+                  ],
+                  "uv_size": [
+                    6,
+                    2
+                  ],
+                  "material_instance": "brewing_stand_base"
+                },
+                "south": {
+                  "uv": [
+                    9,
+                    14
+                  ],
+                  "uv_size": [
+                    6,
+                    2
+                  ],
+                  "material_instance": "brewing_stand_base"
+                },
+                "east": {
+                  "uv": [
+                    5,
+                    14
+                  ],
+                  "uv_size": [
+                    6,
+                    2
+                  ],
+                  "material_instance": "brewing_stand_base"
+                },
+                "west": {
+                  "uv": [
+                    5,
+                    14
+                  ],
+                  "uv_size": [
+                    6,
+                    2
+                  ],
+                  "material_instance": "brewing_stand_base"
+                },
+                "up": {
+                  "uv": [
+                    1,
+                    5
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "brewing_stand_base"
+                },
+                "down": {
+                  "uv": [
+                    1,
+                    5
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "brewing_stand_base"
+                }
+              }
+            },
+            {
+              "origin": [
+                1,
+                0,
+                -7
+              ],
+              "size": [
+                6,
+                2,
+                6
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    9,
+                    14
+                  ],
+                  "uv_size": [
+                    6,
+                    2
+                  ],
+                  "material_instance": "brewing_stand_base"
+                },
+                "south": {
+                  "uv": [
+                    1,
+                    14
+                  ],
+                  "uv_size": [
+                    6,
+                    2
+                  ],
+                  "material_instance": "brewing_stand_base"
+                },
+                "east": {
+                  "uv": [
+                    1,
+                    14
+                  ],
+                  "uv_size": [
+                    6,
+                    2
+                  ],
+                  "material_instance": "brewing_stand_base"
+                },
+                "west": {
+                  "uv": [
+                    9,
+                    14
+                  ],
+                  "uv_size": [
+                    6,
+                    2
+                  ],
+                  "material_instance": "brewing_stand_base"
+                },
+                "up": {
+                  "uv": [
+                    9,
+                    1
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "brewing_stand_base"
+                },
+                "down": {
+                  "uv": [
+                    9,
+                    9
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "brewing_stand_base"
+                }
+              }
+            },
+            {
+              "origin": [
+                1,
+                0,
+                1
+              ],
+              "size": [
+                6,
+                2,
+                6
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    9,
+                    14
+                  ],
+                  "uv_size": [
+                    6,
+                    2
+                  ],
+                  "material_instance": "brewing_stand_base"
+                },
+                "south": {
+                  "uv": [
+                    1,
+                    14
+                  ],
+                  "uv_size": [
+                    6,
+                    2
+                  ],
+                  "material_instance": "brewing_stand_base"
+                },
+                "east": {
+                  "uv": [
+                    9,
+                    14
+                  ],
+                  "uv_size": [
+                    6,
+                    2
+                  ],
+                  "material_instance": "brewing_stand_base"
+                },
+                "west": {
+                  "uv": [
+                    1,
+                    14
+                  ],
+                  "uv_size": [
+                    6,
+                    2
+                  ],
+                  "material_instance": "brewing_stand_base"
+                },
+                "up": {
+                  "uv": [
+                    9,
+                    9
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "brewing_stand_base"
+                },
+                "down": {
+                  "uv": [
+                    9,
+                    1
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "brewing_stand_base"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "a_0",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                0
+              ],
+              "size": [
+                7,
+                16,
+                0
+              ],
+              "pivot": [
+                0,
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    16,
+                    0
+                  ],
+                  "uv_size": [
+                    -7,
+                    16
+                  ],
+                  "material_instance": "brewing_stand"
+                },
+                "south": {
+                  "uv": [
+                    16,
+                    0
+                  ],
+                  "uv_size": [
+                    -7,
+                    16
+                  ],
+                  "material_instance": "brewing_stand"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "a_1",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                0
+              ],
+              "size": [
+                7,
+                16,
+                0
+              ],
+              "pivot": [
+                0,
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    7,
+                    16
+                  ],
+                  "material_instance": "brewing_stand"
+                },
+                "south": {
+                  "uv": [
+                    9,
+                    0
+                  ],
+                  "uv_size": [
+                    7,
+                    16
+                  ],
+                  "material_instance": "brewing_stand"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "b_0",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                0
+              ],
+              "size": [
+                7,
+                16,
+                0
+              ],
+              "pivot": [
+                0,
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                120,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    16,
+                    0
+                  ],
+                  "uv_size": [
+                    -7,
+                    16
+                  ],
+                  "material_instance": "brewing_stand"
+                },
+                "south": {
+                  "uv": [
+                    16,
+                    0
+                  ],
+                  "uv_size": [
+                    -7,
+                    16
+                  ],
+                  "material_instance": "brewing_stand"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "b_1",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                0
+              ],
+              "size": [
+                7,
+                16,
+                0
+              ],
+              "pivot": [
+                0,
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                120,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    7,
+                    16
+                  ],
+                  "material_instance": "brewing_stand"
+                },
+                "south": {
+                  "uv": [
+                    9,
+                    0
+                  ],
+                  "uv_size": [
+                    7,
+                    16
+                  ],
+                  "material_instance": "brewing_stand"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "c_0",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                0
+              ],
+              "size": [
+                7,
+                16,
+                0
+              ],
+              "pivot": [
+                0,
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                -120,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    16,
+                    0
+                  ],
+                  "uv_size": [
+                    -7,
+                    16
+                  ],
+                  "material_instance": "brewing_stand"
+                },
+                "south": {
+                  "uv": [
+                    16,
+                    0
+                  ],
+                  "uv_size": [
+                    -7,
+                    16
+                  ],
+                  "material_instance": "brewing_stand"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "c_1",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                0
+              ],
+              "size": [
+                7,
+                16,
+                0
+              ],
+              "pivot": [
+                0,
+                0,
+                0
+              ],
+              "rotation": [
+                0,
+                -120,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    7,
+                    16
+                  ],
+                  "material_instance": "brewing_stand"
+                },
+                "south": {
+                  "uv": [
+                    9,
+                    0
+                  ],
+                  "uv_size": [
+                    7,
+                    16
+                  ],
+                  "material_instance": "brewing_stand"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

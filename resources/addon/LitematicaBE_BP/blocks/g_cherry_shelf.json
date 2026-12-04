@@ -1,0 +1,106 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lit:g_cherry_shelf",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "lit:dir": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "lit:powered": [
+          false,
+          true
+        ],
+        "lit:type": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_missing_shelf",
+        "bone_visibility": {
+          "unpowered": "q.block_state('lit:powered') == false",
+          "powered_0": "q.block_state('lit:powered') == true && q.block_state('lit:type') == 0",
+          "powered_2": "q.block_state('lit:powered') == true && q.block_state('lit:type') == 2",
+          "powered_1": "q.block_state('lit:powered') == true && q.block_state('lit:type') == 1",
+          "powered_3": "q.block_state('lit:powered') == true && q.block_state('lit:type') == 3"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ghost_cherry_shelf",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:replaceable": {},
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#888888"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:dir') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

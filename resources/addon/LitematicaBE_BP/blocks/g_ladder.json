@@ -5,10 +5,13 @@
       "identifier": "lit:g_ladder",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:dir": [2, 3, 4, 5]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.lit_ladder",
       "minecraft:material_instances": {
         "*": {
           "texture": "ghost_ladder",
@@ -24,6 +27,26 @@
       "minecraft:replaceable": {},
       "minecraft:light_dampening": 0,
       "minecraft:map_color": "#888888"
-    }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:dir') == 3",
+        "components": {
+          "minecraft:transformation": { "rotation": [0, 180, 0] }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 4",
+        "components": {
+          "minecraft:transformation": { "rotation": [0, 90, 0] }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 5",
+        "components": {
+          "minecraft:transformation": { "rotation": [0, -90, 0] }
+        }
+      }
+    ]
   }
 }

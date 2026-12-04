@@ -8,10 +8,10 @@
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.lit_round2_conduit",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_conduit",
+          "texture": "ghost_conduit_base",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

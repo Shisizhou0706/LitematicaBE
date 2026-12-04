@@ -3,8 +3,8 @@
 #include "LitematicaBE/ghost/DispatchQueue.h"
 
 #include "LitematicaBE/mapping/BlockStateText.h"
-#include "LitematicaBE/mapping/JavaStateConvert.h"
 #include "LitematicaBE/mapping/PlaceResolve.h"
+#include "LitematicaBE/mapping/StructGenMap.h"
 
 #include "ll/api/service/Bedrock.h"
 
@@ -313,6 +313,9 @@ void diagnose(::CommandOutput& output) {
         Case const cases[] = {
             {"oak_stairs", {{"facing", "east"}, {"half", "top"}, {"waterlogged", "false"}}},
             {"piston", {{"facing", "up"}, {"extended", "true"}}},
+            {"sticky_piston", {{"facing", "south"}, {"extended", "true"}}},
+            {"piston_head", {{"facing", "north"}, {"type", "normal"}, {"short", "false"}}},
+            {"piston_head", {{"facing", "east"}, {"type", "sticky"}, {"short", "false"}}},
             {"oak_door", {{"facing", "north"}, {"half", "lower"}, {"hinge", "left"}, {"open", "false"}}},
             {"repeater", {{"facing", "south"}, {"delay", "3"}, {"powered", "false"}}},
             {"observer", {{"facing", "east"}, {"powered", "false"}}},
@@ -336,28 +339,10 @@ void diagnose(::CommandOutput& output) {
 
         auto& placer = mapping::PlaceResolve::getInstance();
         for (auto const& item : cases) {
-            auto const converted = mapping::convertJavaState(item.name, item.java);
-            auto const stateText
-                = std::string{"minecraft:"} + item.name + mapping::buildStateText("", item.java);
+            auto const stateText = std::string{"minecraft:"} + item.name + mapping::buildStateText("", item.java);
             auto const result = placer.resolve(stateText, false);
-
-            std::string statesText;
-            for (auto const& [k, v] : converted.states) {
-                if (!statesText.empty()) {
-                    statesText += ",";
-                }
-                statesText += k + "=" + v;
-            }
-            auto baseBlock
-                = ::Block::tryGetFromRegistry(std::string_view{std::string{"minecraft:"} + item.name});
-            output.success(
-                "  {} → [{}] 生效={} hash {} / 默认 {}",
-                item.name,
-                statesText,
-                result.stateApplied ? "是" : "否",
-                hashOf(result.block),
-                hashOf(baseBlock ? baseBlock.operator->() : nullptr)
-            );
+            output.success("  {} | {} | 生效={} hash {}", stateText, placer.explain(stateText, false),
+                           result.stateApplied ? "是" : "否", hashOf(result.block));
         }
     }
 

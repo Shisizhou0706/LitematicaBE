@@ -1,0 +1,61 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lit:g_seagrass",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "lit:type": [
+          "default",
+          "double_bot",
+          "double_top"
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_fixed_seagrass",
+        "bone_visibility": {
+          "default": "q.block_state('lit:type') == 'default'",
+          "double_bot": "q.block_state('lit:type') == 'double_bot'",
+          "double_top": "q.block_state('lit:type') == 'double_top'"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ghost_seagrass",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_0": {
+          "texture": "ghost_seagrass",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_1": {
+          "texture": "ghost_seagrass_doubletall_bottom_a",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_2": {
+          "texture": "ghost_seagrass_doubletall_top_a",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:replaceable": {},
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#888888"
+    }
+  }
+}

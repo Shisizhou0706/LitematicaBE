@@ -1,0 +1,9 @@
+﻿tickingarea add 0 100 0 63 102 2 shapedrails true
+# wait 5
+fill 0 100 0 63 102 2 air
+fill 0 100 0 63 100 2 stone
+lit load shaped-rails.litematic 0 101 0
+lit place
+# wait 8
+lit saveat both shaped-rails-out 0 101 0 63 101 2
+# wait 3

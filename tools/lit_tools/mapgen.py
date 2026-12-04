@@ -37,9 +37,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import paths
+from .stair_corners import DIR_YAWS, SANDSTONE_STRAIGHT, STRAIGHT
 
 SCHEMA_VERSION = 1
 DEFAULT_GHOST = "lit:g_generic"
+WOOL_COLORS = (
+    "black", "blue", "brown", "cyan", "gray", "green", "light_blue", "light_gray",
+    "lime", "magenta", "orange", "pink", "purple", "red", "white", "yellow",
+)
 
 
 @dataclass
@@ -90,6 +95,138 @@ def _normalise_tree(node, report: Report, depth: int = 0):
     return out
 
 
+def _wire_wool_stairs(index: dict, blocks: dict) -> None:
+    """把羊毛楼梯的 BP 方向状态接到 Bedrock 楼梯状态；复用已有的上下半部规则。"""
+    expected_direction = {"type": "int", "min": 0, "max": 3, "default": 0, "from": "weirdo_direction"}
+    for color in WOOL_COLORS:
+        name = f"minecraft:{color}_wool_stairs"
+        bottom = f"lit:g_{color}_wool_stairs"
+        for ghost, geometry in ((bottom, "stairs"), (f"{bottom}_up", "stairs_up")):
+            model = index["blocks"].get(ghost, {})
+            if model.get("geometry") != geometry or model.get("states", {}).get("lit:dir") != expected_direction:
+                raise ValueError(f"{ghost} 的楼梯几何或方向 schema 不符")
+
+        entry = blocks.get(name, {})
+        halves = entry.get("states", {}).get("upside_down_bit", {})
+        if (entry.get("ghost"), halves.get("0"), halves.get("1")) != (
+            bottom, {"ghost": bottom}, {"ghost": f"{bottom}_up"},
+        ):
+            raise ValueError(f"{name} 缺少已有的羊毛楼梯半部映射")
+        # 存档／映射可能把 TAG_Byte 的布尔值转成数字或布尔文本。
+        halves.update({"false": halves["0"], "true": halves["1"]})
+        entry["set"] = {"lit:dir": {"from": "weirdo_direction", "map": {str(i): i for i in range(4)}}}
+
+
+STAIR_CORNERS = ("none", "inner_left", "inner_right", "outer_left", "outer_right")
+STAIR_CORNER_BINDING = {"from": "minecraft:corner", "map": {value: value for value in STAIR_CORNERS}}
+
+
+def _wire_registered_stairs(blocks: dict) -> None:
+    """只给明确声明四向的直楼梯模型传入 SG 的方向编号。"""
+    bp = paths.bp_dir() / "blocks"
+    models = {}
+    corner_models = set()
+    for path in bp.glob("g_*stairs*.json"):
+        definition = json.loads(path.read_text(encoding="utf-8-sig"))["minecraft:block"]
+        identifier = definition["description"]["identifier"]
+        state = definition["description"].get("states", {}).get("lit:dir")
+        if state != {"values": {"min": 0, "max": 3}}:
+            continue
+        rotations = {item["condition"]: item["components"].get("minecraft:transformation", {}).get("rotation")
+                     for item in definition.get("permutations", [])
+                     if "minecraft:transformation" in item["components"]}
+        expected = {f"q.block_state('lit:dir') == {i}": [0, yaw, 0]
+                    for i, yaw in enumerate(DIR_YAWS)}
+        if rotations == expected:
+            models[identifier] = definition["components"].get("minecraft:geometry")
+            if definition["description"].get("states", {}).get("lit:corner") == list(STAIR_CORNERS):
+                corner_models.add(identifier)
+    for name, entry in blocks.items():
+        if not name.endswith("_stairs"):
+            continue
+        halves = entry.get("states", {}).get("upside_down_bit", {})
+        bottom, top = halves.get("0", {}), halves.get("1", {})
+        base = models.get(bottom.get("ghost"))
+        if base not in (STRAIGHT, SANDSTONE_STRAIGHT) or models.get(top.get("ghost")) != f"{base}_up":
+            continue
+        halves.update({"false": bottom, "true": top})
+        entry.setdefault("set", {})["lit:dir"] = {
+            "from": "weirdo_direction", "map": {str(i): i for i in range(4)},
+        }
+        if {bottom["ghost"], top["ghost"]} <= corner_models:
+            entry["set"]["lit:corner"] = STAIR_CORNER_BINDING
+
+
+def _wire_combined_stairs(blocks: dict) -> None:
+    """复用同一 ID 内声明的方向和上下半状态。"""
+    for name in ("end_stone_brick_stairs", "prismarine_brick_stairs"):
+        entry = blocks[f"minecraft:{name}"]
+        path = paths.bp_dir() / "blocks" / f"g_{name}.json"
+        block = json.loads(path.read_text(encoding="utf-8-sig"))["minecraft:block"]
+        if entry["ghost"] != block["description"]["identifier"]:
+            raise ValueError(f"{name} 的楼梯虚影标识不符")
+        expected = {
+            f"q.block_state('lit:upside') == {half} && q.block_state('lit:dir') == {direction}":
+                (f"geometry.lit_stairs{'_up' if half else ''}", [0, yaw, 0])
+            for half in (0, 1) for direction, yaw in enumerate(DIR_YAWS)
+        }
+        actual = {row["condition"]: (row["components"]["minecraft:geometry"],
+                  row["components"]["minecraft:transformation"]["rotation"])
+                  for row in block["permutations"] if "minecraft:transformation" in row["components"]}
+        states = block["description"]["states"]
+        if actual != expected or states.get("lit:dir") != {"values": {"min": 0, "max": 3}} or (
+            states.get("lit:upside") != {"values": {"min": 0, "max": 1}}
+        ):
+            raise ValueError(f"{name} 的楼梯虚影状态或旋转不符")
+        entry["set"] = {
+            "lit:dir": {"from": "weirdo_direction", "map": {str(i): i for i in range(4)}},
+            "lit:upside": {"from": "upside_down_bit", "map": {"0": 0, "false": 0, "1": 1, "true": 1}},
+        }
+        if states.get("lit:corner") == list(STAIR_CORNERS):
+            entry["set"]["lit:corner"] = STAIR_CORNER_BINDING
+
+
+def _wire_registered_doors(blocks: dict) -> None:
+    """门的四向和开门铰链只写入行为包实际声明的模型。"""
+    bp = paths.bp_dir() / "blocks"
+    direction = {"from": "cardinal_direction", "map": {"south": 0, "west": 1, "north": 2, "east": 3}}
+    for name, entry in blocks.items():
+        if not name.endswith("_door"):
+            continue
+        opened = entry.get("states", {}).get("open_bit", {})
+        variants = []
+        for bit in ("0", "1"):
+            halves = opened.get(bit, {}).get("upper_block_bit", {})
+            for half in ("0", "1"):
+                leaf = halves.get(half, {})
+                ghost = leaf.get("ghost", "")
+                if not ghost.startswith("lit:g_"):
+                    break
+                p = bp / (ghost.removeprefix("lit:") + ".json")
+                if not p.is_file():
+                    break
+                definition = json.loads(p.read_text(encoding="utf-8-sig"))["minecraft:block"]
+                schema = definition["description"].get("states", {})
+                if schema.get("lit:dir") != {"values": {"min": 0, "max": 3}}:
+                    break
+                hinge = "lit:hinge" in schema
+                if hinge != (bit == "1") or len(definition.get("permutations", [])) != (8 if hinge else 4):
+                    break
+                variants.append((leaf, hinge))
+        if len(variants) != 4:
+            continue
+        entry.setdefault("set", {})["lit:dir"] = direction
+        for leaf, hinge in variants:
+            if hinge:
+                leaf.setdefault("set", {})["lit:hinge"] = {"from": "door_hinge_bit", "map": {
+                    "0": False, "1": True, "false": False, "true": True,
+                }}
+        for bit, text in (("0", "false"), ("1", "true")):
+            opened[bit]["upper_block_bit"]["false"] = opened[bit]["upper_block_bit"]["0"]
+            opened[bit]["upper_block_bit"]["true"] = opened[bit]["upper_block_bit"]["1"]
+            opened[text] = opened[bit]
+
+
 def build() -> tuple[dict, Report]:
     source = paths.data_dir() / "source" / "ghost_index.json"
     if not source.is_file():
@@ -117,6 +254,47 @@ def build() -> tuple[dict, Report]:
             if fallback:
                 entry["default"] = fallback
 
+    _wire_wool_stairs(index, blocks)
+    _wire_registered_stairs(blocks)
+    _wire_combined_stairs(blocks)
+    _wire_registered_doors(blocks)
+    direction = {"from": "cardinal_direction", "map": {"south": 0, "west": 1, "north": 2, "east": 3}}
+    bit = {"0": 0, "1": 1, "false": 0, "true": 1}
+    for prefix in ("unpowered", "powered"):
+        blocks[f"minecraft:{prefix}_repeater"]["set"] = {
+            "lit:dir": direction,
+            "lit:delay": {"from": "repeater_delay", "map": {str(i): i for i in range(4)}},
+            "lit:powered": "1" if prefix == "powered" else "0",
+        }
+        blocks[f"minecraft:{prefix}_comparator"]["set"] = {
+            "lit:dir": direction,
+            "lit:mode": {"from": "output_subtract_bit", "map": bit},
+            "lit:powered": {"from": "output_lit_bit", "map": bit},
+        }
+    faces = ("down", "up", "north", "south", "west", "east")
+    blocks["minecraft:observer"]["set"] = {
+        "lit:facing": {"from": "facing_direction", "map": {face: i for i, face in enumerate(faces)}},
+    }
+    for name in ("dropper", "dispenser"):
+        blocks[f"minecraft:{name}"]["set"] = {
+            "lit:facing": {"from": "facing_direction", "map": {str(i): i for i in range(6)}},
+        }
+    lever_faces = ("north", "south", "east", "west", "up_north_south", "up_east_west",
+                   "down_north_south", "down_east_west")
+    open_bit = {"from": "open_bit", "map": {"0": False, "1": True, "false": False, "true": True}}
+    blocks["minecraft:lever"]["set"] = {
+        "lit:lever_face": {"from": "lever_direction", "map": {face: face for face in lever_faces}},
+        "lit:open": open_bit,
+    }
+    blocks["minecraft:redstone_torch"]["set"] = {
+        "lit:dir": {"from": "torch_facing_direction", "map": {"east": 0, "west": 1, "south": 2, "north": 3, "top": 4}},
+    }
+    blocks["minecraft:fence_gate"] = {"ghost": "lit:g_oak_fence_gate"}
+    for entry in blocks.values():
+        if entry.get("ghost", "").endswith("_fence_gate"):
+            entry["set"] = {"lit:dir": direction, "lit:open": open_bit}
+    blocks["minecraft:golden_rail"] = {"ghost": "lit:g_powered_rail"}
+    blocks["minecraft:trip_wire"] = {"ghost": "lit:g_tripwire"}
     report.blocks = len(blocks)
 
     # 3. 校验：所有 ghost 名必须是 BP 里真实存在的 identifier

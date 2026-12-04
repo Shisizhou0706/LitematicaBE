@@ -1,0 +1,13 @@
+﻿tickingarea add 0 100 0 69 102 0 abfixtures true
+# wait 5
+fill 0 100 0 69 102 0 air
+setblock 2 102 0 redstone_block
+setblock 6 102 0 redstone_block
+setblock 10 102 0 redstone_block
+setblock 14 102 0 redstone_block
+setblock 18 102 0 redstone_block
+lit load hopper-furnace.litematic 0 101 0
+lit place
+# wait 8
+lit saveat both hopper-furnace-powered 0 101 0 69 101 0
+# wait 5

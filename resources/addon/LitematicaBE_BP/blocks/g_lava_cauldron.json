@@ -1,0 +1,80 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lit:g_lava_cauldron",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "lit:level": [
+          6,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_round2_cauldron",
+        "bone_visibility": {
+          "level_1": "q.block_state('lit:level') == 1",
+          "level_2": "q.block_state('lit:level') == 2",
+          "level_3": "q.block_state('lit:level') == 3",
+          "level_4": "q.block_state('lit:level') == 4",
+          "level_5": "q.block_state('lit:level') == 5",
+          "level_6": "q.block_state('lit:level') == 6"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ghost_cauldron_water",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "liquid": {
+          "texture": "ghost_lava_still",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "cauldron_side": {
+          "texture": "ghost_cauldron_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "cauldron_top": {
+          "texture": "ghost_cauldron_top",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "cauldron_inner": {
+          "texture": "ghost_cauldron_inner",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "cauldron_bottom": {
+          "texture": "ghost_cauldron_bottom",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:replaceable": {},
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#888888"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+﻿tickingarea add 0 100 0 9 102 0 leafcheck true
+# wait 5
+fill 0 100 0 9 102 0 air
+lit load leaves.litematic 0 101 0
+lit place
+# wait 8
+lit saveat both leaves-out 0 101 0 9 101 0
+# wait 3

@@ -24,8 +24,9 @@ namespace {
 // 选点工具的唯一触发物（旧项目同款）。
 constexpr char const* kSwordName = "minecraft:wooden_sword";
 
-// 下线清理轮询间隔：玩家退服/掉线后选区与线框都该消失。
-constexpr std::int64_t kPruneIntervalMs = 2000;
+// 有选区时每个标准服务端刻刷新颜色；空闲时不用扫描在线玩家。
+constexpr std::int64_t kColorIntervalMs = 50;
+constexpr std::int64_t kIdleIntervalMs = 200;
 
 bool gInstalled{};
 bool gPolling{};
@@ -42,6 +43,10 @@ void schedulePrune(std::int64_t delayMs) {
             if (!gPolling) {
                 return;
             }
+            if (SelectionStore::getInstance().size() == 0) {
+                schedulePrune(kIdleIntervalMs);
+                return;
+            }
             std::unordered_set<std::string> online;
             if (auto level = ::ll::service::getLevel()) {
                 level->forEachPlayer([&](::Player& p) {
@@ -51,7 +56,7 @@ void schedulePrune(std::int64_t delayMs) {
             }
             (void)SelectionStore::getInstance().prune(online);
             box::prune(online);
-            schedulePrune(kPruneIntervalMs);
+            schedulePrune(kColorIntervalMs);
         },
         std::chrono::milliseconds(delayMs)
     );
@@ -71,7 +76,7 @@ bool install() {
     gInstalled = true;
     if (!gPolling) {
         gPolling = true;
-        schedulePrune(kPruneIntervalMs);
+        schedulePrune(kColorIntervalMs);
     }
     return true;
 }

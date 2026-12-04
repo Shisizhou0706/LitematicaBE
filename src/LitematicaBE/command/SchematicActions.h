@@ -29,7 +29,7 @@ void unloadProjection(::CommandOutput& output, ::Player& player);
 // 控制台执行 layer/unload 时只报告会话状态（假方块只能发给玩家，控制台没有目标）。
 void reportSession(::CommandOutput& output);
 
-// `/lit reload`：重载映射表并清空状态解析缓存（改完 ghost_map.json 不用重启）。
+// `/lit reload`：重载 ghost_map_v2.json 并清空状态解析缓存。
 void reloadData(::CommandOutput& output);
 
 // `/lit resend`：把当前显示层重新推给所有在线玩家（诊断镜像/重发用）。
