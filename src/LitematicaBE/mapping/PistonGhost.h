@@ -8,7 +8,7 @@
 
 namespace litematicabe::mapping {
 
-// 编号来自资源包模型的正面，不是 StructGen 的放置状态编号。
+// 原生活塞状态编号与资源包模型正面一致。
 inline constexpr std::array<std::string_view, 6> kPistonGhostFaces{
     "down", "up", "south", "north", "east", "west"
 };
@@ -55,15 +55,14 @@ inline std::string pistonGhost(std::string_view name, GhostProperties const& sta
     return result + "_f" + std::to_string(model);
 }
 
-// PistonAB 随包的 StructGen 表使用通用六向编号，与投影模型编号不同。
-inline std::string structGenPistonGhost(std::string_view mappedName, GhostProperties const& mappedStates,
+// Java 的伸出状态只用于模型，朝向来自已转换的基岩状态。
+inline std::string javaPistonGhost(std::string_view mappedName, GhostProperties const& mappedStates,
                                       GhostProperties const& javaStates, unsigned turns) {
-    constexpr std::array<std::string_view, 6> faces{"down", "up", "north", "south", "west", "east"};
     std::string_view face;
     for (auto const& [key, value] : mappedStates) {
         if (key == "facing_direction" || key == "minecraft:facing_direction") {
             if (value.size() != 1 || value[0] < '0' || value[0] > '5') return {};
-            face = faces[value[0] - '0'];
+            face = kPistonGhostFaces[value[0] - '0'];
             break;
         }
     }

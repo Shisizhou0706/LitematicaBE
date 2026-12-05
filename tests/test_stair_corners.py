@@ -15,7 +15,7 @@ from lit_tools import paths, stair_corners
 ROTATIONS = (180, 0, 90, 270)
 BLOCKS = paths.bp_dir() / "blocks"
 MODELS = paths.rp_dir() / "models" / "blocks"
-SG = paths.data_dir() / "structgen" / "blockmap" / "state_families.json"
+STATE_FAMILIES = paths.data_dir() / "java_blockmap" / "state_families.json"
 GEOMETRY = "minecraft:geometry"
 TRANSFORM = "minecraft:transformation"
 COMBINED = {"g_end_stone_brick_stairs", "g_prismarine_brick_stairs"}
@@ -27,7 +27,7 @@ def load_json(path: Path) -> dict:
 
 
 def sg_stairs() -> dict:
-    return load_json(SG)["families"]["stairs"]
+    return load_json(STATE_FAMILIES)["families"]["stairs"]
 
 
 def octants(cubes) -> set[tuple[int, int, int]]:

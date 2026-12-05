@@ -207,6 +207,25 @@ void verifyNativeFile(
 }
 
 // 扫描结果 → Java 口径（`.litematic` 用）。
+bool supportsJavaWaterlogging(std::string_view name) {
+    if (!name.starts_with("minecraft:")) return false;
+    name.remove_prefix(10);
+    static constexpr std::string_view families[]{
+        "_stairs", "_slab", "_trapdoor", "_wall", "_rail", "_fence", "_sign", "_pane",
+        "_fan", "_leaves", "_candle", "_copper_grate", "_coral", "_amethyst_bud",
+    };
+    static constexpr std::string_view blocks[]{
+        "amethyst_cluster", "barrier", "big_dripleaf", "big_dripleaf_stem", "calibrated_sculk_sensor",
+        "campfire", "candle", "chain", "chest", "conduit", "copper_grate", "decorated_pot", "ender_chest",
+        "glow_lichen", "hanging_roots", "heavy_core", "iron_bars", "ladder", "lantern", "light", "lightning_rod",
+        "mangrove_propagule", "mangrove_roots", "pointed_dripstone", "rail", "scaffolding", "sculk_sensor",
+        "sculk_shrieker", "sculk_vein", "sea_pickle", "small_dripleaf", "soul_campfire", "soul_lantern",
+        "trapped_chest",
+    };
+    return std::ranges::find(blocks, name) != std::end(blocks)
+        || std::ranges::any_of(families, [name](auto suffix) { return name.ends_with(suffix); });
+}
+
 schematic::JavaRegion toJavaRegion(RegionScan const& scan) {
     schematic::JavaRegion region;
     region.sizeX       = scan.sizeX;
@@ -236,16 +255,14 @@ schematic::JavaRegion toJavaRegion(RegionScan const& scan) {
     std::vector<std::int32_t> wetPalette(region.palette.size(), -1);
     for (std::size_t i = 0; i < wetPalette.size(); ++i) {
         auto& entry = region.palette[i];
-        if (!entry.name.ends_with("_stairs") && !entry.name.ends_with("_slab")
-            && !entry.name.ends_with("_trapdoor") && !entry.name.ends_with("_wall")
-            && entry.name != "minecraft:rail" && entry.name != "minecraft:powered_rail"
-            && entry.name != "minecraft:detector_rail" && entry.name != "minecraft:activator_rail") continue;
-        auto wet = entry;
+        if (!supportsJavaWaterlogging(entry.name)) continue;
+        std::erase_if(entry.properties, [](auto const& state) { return state.first == "waterlogged"; });
         entry.properties.emplace_back("waterlogged", "false");
-        if (std::ranges::any_of(wet.properties, [](auto const& state) {
+        if (std::ranges::any_of(entry.properties, [](auto const& state) {
                 return state.first == "type" && state.second == "double";
             })) continue;
-        wet.properties.emplace_back("waterlogged", "true");
+        auto wet = entry;
+        wet.properties.back().second = "true";
         wetPalette[i] = static_cast<std::int32_t>(region.palette.size());
         region.palette.push_back(std::move(wet));
     }

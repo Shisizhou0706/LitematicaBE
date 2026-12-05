@@ -7,18 +7,12 @@
         "category": "none"
       },
       "states": {
-        "lit:dir": [
-          "top",
-          "north",
-          "east",
-          "south",
-          "west"
-        ]
+        "lit:dir": ["top", "north", "east", "south", "west"]
       }
     },
     "components": {
       "minecraft:geometry": {
-        "identifier": "geometry.lit_round2_copper_torch",
+        "identifier": "geometry.lit_torch",
         "bone_visibility": {
           "ground": "q.block_state('lit:dir') == 'top'",
           "wall": "q.block_state('lit:dir') != 'top'"
@@ -42,26 +36,18 @@
     },
     "permutations": [
       {
-        "condition": "q.block_state('lit:dir') == 'west'",
+        "condition": "q.block_state('lit:dir') == 'east'",
         "components": {
           "minecraft:transformation": {
-            "rotation": [
-              0,
-              180,
-              0
-            ]
+            "rotation": [0, 90, 0]
           }
         }
       },
       {
-        "condition": "q.block_state('lit:dir') == 'east'",
+        "condition": "q.block_state('lit:dir') == 'west'",
         "components": {
           "minecraft:transformation": {
-            "rotation": [
-              0,
-              0,
-              0
-            ]
+            "rotation": [0, -90, 0]
           }
         }
       },
@@ -69,35 +55,7 @@
         "condition": "q.block_state('lit:dir') == 'north'",
         "components": {
           "minecraft:transformation": {
-            "rotation": [
-              0,
-              -90,
-              0
-            ]
-          }
-        }
-      },
-      {
-        "condition": "q.block_state('lit:dir') == 'south'",
-        "components": {
-          "minecraft:transformation": {
-            "rotation": [
-              0,
-              90,
-              0
-            ]
-          }
-        }
-      },
-      {
-        "condition": "q.block_state('lit:dir') == 'top'",
-        "components": {
-          "minecraft:transformation": {
-            "rotation": [
-              0,
-              0,
-              0
-            ]
+            "rotation": [0, 180, 0]
           }
         }
       }

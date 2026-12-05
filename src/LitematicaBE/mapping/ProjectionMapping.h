@@ -1,10 +1,18 @@
 #pragma once
 
-#include "LitematicaBE/mapping/BlockStateText.h"
+#include "LitematicaBE/mapping/JavaBlockMap.h"
 
 namespace litematicabe::mapping {
 
-// 投影和放置使用同一目标；旋转只影响投影模型。
-std::string projectionState(std::string_view source, StatePairs const& properties, bool bedrock, unsigned turns);
+struct ProjectionModel {
+    BedrockBlockState block;
+    std::string sourceAlias;
+    StatePairs javaPistonStates;
+};
+
+ProjectionModel prepareProjectionModel(
+    std::string_view source, StatePairs const& properties, BedrockBlockState const& target
+);
+std::string projectionState(ProjectionModel const& model, unsigned turns);
 
 } // namespace litematicabe::mapping

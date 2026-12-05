@@ -48,6 +48,105 @@ class DirectionalGhostTest(unittest.TestCase):
         self.assertNotEqual(hit.kind, "Generic", name)
         return selected_components(block(hit.ghost), hit.states)
 
+    def test_prismarine_brick_stair_names_share_both_models(self):
+        for name, upside in product(("prismarine_brick_stairs", "prismarine_bricks_stairs"), (0, 1)):
+            expected = "lit:g_prismarine_bricks_stairs" + ("_up" if upside else "")
+            hit = self.engine.resolve("minecraft:" + name, {
+                "upside_down_bit": str(upside),
+                "weirdo_direction": "2",
+                "minecraft:corner": "outer_right",
+            })
+            self.assertEqual(hit.ghost, expected)
+            self.assertEqual(hit.states, {"lit:dir": "2", "lit:corner": "outer_right"})
+
+    def test_daylight_detector_uses_distinct_inverted_texture(self):
+        for suffix in ("", "_inverted"):
+            name = "daylight_detector" + suffix
+            hit = self.engine.resolve("minecraft:" + name, {"redstone_signal": "9"})
+            self.assertEqual(hit.ghost, "lit:g_" + name)
+            self.assertEqual(block(hit.ghost)["components"]["minecraft:material_instances"]["up"]["texture"],
+                             "ghost_" + name + "_top")
+
+    def test_redstone_wire_retains_flat_and_up_connections(self):
+        directions = ("north", "east", "south", "west")
+        domain = ("none", "side", "up")
+        definition = block("lit:g_redstone_dust_dot")
+        visibility = definition["components"][GEOMETRY]["bone_visibility"]
+        model = paths.rp_dir() / "models/blocks/lit_redstone_dust.json"
+        bones = {bone["name"]: bone["cubes"][0]
+                 for bone in json.loads(model.read_bytes())[GEOMETRY][0]["bones"]}
+        self.assertEqual(set(bones), set(visibility))
+
+        # In the resource-pack model X increases westward, while Z increases southward.
+        for face, (axis, sign) in zip(directions, ((2, -1), (0, -1), (2, 1), (0, 1))):
+            flat, up = bones[face], bones[face + "_up"]
+            edge = flat["origin"][axis] + (flat["size"][axis] if sign > 0 else 0)
+            self.assertEqual(edge, sign * 8)
+            self.assertAlmostEqual(up["origin"][axis], edge, delta=0.02)
+            self.assertEqual(up["size"][axis], 0)
+            self.assertEqual(up["origin"][1], flat["origin"][1])
+            self.assertEqual(up["size"][1], 16)
+
+        for values in product(domain, repeat=4):
+            source = {f"redstone_{face}": value for face, value in zip(directions, values)}
+            hit = self.engine.resolve("minecraft:redstone_wire", {**source, "redstone_signal": "15"})
+            with self.subTest(connections=values):
+                self.assertEqual(hit.ghost, "lit:g_redstone_dust_dot")
+                self.assertEqual(hit.states, {f"lit:{face}": value for face, value in zip(directions, values)})
+
+                def matches(predicate):
+                    key, operator, value = re.fullmatch(
+                        r"q\.block_state\('([^']+)'\) (==|!=) '([^']+)'", predicate
+                    ).groups()
+                    return (hit.states[key] == value) == (operator == "==")
+
+                visible = {bone for bone, condition in visibility.items()
+                           if any(all(map(matches, group.split(" && "))) for group in condition.split(" || "))}
+                expected = {face for face, value in zip(directions, values) if value != "none"}
+                expected.update(face + "_up" for face, value in zip(directions, values) if value == "up")
+                self.assertEqual(visible, expected | ({"center"} if expected else {"dot"}))
+
+    def test_smooth_quartz_maps_to_six_smooth_faces(self):
+        hit = self.engine.resolve("minecraft:smooth_quartz", {"pillar_axis": "y"})
+        self.assertEqual(hit.ghost, "lit:g_quartz_block_bottom")
+        self.assertEqual(hit.dropped, [])
+        self.assertEqual(block(hit.ghost)["components"]["minecraft:material_instances"]["*"]["texture"],
+                         "ghost_quartz_block_bottom")
+
+    def test_torch_mounts_and_unlit_material(self):
+        model = paths.rp_dir() / "models/blocks/lit_torch.json"
+        bones = json.loads(model.read_bytes())[GEOMETRY][0]["bones"]
+        ground, wall = (bone["cubes"][0] for bone in bones)
+        self.assertEqual(wall["uv"], ground["uv"])
+        self.assertEqual(wall["pivot"][2], 7)
+        self.assertEqual(wall["rotation"], [22.5, 0, 0])
+        for name, (support, yaw) in product(
+            ("torch", "redstone_torch", "unlit_redstone_torch", "soul_torch", "copper_torch"),
+            (("north", 180), ("south", 0), ("east", 90), ("west", -90), ("top", 0), ("unknown", 0)),
+        ):
+            with self.subTest(name=name, support=support):
+                hit = self.engine.resolve("minecraft:" + name, {"torch_facing_direction": support})
+                self.assertEqual(hit.ghost, "lit:g_" + name)
+                components = selected_components(block(hit.ghost), hit.states)
+                self.assertEqual(components[GEOMETRY]["identifier"], "geometry.lit_torch")
+                self.assertEqual(components.get(TRANSFORM, {}).get("rotation", [0, 0, 0]), [0, yaw, 0])
+                top = "'top'" if name == "copper_torch" else "4"
+                self.assertEqual(components[GEOMETRY]["bone_visibility"], {
+                    "ground": f"q.block_state('lit:dir') == {top}",
+                    "wall": f"q.block_state('lit:dir') != {top}",
+                })
+                self.assertEqual(hit.states["lit:dir"] == top.strip("'"), support in ("top", "unknown"))
+                if name == "unlit_redstone_torch":
+                    self.assertEqual(components["minecraft:material_instances"]["*"]["texture"], "ghost_rtorch_off")
+
+    def test_standing_sign_rotation_for_each_wood(self):
+        for path in BP.glob("g_*standing_sign.json"):
+            name = path.stem.removeprefix("g_")
+            for rotation in range(16):
+                hit = self.engine.resolve("minecraft:" + name, {"ground_sign_direction": str(rotation)})
+                self.assertEqual(hit.ghost, "lit:g_" + name)
+                self.assertEqual(hit.states, {"lit:dir": str(rotation)})
+
     def test_fence_gate_axis_and_open_variant(self):
         labels = ("south", "west", "north", "east")
         yaws = (0, 90, 180, -90)

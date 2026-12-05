@@ -119,10 +119,13 @@ function Stage-Runtime {
     $data = Join-Path $plugin 'data'
     if (!$StateFamilies) { Copy-PlainTree (Join-Path $bin 'data') $data }
     else {
-        foreach ($file in 'export_map.json','ghost_map_v2.json','occlusion.json','structgen\blockmap\bedrock_states.json','structgen\blockmap\blockmap.json','structgen\blockmap\j2b_states.json') {
-            Copy-PlainFile (Join-Path (Join-Path $project 'resources\data') $file) (Join-Path $data $file)
+        foreach ($file in 'export_map.json','ghost_map_v2.json','occlusion.json') {
+            Copy-PlainFile (Join-Path (Join-Path $bin 'data') $file) (Join-Path $data $file)
         }
-        Copy-PlainFile (Resolve-Path -LiteralPath $StateFamilies).ProviderPath (Join-Path $data 'structgen\blockmap\state_families.json')
+        foreach ($file in 'blockmap.json','project_rules.json') {
+            Copy-PlainFile (Join-Path (Join-Path $bin 'data\java_blockmap') $file) (Join-Path (Join-Path $data 'java_blockmap') $file)
+        }
+        Copy-PlainFile (Resolve-Path -LiteralPath $StateFamilies).ProviderPath (Join-Path $data 'java_blockmap\state_families.json')
     }
     foreach ($file in $Fixture) {
         $resolved = (Resolve-Path -LiteralPath $file).ProviderPath
@@ -259,7 +262,7 @@ $loaderLog = Join-Path $run 'logs\latest.log'
 
 function Update-Markers([string]$Line) {
     if ($Line -match 'Server started(?:\.| in)') { $script:startup = $true }
-    if ($Line -match 'piston mapping = StructGen') { $script:pluginReady = $true }
+    if ($Line -match 'Java block mapping loaded|piston mapping = StructGen') { $script:pluginReady = $true }
     if ($Line -match 'Server stop requested|Stopping server|Quit correctly') { $script:shutdownLine = $true }
     if ($Line -match 'There are \d+/\d+ players online') { $script:consoleList = $true }
     if ($Line -match '(?:^|\]\s*)(?:- /)?lit(?:\s|:|$)') { $script:consoleLit = $true }

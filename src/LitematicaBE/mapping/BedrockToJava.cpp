@@ -397,6 +397,59 @@ JavaBlock BedrockToJava::convert(std::string const& bedrockName, std::vector<Bed
         put("enabled", toBool(get("toggle_bit")) ? "false" : "true");
         consumed.insert("toggle_bit");
     }
+    if (bare == "observer" && has("powered_bit")) {
+        put("powered", toBool(get("powered_bit")) ? "true" : "false");
+        consumed.insert("powered_bit");
+    }
+    if (bare == "chiseled_bookshelf" && has("books_stored")) {
+        auto const mask = toInt(get("books_stored"));
+        for (unsigned i = 0; i < 6; ++i) {
+            put("slot_" + std::to_string(i) + "_occupied", mask & (1U << i) ? "true" : "false");
+        }
+        consumed.insert("books_stored");
+    }
+    if (bare == "powered_repeater" || bare == "unpowered_repeater") {
+        block.name = "minecraft:repeater";
+        renamed = true;
+        put("powered", bare == "powered_repeater" ? "true" : "false");
+    }
+    if (bare == "daylight_detector" || bare == "daylight_detector_inverted") {
+        block.name = "minecraft:daylight_detector";
+        renamed = bare == "daylight_detector_inverted";
+        put("inverted", renamed ? "true" : "false");
+    }
+    if (bare == "powered_comparator" || bare == "unpowered_comparator") {
+        block.name = "minecraft:comparator";
+        renamed = true;
+        put("powered", bare == "powered_comparator" ? "true" : "false");
+        consumed.insert("output_lit_bit");
+    }
+    if (bare == "torch" || bare == "soul_torch" || bare == "copper_torch"
+        || bare == "redstone_torch" || bare == "unlit_redstone_torch") {
+        auto const attachment = get("torch_facing_direction");
+        std::string_view facing;
+        // Bedrock 指向支撑块，Java 指向火把尖端。
+        if (attachment == "north") facing = "south";
+        else if (attachment == "south") facing = "north";
+        else if (attachment == "east") facing = "west";
+        else if (attachment == "west") facing = "east";
+
+        auto const javaBase = bare == "unlit_redstone_torch" ? "redstone_torch" : bare;
+        block.name = withNamespace(javaBase);
+        if (!facing.empty()) {
+            block.name.insert(block.name.size() - std::string_view{"torch"}.size(), "wall_");
+            put("facing", std::string{facing});
+        }
+        renamed = block.name != withNamespace(bare);
+        if (javaBase == "redstone_torch") put("lit", bare == "redstone_torch" ? "true" : "false");
+        consumed.insert("torch_facing_direction");
+    }
+    if (bare == "smooth_quartz") consumed.insert("pillar_axis");
+    if (bare == "piston_arm_collision" || bare == "sticky_piston_arm_collision") {
+        block.name = "minecraft:piston_head";
+        renamed = true;
+        put("type", bare == "sticky_piston_arm_collision" ? "sticky" : "normal");
+    }
     std::string_view furnace = bare;
     bool const litFurnace = furnace.starts_with("lit_");
     if (litFurnace) furnace.remove_prefix(4);
@@ -458,8 +511,17 @@ JavaBlock BedrockToJava::convert(std::string const& bedrockName, std::vector<Bed
     }
 
     if (isSlab) {
+        auto const doubleCopper = bare.find("double_cut_copper_slab");
         if (bare.ends_with("_double_slab")) {
             block.name = withNamespace(bare.substr(0, bare.size() - std::string_view("_double_slab").size()) + "_slab");
+            put("type", "double");
+        } else if (bare == "double_stone_slab") {
+            block.name = "minecraft:stone_slab";
+            put("type", "double");
+        } else if (doubleCopper != std::string::npos && bare.ends_with("double_cut_copper_slab")) {
+            auto name = bare;
+            name.erase(doubleCopper, std::string_view("double_").size());
+            block.name = withNamespace(name);
             put("type", "double");
         }
         if (has("top_slot_bit")) {
@@ -513,12 +575,41 @@ JavaBlock BedrockToJava::convert(std::string const& bedrockName, std::vector<Bed
     }
 
     if (isLever && has("lever_direction")) {
+        auto const direction = get("lever_direction");
         std::string face;
         std::string facing;
-        leverOf(toInt(get("lever_direction")), face, facing);
-        put("face", face);
-        put("facing", facing);
-        consumed.insert("lever_direction");
+        if (direction.starts_with("up_") || direction.starts_with("down_")) {
+            face = direction.starts_with("up_") ? "floor" : "ceiling";
+            facing = direction.ends_with("east_west") ? "east" : "north";
+        } else if (direction == "north" || direction == "south" || direction == "east" || direction == "west") {
+            face = "wall";
+            facing = direction;
+        } else if (isNumericText(direction)) {
+            leverOf(toInt(direction), face, facing);
+        }
+        if (!face.empty()) {
+            put("face", face);
+            put("facing", facing);
+            consumed.insert("lever_direction");
+        }
+    }
+    if (isLever && has("open_bit")) {
+        put("powered", toBool(get("open_bit")) ? "true" : "false");
+        consumed.insert("open_bit");
+    }
+    constexpr std::string_view hangingSign = "_hanging_sign";
+    if (bare.ends_with(hangingSign) && block.name.ends_with(hangingSign) && has("hanging")) {
+        if (toBool(get("hanging"))) {
+            if (has("ground_sign_direction")) put("rotation", get("ground_sign_direction"));
+            if (has("attached_bit")) put("attached", toBool(get("attached_bit")) ? "true" : "false");
+            consumed.insert("facing_direction");
+        } else {
+            block.name.insert(block.name.size() - hangingSign.size(), "_wall");
+            renamed = true;
+        }
+        consumed.insert("hanging");
+        consumed.insert("ground_sign_direction");
+        consumed.insert("attached_bit");
     }
 
     if (isRail && has("rail_direction")) {
@@ -547,6 +638,17 @@ JavaBlock BedrockToJava::convert(std::string const& bedrockName, std::vector<Bed
         if (has("wall_post_bit")) {
             put("up", toBool(get("wall_post_bit")) ? "true" : "false");
             consumed.insert("wall_post_bit");
+        }
+    }
+    for (std::string_view face : {"east", "north", "south", "west"}) {
+        auto const connection = "connection_" + std::string(face);
+        auto const redstone = "redstone_" + std::string(face);
+        if ((endsWith(bare, "_fence") || endsWith(bare, "_pane") || bare == "iron_bars") && has(connection)) {
+            put(std::string(face), toBool(get(connection)) ? "true" : "false");
+            consumed.insert(connection);
+        } else if (bare == "redstone_wire" && has(redstone)) {
+            put(std::string(face), get(redstone));
+            consumed.insert(redstone);
         }
     }
 
@@ -627,22 +729,36 @@ JavaBlock BedrockToJava::convert(std::string const& bedrockName, std::vector<Bed
             put("axis", state.value);
             continue;
         }
+        if (key == "portal_axis" && (bare == "portal" || bare == "nether_portal")) {
+            put("axis", state.value);
+            continue;
+        }
+        if (key == "bite_counter" && bare == "cake") {
+            put("bites", state.value);
+            continue;
+        }
+        if (key == "ground_sign_direction" && (bare == "standing_sign" || bare.ends_with("_standing_sign"))) {
+            put("rotation", state.value);
+            continue;
+        }
+        if (key == "powered_bit" && (bare.ends_with("_shelf") || bare.ends_with("lightning_rod"))) {
+            put("powered", toBool(state.value) ? "true" : "false");
+            continue;
+        }
+        if (key == "sculk_sensor_phase" && bare == "calibrated_sculk_sensor") {
+            auto const phase = toInt(state.value);
+            if (phase >= 0 && phase <= 2) {
+                constexpr std::string_view phases[]{"inactive", "active", "cooldown"};
+                put("sculk_sensor_phase", std::string(phases[phase]));
+            }
+            continue;
+        }
         if (key == "liquid_depth") {
             put("level", state.value);
             continue;
         }
         if (key == "redstone_signal") {
             put("power", state.value);
-            continue;
-        }
-        if (key == "torch_facing_direction") {
-            if (state.value == "top") {
-                // 地面火把在 Java 里没有 facing（墙上的才是 wall_torch + facing），直接丢掉。
-            } else if (state.value == "unknown") {
-                // 同 Java 的默认 5 向之外的中间态，丢掉。
-            } else {
-                put("facing", state.value);
-            }
             continue;
         }
         if (key == "rail_direction") {

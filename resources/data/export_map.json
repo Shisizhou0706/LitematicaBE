@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source": "D:\\GitHub\\LitematicaBE\\src\\mappings\\BlockMappingRegistry.js",
-  "count": 818,
+  "count": 822,
   "blocks": {
     "acacia_door": {
       "java": "minecraft:acacia_door"
@@ -1524,6 +1524,9 @@
     "netherrack": {
       "java": "minecraft:netherrack"
     },
+    "normal_stone_stairs": {
+      "java": "minecraft:stone_stairs"
+    },
     "noteblock": {
       "java": "minecraft:note_block"
     },
@@ -1619,6 +1622,9 @@
     },
     "pale_oak_log": {
       "java": "minecraft:pale_oak_log"
+    },
+    "pale_oak_standing_sign": {
+      "java": "minecraft:pale_oak_sign"
     },
     "pearlescent_froglight": {
       "java": "minecraft:pearlescent_froglight"
@@ -1746,6 +1752,9 @@
     "potatoes": {
       "java": "minecraft:potatoes"
     },
+    "poplar_standing_sign": {
+      "java": "minecraft:poplar_sign"
+    },
     "powder_snow": {
       "java": "minecraft:powder_snow"
     },
@@ -1763,6 +1772,9 @@
     },
     "prismarine_bricks": {
       "java": "minecraft:prismarine_bricks"
+    },
+    "prismarine_bricks_stairs": {
+      "java": "minecraft:prismarine_brick_stairs"
     },
     "prismarine_slab": {
       "java": "minecraft:prismarine_slab"
@@ -2157,7 +2169,7 @@
       "java": "minecraft:stone_pressure_plate"
     },
     "stone_stairs": {
-      "java": "minecraft:stone_stairs"
+      "java": "minecraft:cobblestone_stairs"
     },
     "stonebrick": {
       "java": "minecraft:stone_bricks"

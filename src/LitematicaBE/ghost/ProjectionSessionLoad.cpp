@@ -4,13 +4,14 @@
 #include "LitematicaBE/core/schematic/McstructureFile.h"
 #include "LitematicaBE/core/schematic/OcclusionTable.h"
 #include "LitematicaBE/core/util/TextEncoding.h"
-#include "LitematicaBE/ghost/BulkPlacementLayers.h"
 #include "LitematicaBE/ghost/ProjectionLimits.h"
 #include "LitematicaBE/ghost/SurfaceCull.h"
 #include "LitematicaBE/mapping/BlockStateResolve.h"
+#include "LitematicaBE/mapping/BlockStateText.h"
 #include "LitematicaBE/mapping/GhostMap.h"
 #include "LitematicaBE/mapping/PlaceResolve.h"
 #include "LitematicaBE/mapping/ProjectionMapping.h"
+#include "LitematicaBE/mapping/RedstoneWireGhost.h"
 #include "mc/server/commands/CommandOutput.h"
 
 #include <algorithm>
@@ -42,6 +43,11 @@ bool ProjectionSession::begin(
         return static_cast<char>(std::tolower(c));
     });
     bool const isMcstructure = ext == ".mcstructure";
+    auto& javaMap = mapping::JavaBlockMap::getInstance();
+    if (!isMcstructure && !javaMap.loaded()) {
+        output.error("Java 方块映射表未加载：{}", javaMap.lastError());
+        return false;
+    }
 
     std::vector<PendingBlock> pending;
     pending.reserve(4096);
@@ -59,8 +65,15 @@ bool ProjectionSession::begin(
     std::unordered_map<std::string, PaletteCell> projectionIds;
     std::vector<std::optional<PaletteCell>> filePalette;
     std::vector<std::string> palette;
+    std::vector<mapping::ProjectionModel> projectionPalette;
+    std::vector<bool> inferWire;
+    std::vector<mapping::PlaceResolve::Result> placementPalette;
+    auto& placer = mapping::PlaceResolve::getInstance();
+    std::size_t usable = 0;
+    std::size_t incompleteJavaStates = 0;
+    std::string firstUnsupported;
     std::vector<std::string> extraPalette(1); // 0 = 不写附加层
-    if (!isMcstructure) extraPalette.emplace_back(bulk::kSourceWater);
+    std::unordered_map<std::string, std::uint32_t> javaExtraIds;
     auto& occlusion = core::schematic::OcclusionTable::getInstance();
     auto const collectCap = limits::options().maxLoadBlocks;
 
@@ -79,11 +92,35 @@ bool ProjectionSession::begin(
             auto [it, inserted] = projectionIds.try_emplace(source);
             auto& resolved = it->second;
             if (inserted) {
-                auto const model = mapping::projectionState(sourceName, properties, isMcstructure, 0);
+                if (isMcstructure) {
+                    mapping::BedrockBlockState block{std::string(sourceName), properties};
+                    placementPalette.push_back(placer.resolve(block));
+                    projectionPalette.push_back({std::move(block)});
+                } else {
+                    auto const mapped = javaMap.map(sourceName, properties);
+                    placementPalette.push_back(placer.resolve(mapped, sourceName, !properties.empty()));
+                    projectionPalette.push_back(mapping::prepareProjectionModel(sourceName, properties, mapped.primary));
+                    if (mapped.extra) {
+                        auto extra = mapping::buildStateText(mapped.extra->name, mapped.extra->states);
+                        auto [extraIt, extraInserted] = javaExtraIds.try_emplace(
+                            extra, static_cast<std::uint32_t>(extraPalette.size())
+                        );
+                        if (extraInserted) extraPalette.push_back(std::move(extra));
+                        resolved.javaExtraPaletteId = extraIt->second;
+                    }
+                    if (!mapped.unsupportedKeys.empty()) {
+                        ++incompleteJavaStates;
+                        if (firstUnsupported.empty()) {
+                            firstUnsupported = source + " → " + mapped.unsupportedKeys.front();
+                        }
+                    }
+                }
+                inferWire.push_back(mapping::hasMissingWireConnections(projectionPalette.back().block));
+                if (placementPalette.back().block) ++usable;
+                auto const model = mapping::projectionState(projectionPalette.back(), 0);
                 resolved.valid = states.resolve(model, resolved.runtimeId);
                 resolved.paletteId = static_cast<std::uint32_t>(palette.size());
                 resolved.occludes = resolved.valid && occlusion.occludes(ref.name);
-                if (!isMcstructure && bulk::requestsJavaWater(ref)) resolved.javaExtraPaletteId = 1;
                 if (!resolved.valid && firstBadId.empty()) firstBadId = model.empty() ? source : model;
                 palette.push_back(std::move(source));
             }
@@ -91,7 +128,8 @@ bool ProjectionSession::begin(
         }
         idFailures += !cell->valid;
         auto const extraId = isMcstructure ? nativeExtraId : cell->javaExtraPaletteId;
-        pending.push_back({wx, wy, wz, cell->runtimeId, cell->paletteId, cell->occludes, extraId, !cell->valid});
+        pending.push_back({wx, wy, wz, cell->runtimeId, cell->paletteId, cell->occludes, extraId, !cell->valid,
+                           cell->paletteId});
         return true;
     };
 
@@ -150,13 +188,53 @@ bool ProjectionSession::begin(
         return false;
     }
 
+    decltype(mIndex) index;
+    index.reserve(pending.size() * 2);
+    for (std::uint32_t i = 0; i < pending.size(); ++i) {
+        auto const& block = pending[i];
+        index.emplace(packKey(block.x, block.y, block.z), i);
+    }
+
+    // 一项原始红石调色板可以对应多种走线。按位置补齐虚影状态，放置调色板仍用原始状态。
+    if (std::ranges::any_of(inferWire, [](bool infer) { return infer; })) {
+        std::unordered_map<std::string, PaletteCell> inferredModels;
+        for (auto& block : pending) {
+            if (!inferWire[block.paletteId]) continue;
+            auto neighborAt = [&](int dx, int dy, int dz) -> mapping::RedstoneWireNeighbor {
+                auto const neighbor = index.find(packKey(block.x + dx, block.y + dy, block.z + dz));
+                if (neighbor == index.end()) return {};
+                auto const& cell = pending[neighbor->second];
+                auto const& model = projectionPalette[cell.paletteId].block;
+                return {&model, cell.occludes};
+            };
+            auto model = projectionPalette[block.paletteId];
+            if (!mapping::inferWireConnections(model.block.states, neighborAt)) continue;
+            auto key = mapping::buildStateText(model.block.name, model.block.states);
+            auto [pos, inserted] = inferredModels.try_emplace(std::move(key));
+            auto& resolved = pos->second;
+            if (inserted) {
+                auto const ghost = mapping::projectionState(model, 0);
+                resolved.valid = states.resolve(ghost, resolved.runtimeId);
+                resolved.paletteId = static_cast<std::uint32_t>(projectionPalette.size());
+                if (!resolved.valid && firstBadId.empty()) firstBadId = ghost;
+                projectionPalette.push_back(std::move(model));
+            }
+            block.projectionPaletteId = resolved.paletteId;
+            block.runtimeId = resolved.runtimeId;
+            idFailures -= block.hidden;
+            block.hidden = !resolved.valid;
+            idFailures += block.hidden;
+        }
+    }
     auto const cull = cullInterior(pending, true);
 
     mBlocks.clear();
     mBlocks.reserve(pending.size());
     mPalette = std::move(palette);
     mExtraPalette = std::move(extraPalette);
-    mIsBedrockSource = isMcstructure;
+    mProjectionPalette = std::move(projectionPalette);
+    mPlacementPalette = std::move(placementPalette);
+    mRotatedPlacementPalette.clear();
     std::int32_t minY = pending.front().y;
     std::int32_t maxY = pending.front().y;
     for (auto const& block : pending) {
@@ -170,16 +248,13 @@ bool ProjectionSession::begin(
             block.paletteId,
             block.extraPaletteId,
             block.hidden,
+            block.projectionPaletteId,
         });
         minY = std::min(minY, block.y);
         maxY = std::max(maxY, block.y);
     }
 
-    mIndex.clear();
-    mIndex.reserve(mBlocks.size() * 2);
-    for (std::uint32_t i = 0; i < mBlocks.size(); ++i) {
-        mIndex.emplace(packKey(mBlocks[i].x, mBlocks[i].y, mBlocks[i].z), i);
-    }
+    mIndex = std::move(index);
 
     // 子区块索引：放置后只需重编「那一个子区块」，不必扫全表。
     mSubchunkCells.clear();
@@ -192,22 +267,9 @@ bool ProjectionSession::begin(
 
     mFile   = toUtf8String(path.filename());
 
-    // 轻松放置：把调色板一次性解析成「可放置的 Block」。
-    // 一份投影的调色板通常只有几百项，运行时按格查询就退化成一次数组下标，
-    // 不再有字符串解析、哈希和分配（见 easyplace/EasyPlace.cpp）。
-    mPaletteBlocks.assign(mPalette.size(), nullptr);
-    {
-        auto&       placer = mapping::PlaceResolve::getInstance();
-        std::size_t usable = 0;
-        placer.ensureLoaded();
-        for (std::size_t i = 0; i < mPalette.size(); ++i) {
-            auto const resolved = placer.resolve(mPalette[i], mIsBedrockSource);
-            mPaletteBlocks[i]  = resolved.block;
-            if (resolved.block != nullptr) {
-                ++usable;
-            }
-        }
-        output.success("轻松放置调色板：{} 项（可放置 {} 项）", mPalette.size(), usable);
+    output.success("轻松放置调色板：{} 项（可放置 {} 项）", mPalette.size(), usable);
+    if (incompleteJavaStates) {
+        output.success("Java 调色板有 {} 项包含未转换属性，首例：{}", incompleteJavaStates, firstUnsupported);
     }
     mBounds = LayerRange{minY, maxY};
     mShown  = LayerRange{minY, minY - 1}; // 空区间

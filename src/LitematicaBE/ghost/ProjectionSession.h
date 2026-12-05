@@ -2,6 +2,8 @@
 
 #include "LitematicaBE/core/report/MaterialCounter.h"
 #include "LitematicaBE/ghost/BatchEncoder.h"
+#include "LitematicaBE/mapping/PlaceResolve.h"
+#include "LitematicaBE/mapping/ProjectionMapping.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -232,9 +234,10 @@ private:
         std::uint32_t runtimeId{};
         std::int32_t  odx{};  // 相对 load 原点的原始 X（旋转前）
         std::int32_t  odz{};  // 相对 load 原点的原始 Z
-        std::uint32_t paletteId{}; // mPalette 下标：真实放置用的原始状态串
+        std::uint32_t paletteId{}; // 来源与真实放置调色板的下标
         std::uint32_t extraPaletteId{}; // mExtraPalette 下标，0 = 无附加层写入
         bool hidden{}; // 无模型或被表面剔除；放置始终保留
+        std::uint32_t projectionPaletteId{};
     };
 
     [[nodiscard]] Entry const* findCell(std::int32_t x, std::int32_t y, std::int32_t z) const;
@@ -290,10 +293,13 @@ private:
     std::vector<std::string>                       mPalette;
     std::vector<std::string>                       mExtraPalette; // 附加层 Bedrock 状态，0 保留为空
 
-    // `mPalette` 的预解析结果（下标与 `mPalette` 一一对应）。
-    // 轻松放置按格查目标方块时只做一次数组下标，运行期不再碰字符串与解析器。
-    std::vector<::Block const*> mPaletteBlocks;
-    bool                        mIsBedrockSource{};
+    std::vector<mapping::ProjectionModel>      mProjectionPalette;
+    std::vector<mapping::PlaceResolve::Result> mPlacementPalette;
+    std::vector<mapping::PlaceResolve::Result> mRotatedPlacementPalette;
+
+    auto const& placementPalette() const {
+        return mRotation == 0 ? mPlacementPalette : mRotatedPlacementPalette;
+    }
 
     std::int32_t                mBaseX{};
     std::int32_t                mBaseZ{};

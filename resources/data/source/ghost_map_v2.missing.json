@@ -43,7 +43,6 @@
    "lit:g_snow_layer",
    "lit:g_sulfur",
    "lit:g_sulfur_spike",
-   "lit:g_unlit_redstone_torch",
    "lit:g_waterlily",
    "lit:g_yellow_poplar_leaves"
   ],
@@ -111,8 +110,7 @@
    "lit:g_double_wooden_slab"
   ],
   "stairs": [
-   "lit:g_end_stone_brick_stairs_up",
-   "lit:g_prismarine_brick_stairs_up"
+   "lit:g_end_stone_brick_stairs_up"
   ],
   "trapdoor": [
    "lit:g_trapdoor_open_top",
@@ -630,20 +628,6 @@
    },
    "sources": [
     "minecraft:spruce_trapdoor"
-   ]
-  },
-  {
-   "ghost": "lit:g_unlit_redstone_torch",
-   "family": "",
-   "states": [],
-   "variantWhen": {},
-   "reason": "name-ghost-missing",
-   "observed": {
-    "combos": 5,
-    "cells": 7
-   },
-   "sources": [
-    "minecraft:unlit_redstone_torch"
    ]
   },
   {
@@ -1827,23 +1811,6 @@
   },
   {
    "ghost": "lit:g_end_stone_brick_stairs_up",
-   "family": "stairs",
-   "states": [
-    "lit:dir",
-    "lit:corner"
-   ],
-   "variantWhen": {
-    "upside_down_bit": "1"
-   },
-   "reason": "family-ghost-missing",
-   "observed": {
-    "combos": 0,
-    "cells": 0
-   },
-   "sources": []
-  },
-  {
-   "ghost": "lit:g_prismarine_brick_stairs_up",
    "family": "stairs",
    "states": [
     "lit:dir",

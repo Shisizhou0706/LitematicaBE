@@ -19,15 +19,9 @@ namespace litematicabe::easyplace {
 // 玩家在投影覆盖的格子上放下「与投影不一致」的方块时，把落地方块改写成投影要求的那一个。
 //
 // 实现要点：
-//   * 判定与改写都在已有的 `BlockSource::$setBlock` hook 里完成，不新增方块 hook：
-//     只把传给 `origin` 的 block 参数换掉，所以引擎仍然只发一次方块更新（无闪烁），
-//     放置流程（邻居更新 / onPlace / 音效 / 物品消耗）也照常走完。
-//   * 「这次是哪个玩家在放」由 `Item::useOn` hook 提供的 thread_local 上下文回答
-//     （`Player::useItem` 只覆盖「对空气使用物品」，是附带）；
-//     没有上下文（世界生成 / `/lit place` / 其它插件写方块）时完全不干预。
-//   * 物品扣除一致性：改写后引擎扣的仍是玩家手上那个「错物品」，所以在下一个 tick 做一次
-//     净额修正——把错物品补回、从背包扣掉相应数量的目标方块物品。先补后退，补多少退多少，
-//     不论引擎的扣减发生在修正之前还是之后，最终总量都一致。
+//     判定与改写都在已有的 `BlockSource::$setBlock` hook 里完成
+//    「这次是哪个玩家在放」由 `Item::useOn` hook 提供的 thread_local 上下文回答
+//     物品扣除一致性：下一个 tick 做一次净额修正，先补后退
 
 // 安装/卸载（挂 `Item::useOn` + `Player::useItem`，并向 ghost 层注入 filter）。
 bool install();

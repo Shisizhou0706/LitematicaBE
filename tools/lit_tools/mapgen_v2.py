@@ -15,8 +15,8 @@
 
 输入
 ----
-    resources/data/structgen/blockmap/state_families.json   族骨架（参考）
-    resources/data/structgen/blockmap/bedrock_states.json   基岩状态域
+    resources/data/java_blockmap/state_families.json   族骨架（参考）
+    resources/data/source/bedrock_states.json          基岩状态域
     resources/data/ghost_map.json                           v1 表（名字全集 + 残差）
     resources/data/source/ghost_index.json                  v1 源名 → ghost
     resources/data/source/mcstructure_observed.json         33 个实测样本（名字/组合）
@@ -68,7 +68,9 @@ def _fam(name: str, **kw) -> None:
 _fam(
     "stairs",
     match=["*_stairs"],
-    material={"strip": ["_stairs"], "aliasExact": {"stone": "cobblestone", "normal_stone": "stone"}},
+    material={"strip": ["_stairs"], "aliasExact": {
+        "stone": "cobblestone", "normal_stone": "stone", "prismarine_brick": "prismarine_bricks",
+    }},
     variants=[
         {"when": {"upside_down_bit": "1"}, "ghost": "lit:g_{material}_stairs_up"},
         {"ghost": "lit:g_{material}_stairs"},
@@ -445,16 +447,17 @@ _fam(
     evidence="structgen:state_families.rail；普通铁轨 10 种方向，其余轨道 6 种",
 )
 
-# ── 红石线：v1 用 g_redstone_dust_dot（只有点，没有连线） ──
+# ── 红石线：保留平面连接与爬墙连接 ──
 _fam(
     "redstone_wire",
     match=["redstone_wire"],
     material={"strip": []},
     variants=[{"ghost": "lit:g_redstone_dust_dot"}],
-    ghostStates={},
-    drop=["redstone_signal", "redstone_east", "redstone_north", "redstone_south", "redstone_west"],
+    ghostStates={f"lit:{face}": {"from": f"redstone_{face}", "type": "string"}
+                 for face in ("north", "east", "south", "west")},
+    drop=["redstone_signal"],
     attrs={"solid": False, "occludes": False, "shape": "wire"},
-    evidence="v1:redstone_wire→g_redstone_dust_dot；连线形态（16 值 power + 四向 none/side/up）BP 无模型",
+    evidence="mcstructure:四向 redstone_*；BP:lit:g_redstone_dust_dot[lit:north/east/south/west]",
 )
 
 # ── 漏斗 / 桶 / 观察者 / 熔炉：直推别名之外还要吃状态键 ──
@@ -641,23 +644,24 @@ def build_blocks(registry: dict) -> dict:
         "attrs": {"solid": False, "occludes": False, "shape": "lever"},
         "evidence": "BP:lit:g_lever[lit:lever_face(8 值),lit:open]",
     }
-    blocks["minecraft:wall_torch"] = {
-        "ghost": "lit:g_torch",
-        "ghostStates": {"lit:dir": {"from": "torch_facing_direction", "type": "string",
-                                    "map": {"east": 0, "west": 1, "south": 2, "north": 3}}},
-        "attrs": {"solid": False, "occludes": False, "shape": "torch"},
-        "evidence": "BP:lit:g_torch[lit:dir 0..4]；墙角火把 4 朝向映射取 0..3，顶置 4 待实测",
-    }
-    for name, ghost in (("soul_wall_torch", "lit:g_soul_torch"),
-                        ("redstone_wall_torch", "lit:g_redstone_torch"),
-                        ("redstone_torch", "lit:g_redstone_torch")):
+    for name, ghost in (("torch", "torch"), ("wall_torch", "torch"),
+                        ("soul_torch", "soul_torch"), ("soul_wall_torch", "soul_torch"),
+                        ("redstone_torch", "redstone_torch"), ("redstone_wall_torch", "redstone_torch"),
+                        ("unlit_redstone_torch", "unlit_redstone_torch")):
         blocks[f"minecraft:{name}"] = {
-            "ghost": ghost,
+            "ghost": f"lit:g_{ghost}",
             "ghostStates": {"lit:dir": {"from": "torch_facing_direction", "type": "string",
-                                        "map": {"east": 0, "west": 1, "south": 2, "north": 3, "top": 4}}},
+                                        "map": {"east": 0, "west": 1, "south": 2, "north": 3,
+                                                "top": 4, "unknown": 4}}},
             "attrs": {"solid": False, "occludes": False, "shape": "torch"},
-            "evidence": "与 wall_torch 同规则",
+            "evidence": "BDS torch_facing_direction 指向支撑块；top 和 unknown 使用直立模型",
         }
+    blocks["minecraft:smooth_quartz"] = {
+        "ghost": "lit:g_quartz_block_bottom",
+        "drop": ["pillar_axis"],
+        "attrs": {"solid": True, "occludes": True, "shape": "full_block"},
+        "evidence": "平滑石英六面使用 ghost_quartz_block_bottom",
+    }
 
     # 容器 / 功能性方块（只有形状，没有朝向能力）
     blocks["minecraft:hopper"] = {
@@ -740,7 +744,9 @@ def corrected_model_blocks(registry: dict) -> dict:
     for name in ("big_dripleaf", "big_dripleaf_stem", "small_dripleaf_block", "small_dripleaf"):
         add(name, "big_dripleaf", dir=cardinal)
     for name in ("copper_torch", "copper_wall_torch"):
-        add(name, "copper_torch", dir=state("torch_facing_direction", "string"))
+        add(name, "copper_torch", dir=state("torch_facing_direction", "string", {
+            "top": "top", "unknown": "top", "north": "north", "east": "east", "south": "south", "west": "west",
+        }))
     add("rooted_dirt", "dirt_with_roots")
     add("pointed_dripstone", tip=state("dripstone_thickness", "string"), hanging=state("hanging", "bool"))
     for name in ("carved_pumpkin", "lit_pumpkin"):
@@ -929,7 +935,7 @@ def load_names() -> tuple[dict[str, set[str]], list[str]]:
             for key in states:
                 keys[name].add(bare(key))
 
-    states_path = data / "structgen" / "blockmap" / "bedrock_states.json"
+    states_path = data / "source" / "bedrock_states.json"
     if states_path.exists():
         for name, entry in (_read_json(states_path).get("blocks") or {}).items():
             for key in (entry.get("states") or {}):

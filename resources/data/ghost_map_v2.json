@@ -43,7 +43,8 @@
     ],
     "aliasExact": {
      "stone": "cobblestone",
-     "normal_stone": "stone"
+     "normal_stone": "stone",
+     "prismarine_brick": "prismarine_bricks"
     }
    },
    "ghost": "lit:g_{material}_stairs",
@@ -75,11 +76,10 @@
     "shape": "stairs"
    },
    "evidence": "structgen:state_families.stairs；v1:oak_stairs 同键同值；BP:lit:g_*_stairs[lit:dir,lit:corner]",
-   "expectedGhosts": 198,
-   "presentGhosts": 196,
+   "expectedGhosts": 196,
+   "presentGhosts": 195,
    "needsGhost": [
-    "lit:g_end_stone_brick_stairs_up",
-    "lit:g_prismarine_brick_stairs_up"
+    "lit:g_end_stone_brick_stairs_up"
    ]
   },
   "slab": {
@@ -1249,20 +1249,33 @@
      "ghost": "lit:g_redstone_dust_dot"
     }
    ],
-   "ghostStates": {},
+   "ghostStates": {
+    "lit:north": {
+     "from": "redstone_north",
+     "type": "string"
+    },
+    "lit:east": {
+     "from": "redstone_east",
+     "type": "string"
+    },
+    "lit:south": {
+     "from": "redstone_south",
+     "type": "string"
+    },
+    "lit:west": {
+     "from": "redstone_west",
+     "type": "string"
+    }
+   },
    "drop": [
-    "redstone_signal",
-    "redstone_east",
-    "redstone_north",
-    "redstone_south",
-    "redstone_west"
+    "redstone_signal"
    ],
    "attrs": {
     "solid": false,
     "occludes": false,
     "shape": "wire"
    },
-   "evidence": "v1:redstone_wire→g_redstone_dust_dot；连线形态（16 值 power + 四向 none/side/up）BP 无模型",
+   "evidence": "mcstructure:四向 redstone_*；BP:lit:g_redstone_dust_dot[lit:north/east/south/west]",
    "expectedGhosts": 1,
    "presentGhosts": 1,
    "needsGhost": []
@@ -2083,6 +2096,29 @@
    },
    "evidence": "BP:lit:g_lever[lit:lever_face(8 值),lit:open]"
   },
+  "minecraft:torch": {
+   "ghost": "lit:g_torch",
+   "ghostStates": {
+    "lit:dir": {
+     "from": "torch_facing_direction",
+     "type": "string",
+     "map": {
+      "east": 0,
+      "west": 1,
+      "south": 2,
+      "north": 3,
+      "top": 4,
+      "unknown": 4
+     }
+    }
+   },
+   "attrs": {
+    "solid": false,
+    "occludes": false,
+    "shape": "torch"
+   },
+   "evidence": "BDS torch_facing_direction 指向支撑块；top 和 unknown 使用直立模型"
+  },
   "minecraft:wall_torch": {
    "ghost": "lit:g_torch",
    "ghostStates": {
@@ -2093,7 +2129,9 @@
       "east": 0,
       "west": 1,
       "south": 2,
-      "north": 3
+      "north": 3,
+      "top": 4,
+      "unknown": 4
      }
     }
    },
@@ -2102,7 +2140,30 @@
     "occludes": false,
     "shape": "torch"
    },
-   "evidence": "BP:lit:g_torch[lit:dir 0..4]；墙角火把 4 朝向映射取 0..3，顶置 4 待实测"
+   "evidence": "BDS torch_facing_direction 指向支撑块；top 和 unknown 使用直立模型"
+  },
+  "minecraft:soul_torch": {
+   "ghost": "lit:g_soul_torch",
+   "ghostStates": {
+    "lit:dir": {
+     "from": "torch_facing_direction",
+     "type": "string",
+     "map": {
+      "east": 0,
+      "west": 1,
+      "south": 2,
+      "north": 3,
+      "top": 4,
+      "unknown": 4
+     }
+    }
+   },
+   "attrs": {
+    "solid": false,
+    "occludes": false,
+    "shape": "torch"
+   },
+   "evidence": "BDS torch_facing_direction 指向支撑块；top 和 unknown 使用直立模型"
   },
   "minecraft:soul_wall_torch": {
    "ghost": "lit:g_soul_torch",
@@ -2115,7 +2176,8 @@
       "west": 1,
       "south": 2,
       "north": 3,
-      "top": 4
+      "top": 4,
+      "unknown": 4
      }
     }
    },
@@ -2124,29 +2186,7 @@
     "occludes": false,
     "shape": "torch"
    },
-   "evidence": "与 wall_torch 同规则"
-  },
-  "minecraft:redstone_wall_torch": {
-   "ghost": "lit:g_redstone_torch",
-   "ghostStates": {
-    "lit:dir": {
-     "from": "torch_facing_direction",
-     "type": "string",
-     "map": {
-      "east": 0,
-      "west": 1,
-      "south": 2,
-      "north": 3,
-      "top": 4
-     }
-    }
-   },
-   "attrs": {
-    "solid": false,
-    "occludes": false,
-    "shape": "torch"
-   },
-   "evidence": "与 wall_torch 同规则"
+   "evidence": "BDS torch_facing_direction 指向支撑块；top 和 unknown 使用直立模型"
   },
   "minecraft:redstone_torch": {
    "ghost": "lit:g_redstone_torch",
@@ -2159,7 +2199,8 @@
       "west": 1,
       "south": 2,
       "north": 3,
-      "top": 4
+      "top": 4,
+      "unknown": 4
      }
     }
    },
@@ -2168,7 +2209,65 @@
     "occludes": false,
     "shape": "torch"
    },
-   "evidence": "与 wall_torch 同规则"
+   "evidence": "BDS torch_facing_direction 指向支撑块；top 和 unknown 使用直立模型"
+  },
+  "minecraft:redstone_wall_torch": {
+   "ghost": "lit:g_redstone_torch",
+   "ghostStates": {
+    "lit:dir": {
+     "from": "torch_facing_direction",
+     "type": "string",
+     "map": {
+      "east": 0,
+      "west": 1,
+      "south": 2,
+      "north": 3,
+      "top": 4,
+      "unknown": 4
+     }
+    }
+   },
+   "attrs": {
+    "solid": false,
+    "occludes": false,
+    "shape": "torch"
+   },
+   "evidence": "BDS torch_facing_direction 指向支撑块；top 和 unknown 使用直立模型"
+  },
+  "minecraft:unlit_redstone_torch": {
+   "ghost": "lit:g_unlit_redstone_torch",
+   "ghostStates": {
+    "lit:dir": {
+     "from": "torch_facing_direction",
+     "type": "string",
+     "map": {
+      "east": 0,
+      "west": 1,
+      "south": 2,
+      "north": 3,
+      "top": 4,
+      "unknown": 4
+     }
+    }
+   },
+   "attrs": {
+    "solid": false,
+    "occludes": false,
+    "shape": "torch"
+   },
+   "evidence": "BDS torch_facing_direction 指向支撑块；top 和 unknown 使用直立模型"
+  },
+  "minecraft:smooth_quartz": {
+   "ghost": "lit:g_quartz_block_bottom",
+   "drop": [
+    "pillar_axis"
+   ],
+   "attrs": {
+    "solid": true,
+    "occludes": true,
+    "shape": "full_block"
+   },
+   "evidence": "平滑石英六面使用 ghost_quartz_block_bottom"
   },
   "minecraft:hopper": {
    "ghost": "lit:g_hopper_top",
@@ -3600,7 +3699,15 @@
    "ghostStates": {
     "lit:dir": {
      "from": "torch_facing_direction",
-     "type": "string"
+     "type": "string",
+     "map": {
+      "top": "top",
+      "unknown": "top",
+      "north": "north",
+      "east": "east",
+      "south": "south",
+      "west": "west"
+     }
     }
    }
   },
@@ -3609,7 +3716,15 @@
    "ghostStates": {
     "lit:dir": {
      "from": "torch_facing_direction",
-     "type": "string"
+     "type": "string",
+     "map": {
+      "top": "top",
+      "unknown": "top",
+      "north": "north",
+      "east": "east",
+      "south": "south",
+      "west": "west"
+     }
     }
    }
   },
@@ -11588,7 +11703,7 @@
   },
   "lit:g_copper_torch": {
    "shape": "torch",
-   "geometry": "geometry.lit_round2_copper_torch",
+   "geometry": "geometry.lit_torch",
    "solid": false,
    "occludes": false,
    "states": [
@@ -26816,8 +26931,50 @@
    "geometry": "geometry.lit_redstone_dust",
    "solid": false,
    "occludes": false,
-   "states": [],
-   "stateDomains": {}
+   "states": [
+    "lit:east",
+    "lit:north",
+    "lit:south",
+    "lit:west"
+   ],
+   "stateDomains": {
+    "lit:north": {
+     "kind": "enum",
+     "values": [
+      "none",
+      "side",
+      "up"
+     ],
+     "boolean": false
+    },
+    "lit:east": {
+     "kind": "enum",
+     "values": [
+      "none",
+      "side",
+      "up"
+     ],
+     "boolean": false
+    },
+    "lit:south": {
+     "kind": "enum",
+     "values": [
+      "none",
+      "side",
+      "up"
+     ],
+     "boolean": false
+    },
+    "lit:west": {
+     "kind": "enum",
+     "values": [
+      "none",
+      "side",
+      "up"
+     ],
+     "boolean": false
+    }
+   }
   },
   "lit:g_redstone_lamp": {
    "shape": "block",
@@ -26845,9 +27002,15 @@
    ],
    "stateDomains": {
     "lit:dir": {
-     "kind": "range",
-     "min": 0,
-     "max": 4
+     "kind": "enum",
+     "values": [
+      "4",
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "boolean": false
     }
    }
   },
@@ -27935,9 +28098,15 @@
    ],
    "stateDomains": {
     "lit:dir": {
-     "kind": "range",
-     "min": 0,
-     "max": 4
+     "kind": "enum",
+     "values": [
+      "4",
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "boolean": false
     }
    }
   },
@@ -30071,9 +30240,15 @@
    ],
    "stateDomains": {
     "lit:dir": {
-     "kind": "range",
-     "min": 0,
-     "max": 4
+     "kind": "enum",
+     "values": [
+      "4",
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "boolean": false
     }
    }
   },
@@ -30692,6 +30867,28 @@
    "occludes": false,
    "states": [],
    "stateDomains": {}
+  },
+  "lit:g_unlit_redstone_torch": {
+   "shape": "torch",
+   "geometry": "geometry.lit_torch",
+   "solid": false,
+   "occludes": false,
+   "states": [
+    "lit:dir"
+   ],
+   "stateDomains": {
+    "lit:dir": {
+     "kind": "enum",
+     "values": [
+      "4",
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "boolean": false
+    }
+   }
   },
   "lit:g_unpowered_comparator": {
    "shape": "comparator",
@@ -34693,23 +34890,6 @@
    "sources": []
   },
   {
-   "ghost": "lit:g_prismarine_brick_stairs_up",
-   "family": "stairs",
-   "states": [
-    "lit:dir",
-    "lit:corner"
-   ],
-   "variantWhen": {
-    "upside_down_bit": "1"
-   },
-   "reason": "family-ghost-missing",
-   "observed": {
-    "combos": 0,
-    "cells": 0
-   },
-   "sources": []
-  },
-  {
    "ghost": "lit:g_double_stone_slab_top",
    "family": "slab",
    "states": [],
@@ -36405,20 +36585,6 @@
    ]
   },
   {
-   "ghost": "lit:g_unlit_redstone_torch",
-   "family": "",
-   "states": [],
-   "variantWhen": {},
-   "reason": "name-ghost-missing",
-   "observed": {
-    "combos": 5,
-    "cells": 7
-   },
-   "sources": [
-    "minecraft:unlit_redstone_torch"
-   ]
-  },
-  {
    "ghost": "lit:g_waterlily",
    "family": "",
    "states": [],
@@ -36486,13 +36652,13 @@
  ],
  "stats": {
   "families": 24,
-  "blocks": 283,
+  "blocks": 287,
   "global": 65,
   "nameOverrides": 2,
-  "rules": 374,
-  "expectedGhosts": 831,
-  "needsGhost": 118,
-  "needsGhostHit": 69,
+  "rules": 378,
+  "expectedGhosts": 829,
+  "needsGhost": 116,
+  "needsGhostHit": 68,
   "sourceNames": 1302
  }
 }

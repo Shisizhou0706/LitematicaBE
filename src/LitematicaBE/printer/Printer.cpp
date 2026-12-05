@@ -44,8 +44,9 @@ struct SessionAccess {
     static bool target(ghost::ProjectionSession const& session, int x, int y, int z,
                        ::Block const*& primary, ::Block const*& extra, bool& hasExtra) {
         auto const* entry = session.findCell(x, y, z);
-        if (!entry || entry->paletteId >= session.mPaletteBlocks.size()) return false;
-        primary = session.mPaletteBlocks[entry->paletteId];
+        auto const& palette = session.placementPalette();
+        if (!entry || entry->paletteId >= palette.size()) return false;
+        primary = palette[entry->paletteId].block;
         if (!primary) return false;
         hasExtra = entry->extraPaletteId != 0;
         if (!hasExtra) return true;

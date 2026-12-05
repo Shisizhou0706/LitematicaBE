@@ -1,5 +1,6 @@
 #pragma once
 
+#include "LitematicaBE/mapping/JavaBlockMap.h"
 #include "mc/world/level/block/Block.h"
 
 #include <string>
@@ -8,10 +9,6 @@
 #include <vector>
 
 namespace litematicabe::mapping {
-
-// 一条状态：`("minecraft:cardinal_direction", "north")`。
-using StatePair  = std::pair<std::string, std::string>;
-using StatePairs = std::vector<StatePair>;
 
 // 状态串的一段：`a:b[c=d,e=f]` → `a:b`。
 [[nodiscard]] inline std::string_view stateNameOf(std::string_view stateText) noexcept {

@@ -1,22 +1,9 @@
 #pragma once
 
-#include "LitematicaBE/core/schematic/LitematicFile.h"
-
-#include <algorithm>
 #include <cstdint>
 #include <optional>
-#include <string_view>
 
 namespace litematicabe::ghost::bulk {
-
-inline constexpr std::string_view kSourceWater = "minecraft:water[liquid_depth=0]";
-
-// Java 的含水要求独立于主层映射；只认文件显式的 waterlogged=true。
-inline bool requestsJavaWater(core::schematic::BlockRef const& ref) {
-    return ref.properties && std::any_of(ref.properties->begin(), ref.properties->end(), [](auto const& state) {
-        return state.first == "waterlogged" && state.second == "true";
-    });
-}
 
 struct LayerHashes {
     std::uint64_t primary{};

@@ -78,7 +78,7 @@ else
 end
 
 target("LitematicaBE")
-    -- 方块映射改由 StructGen 的新表驱动（见 src/LitematicaBE/mapping/StructGenMap.*）。
+    -- Java 方块状态由插件的调色板映射器转换。
     -- LITEMATICABE_PISTON_AB 只保留为活塞 A/B 实验开关：默认 0，主线走 /lit 与完整放置语义；
     -- 需要单独比对活塞映射时把它改成 1 再构建，届时命令前缀会变为 /litab。
     add_rules("@levibuildscript/linkrule")
@@ -125,15 +125,8 @@ target("LitematicaBE")
     add_packages("levilamina")
     add_packages("miniz")
 
-    -- 固定 Windows x64 Release SDK（clang-cl / C++20 / MD，fmt 由 LeviLamina 提供）。
-    -- 不链接可变的 ../StructGen 工作树；构建前校验发布归档、头文件和配套表。
-    local sg_dir = path.join(project_root, "..", "StructGen-1.0.1")
-    local sg_data = path.join(project_root, "resources", "data", "structgen", "blockmap")
-    local sg_link_dir = path.join(project_root, "build", "structgen-link")
-    add_includedirs(path.join(sg_dir, "include"))
-    add_linkdirs(sg_link_dir)
-    add_links("StructGenProjection")
-    add_defines("LITEMATICABE_WITH_STRUCTGEN=1", "LITEMATICABE_PISTON_AB=0")
+    local data_src = path.join(project_root, "resources", "data")
+    add_defines("LITEMATICABE_PISTON_AB=0")
 
     -- 协议库（EndstoneMC/bedrock-protocol 的静态库）：174/175 子区块包的编码器。
     -- 编译期依赖，不随插件分发；缺目录则不启用（POC 关闭，回落 172 通道）。
@@ -161,16 +154,6 @@ target("LitematicaBE")
     local pack_rc = path.join(project_root, "build", "embedded", "projection_packs.rc")
     add_files(pack_rc, {always_added = true})
     before_build(function (target)
-        import("core.project.config")
-        if target:plat() ~= "windows" or target:arch() ~= "x64" or config.mode() ~= "release" then
-            raise("StructGen v1.0.1 SDK requires Windows x64 Release")
-        end
-        local runtime = config.get("vs_runtime")
-        if runtime and runtime ~= "MD" then
-            raise("StructGen v1.0.1 SDK requires the MD runtime")
-        end
-        os.vrunv("python", {"-B", path.join(project_root, "tools", "structgen", "prepare_sdk.py"),
-                           sg_dir, sg_data, path.join(sg_link_dir, "StructGenProjection.lib")})
         os.vrunv("python", {"-B", path.join(project_root, "tools", "embed_projection_packs.py"),
                            path.join(project_root, "resources", "addon"), pack_rc})
     end)
@@ -226,20 +209,19 @@ target("LitematicaBE")
 
         end
 
-        -- 映射数据与 HologramLib 无关；单独放入打包目录供模组启动时读取。
+        -- 仅复制运行期读取的映射表，离线生成工具的输入留在源码目录。
         local dataDst = path.join(os.projectdir(), "bin", target:name(), "data")
         os.mkdir(dataDst)
-        local dataFiles = os.files(path.join(project_root, "resources", "data", "*.json"))
-        for _, file in ipairs(dataFiles) do
-            os.cp(file, path.join(dataDst, path.filename(file)))
+        for _, name in ipairs({"export_map.json", "ghost_map_v2.json", "occlusion.json"}) do
+            os.cp(path.join(data_src, name), path.join(dataDst, name))
         end
-        if #dataFiles == 0 then
-            print("[LitematicaBE] warning: no resources/data/*.json (run lit-tools mapgen / occlusion)")
+        local javaDst = path.join(dataDst, "java_blockmap")
+        os.mkdir(javaDst)
+        for _, name in ipairs({"blockmap.json", "state_families.json", "project_rules.json"}) do
+            os.cp(path.join(data_src, "java_blockmap", name), path.join(javaDst, name))
         end
-        local sgDst = path.join(dataDst, "structgen", "blockmap")
-        os.mkdir(sgDst)
-        for _, name in ipairs({"blockmap.json", "state_families.json", "bedrock_states.json", "j2b_states.json"}) do
-            os.cp(path.join(sg_data, name), path.join(sgDst, name))
-        end
-        print("[LitematicaBE] copied verified structgen blockmap -> " .. sgDst)
+
+        -- 清理沿用同一 bin 目录时遗留的旧版运行期数据。
+        os.rm(path.join(dataDst, "ghost_map.json"))
+        os.rm(path.join(dataDst, "structgen"))
     end)

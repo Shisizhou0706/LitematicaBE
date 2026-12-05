@@ -11,8 +11,9 @@ class CopperSlabGhostTest(unittest.TestCase):
         generated, report = mapgen.build()
         self.assertTrue(report.ok, report.missing_ghosts)
         shipped = json.loads((paths.data_dir() / "ghost_map.json").read_bytes())
-        names = json.loads((paths.data_dir() / "structgen/blockmap/blockmap.json").read_bytes())["nameMap"]
-        overrides = json.loads((paths.data_dir() / "structgen/blockmap/state_families.json").read_bytes())["nameOverrides"]
+        data = paths.data_dir() / "java_blockmap"
+        names = json.loads((data / "blockmap.json").read_bytes())["nameMap"]
+        overrides = json.loads((data / "state_families.json").read_bytes())["nameOverrides"]
         copper = sorted(name for name in names if name.endswith("cut_copper_slab"))
         self.assertEqual(len(copper), 8)
         for name in copper:

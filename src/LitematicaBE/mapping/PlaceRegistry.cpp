@@ -83,7 +83,7 @@ std::string withNamespace(std::string_view name) {
 }
 
 ::Block const* lookupJavaTarget(std::string const& name, StatePairs const& states, bool requireStateless) {
-    // StructGen 的规则可以只约束部分属性；只接受真实存在且满足全部要求的排列。
+    // Java 转换可以只约束部分属性；只接受真实存在且满足全部要求的排列。
     return lookupPermutation(name, states, requireStateless && states.empty());
 }
 

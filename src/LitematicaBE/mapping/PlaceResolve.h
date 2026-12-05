@@ -1,5 +1,7 @@
 #pragma once
 
+#include "LitematicaBE/mapping/JavaBlockMap.h"
+
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -10,7 +12,7 @@ class Block;
 
 namespace litematicabe::mapping {
 
-// Java 状态只由 StructGen 转换；Bedrock 状态直接查注册表。
+// 将已转换的 Bedrock 状态解析成服务器的方块排列。
 class PlaceResolve {
 public:
     static PlaceResolve& getInstance();
@@ -23,12 +25,15 @@ public:
         Precision      precision{Precision::Failed};
         std::string    sample;        // 实际命中的 `name[states]`，诊断用
         bool           stateApplied{}; // 状态是否真的被注册表采纳（false = 退回默认状态，方向会丢）
+        std::string    failure;
     };
 
     // @param isBedrock true 表示状态串已经是 Bedrock 口径（结构文件），不做名字/属性转换。
     Result resolve(std::string_view stateText, bool isBedrock);
+    Result resolve(BedrockBlockState const& state);
+    Result resolve(JavaBlockMap::Result const& state, std::string_view sourceName, bool hadSourceStates);
 
-    // 加载 StructGen 映射数据。
+    // 检查 Java 映射表是否可用。
     bool ensureLoaded();
 
     [[nodiscard]] std::string const& lastError() const;
@@ -57,6 +62,7 @@ private:
 
     std::unordered_map<std::string, Result> mCache;
     Stats                                   mStats{};
+    Result record(Result result);
 };
 
 } // namespace litematicabe::mapping

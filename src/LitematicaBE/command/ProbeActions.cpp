@@ -4,7 +4,6 @@
 
 #include "LitematicaBE/mapping/BlockStateText.h"
 #include "LitematicaBE/mapping/PlaceResolve.h"
-#include "LitematicaBE/mapping/StructGenMap.h"
 
 #include "ll/api/service/Bedrock.h"
 

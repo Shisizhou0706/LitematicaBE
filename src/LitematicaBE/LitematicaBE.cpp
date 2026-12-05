@@ -12,7 +12,7 @@
 #include "LitematicaBE/hologram/HologramFacade.h"
 #include "LitematicaBE/mapping/BedrockToJava.h"
 #include "LitematicaBE/mapping/GhostMap.h"
-#include "LitematicaBE/mapping/StructGenMap.h"
+#include "LitematicaBE/mapping/JavaBlockMap.h"
 #include "LitematicaBE/printer/Printer.h"
 #include "LitematicaBE/selection/SwordTool.h"
 #include "LitematicaBE/ui/Menu.h"
@@ -150,25 +150,12 @@ bool LitematicaBE::enable() {
         logger.warn("ghost map NOT loaded ({}): /lit load will fail", ghostMap.lastError());
     }
 
-#if defined(LITEMATICABE_PISTON_AB) && LITEMATICABE_PISTON_AB
-    // piston-test：活塞映射由 StructGen 新表驱动，启动时把数据表加载好（失败则活塞退回默认状态）。
-    {
-        auto& structGen = mapping::StructGenMap::getInstance();
-        if (structGen.ensureLoaded()) {
-            logger.info(
-                "piston mapping = StructGen (names={}, families={}, rules={})",
-                structGen.nameCount(),
-                structGen.familyCount(),
-                structGen.ruleCount()
-            );
-        } else {
-            logger.error(
-                "StructGen map NOT loaded ({}): piston falls back to the default state",
-                structGen.lastError()
-            );
-        }
+    auto& javaMap = mapping::JavaBlockMap::getInstance();
+    if (javaMap.load(getSelf().getModDir() / "data" / "java_blockmap")) {
+        logger.info("Java block mapping loaded");
+    } else {
+        logger.error("Java block mapping load failed: {}", javaMap.lastError());
     }
-#endif
 
     // 内置上传页：默认只监听 127.0.0.1，token 在 config/upload.json。
     auto& upload = web::UploadServer::getInstance();

@@ -5,16 +5,52 @@
       "identifier": "lit:g_redstone_dust_dot",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:north": [
+          "none",
+          "side",
+          "up"
+        ],
+        "lit:east": [
+          "none",
+          "side",
+          "up"
+        ],
+        "lit:south": [
+          "none",
+          "side",
+          "up"
+        ],
+        "lit:west": [
+          "none",
+          "side",
+          "up"
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "geometry.lit_redstone_dust",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_redstone_dust",
+        "bone_visibility": {
+          "dot": "q.block_state('lit:north') == 'none' && q.block_state('lit:east') == 'none' && q.block_state('lit:south') == 'none' && q.block_state('lit:west') == 'none'",
+          "center": "q.block_state('lit:north') != 'none' || q.block_state('lit:east') != 'none' || q.block_state('lit:south') != 'none' || q.block_state('lit:west') != 'none'",
+          "north": "q.block_state('lit:north') != 'none'",
+          "north_up": "q.block_state('lit:north') == 'up'",
+          "east": "q.block_state('lit:east') != 'none'",
+          "east_up": "q.block_state('lit:east') == 'up'",
+          "south": "q.block_state('lit:south') != 'none'",
+          "south_up": "q.block_state('lit:south') == 'up'",
+          "west": "q.block_state('lit:west') != 'none'",
+          "west_up": "q.block_state('lit:west') == 'up'"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
           "texture": "ghost_redstone_dust_dot",
           "render_method": "blend",
           "face_dimming": false,
-          "ambient_occlusion": false
+          "ambient_occlusion": 0
         }
       },
       "minecraft:collision_box": false,

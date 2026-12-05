@@ -13,19 +13,6 @@ namespace sc = litematicabe::core::schematic;
 namespace gh = litematicabe::ghost;
 namespace bulk = gh::bulk;
 
-void testJavaIntent() {
-    sc::BlockRef ref;
-    assert(!bulk::requestsJavaWater(ref));
-    sc::PaletteEntry palette{"minecraft:oak_stairs", {{"facing", "north"}, {"waterlogged", "false"}}};
-    ref.properties = &palette.properties;
-    assert(!bulk::requestsJavaWater(ref));
-    palette.properties[1].second = "1";
-    assert(!bulk::requestsJavaWater(ref));
-    palette.properties[1].second = "true";
-    assert(bulk::requestsJavaWater(ref));
-    assert(bulk::kSourceWater == "minecraft:water[liquid_depth=0]");
-}
-
 void testNativeLayers() {
     sc::McstructureFile file;
     file.size[0] = file.size[1] = 1;
@@ -82,7 +69,6 @@ void testReadback() {
 } // namespace
 
 int main() {
-    testJavaIntent();
     testNativeLayers();
     testExtraFollowsCompaction();
     testReadback();

@@ -1696,10 +1696,10 @@
      "map": {
       "down": 0,
       "up": 1,
-      "north": 2,
-      "south": 3,
-      "west": 4,
-      "east": 5
+      "south": 2,
+      "north": 3,
+      "east": 4,
+      "west": 5
      }
     },
     "extended": {
@@ -1715,7 +1715,14 @@
      "drop": true
     }
    },
-   "evidence": "piston-test 补丁：facing 的 0..5 序与本项目 convertJavaState 一致；Bedrock 无 extended/short（伸出自臂方块表达）；名字见 bedrock_server_mod.exe：piston / sticky_piston / piston_arm_collision / sticky_piston_arm_collision，无 piston_head。待 /litab probe 实机复核。"
+   "evidence": "基岩原生活塞排列及 BedrockToJava 使用 0=down、1=up、2=south、3=north、4=east、5=west。"
+  },
+  "wall_sign": {
+   "match": ["*_wall_sign"],
+   "java": {
+    "facing": {"to": "facing_direction", "type": "int", "map": {"north": 2, "south": 3, "west": 4, "east": 5}},
+    "waterlogged": {"drop": true}
+   }
   },
   "rail": {
    "match": ["rail"],

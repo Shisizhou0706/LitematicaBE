@@ -36,10 +36,10 @@ struct Box {
 };
 
 enum class PickStatus : int {
-    First            = 0, //< 记下了第一点，等第二点
-    Second           = 1, //< 记下了第二点，选区完成
-    DimensionMismatch = 2, //< 两次点击不在同一维度（保留第一点）
-    Cooling          = 3, //< 冷却中，这一击不处理
+    First            = 0, // 记下了第一点，等第二点
+    Second           = 1, // 记下了第二点，选区完成
+    DimensionMismatch = 2, // 两次点击不在同一维度（保留第一点）
+    Cooling          = 3, // 冷却中，这一击不处理
 };
 
 struct PickResult {

@@ -30,6 +30,7 @@
 #include "mc/world/level/ChunkPos.h"
 #include "mc/world/level/chunk/ChunkSource.h"
 #include "mc/world/level/block/Block.h"
+#include "mc/world/level/block/states/VanillaBlockStateTransformUtils.h"
 #include "mc/world/level/dimension/Dimension.h"
 
 #include <algorithm>
@@ -91,7 +92,8 @@ ProjectionSession::findCell(std::int32_t x, std::int32_t y, std::int32_t z) cons
 
 bool ProjectionSession::targetCell(std::int32_t x, std::int32_t y, std::int32_t z, ::Block const*& out) const {
     auto const* entry = findCell(x, y, z);
-    out = entry && entry->paletteId < mPaletteBlocks.size() ? mPaletteBlocks[entry->paletteId] : nullptr;
+    auto const& palette = placementPalette();
+    out = entry && entry->paletteId < palette.size() ? palette[entry->paletteId].block : nullptr;
     return entry != nullptr;
 }
 
@@ -105,17 +107,15 @@ std::size_t ProjectionSession::rotate(::CommandOutput& output, ::Player* player)
     constexpr int kFullTurn = 360;
     auto const nextRotation = (mRotation + kQuarterTurn) % kFullTurn;
     auto const turns = static_cast<unsigned>(nextRotation / kQuarterTurn);
-    std::vector<std::optional<std::uint32_t>> rotatedIds(mPalette.size());
+    std::vector<std::optional<std::uint32_t>> rotatedIds(mProjectionPalette.size());
     auto& resolver = mapping::BlockStateResolve::getInstance();
     // 只验证实际显示的调色板项，内部剔除的项不影响旋转。
     for (auto const& entry : mBlocks) {
         if (entry.hidden) continue;
-        auto& id = rotatedIds[entry.paletteId];
+        auto& id = rotatedIds[entry.projectionPaletteId];
         if (id) continue;
         auto const& state = mPalette[entry.paletteId];
-        auto const name = mapping::stateNameOf(state);
-        auto const properties = mapping::parseStatePairs(mapping::stateBodyOf(state));
-        auto const ghost = mapping::projectionState(name, properties, mIsBedrockSource, turns);
+        auto const ghost = mapping::projectionState(mProjectionPalette[entry.projectionPaletteId], turns);
         std::uint32_t runtimeId{};
         if (ghost.empty() || !resolver.resolve(ghost, runtimeId)) {
             output.error("无法旋转到 {}°：{} 未找到投影变体 {}，已保留原投影", nextRotation, state, ghost);
@@ -124,14 +124,31 @@ std::size_t ProjectionSession::rotate(::CommandOutput& output, ::Player* player)
         id = runtimeId;
     }
 
+    // Rotate each registered permutation from the original palette. This also covers hidden cells.
+    std::vector<mapping::PlaceResolve::Result> rotatedPlacement;
+    if (turns != 0) {
+        rotatedPlacement = mPlacementPalette;
+        for (auto& entry : rotatedPlacement) {
+            if (!entry.block) continue;
+            entry.block = ::VanillaBlockStateTransformUtils::transformBlock(
+                *entry.block, static_cast<::Rotation>(turns), ::Mirror::None
+            );
+            if (!entry.block) {
+                output.error("无法旋转到 {}°：{} 没有可用的真实方块排列，已保留原投影", nextRotation, entry.sample);
+                return 0;
+            }
+        }
+    }
+
     auto const wasShown = !mShownIndices.empty();
     auto const [from, to] = mShown;
     if (wasShown) clear(output, player);
     else invalidateDisplay();
 
+    mRotatedPlacementPalette = std::move(rotatedPlacement);
     mRotation = nextRotation;
     for (auto& entry : mBlocks) {
-        if (!entry.hidden) entry.runtimeId = *rotatedIds[entry.paletteId];
+        if (!entry.hidden) entry.runtimeId = *rotatedIds[entry.projectionPaletteId];
         std::int32_t nx = 0;
         std::int32_t nz = 0;
         switch (mRotation) {
@@ -226,13 +243,13 @@ core::report::MaterialReport ProjectionSession::materials() const {
         paletteIds.push_back(entry.paletteId);
     }
 
-    // 可放置性是会话加载时解析好的（`mPaletteBlocks`）：不做这一步的话，
+    // 可放置性是会话加载时解析好的（`mPlacementPalette`）：不做这一步的话，
     // 清单里会混进「映射失败、根本放不出来」的方块，玩家按清单备料会被误导。
     std::vector<bool> placeable;
-    if (!mPaletteBlocks.empty()) {
-        placeable.reserve(mPaletteBlocks.size());
-        for (auto const* block : mPaletteBlocks) {
-            placeable.push_back(block != nullptr);
+    if (!mPlacementPalette.empty()) {
+        placeable.reserve(mPlacementPalette.size());
+        for (auto const& placement : mPlacementPalette) {
+            placeable.push_back(placement.block != nullptr);
         }
     }
 

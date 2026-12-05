@@ -16,6 +16,7 @@ struct PendingBlock {
     bool occludes{};
     std::uint32_t extraPaletteId{}; // 批量放置附加层，0 = 无
     bool hidden{}; // 不发虚影，仍保留真实放置格
+    std::uint32_t projectionPaletteId{};
 };
 
 struct CullStats {

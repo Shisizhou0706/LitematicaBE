@@ -57,7 +57,7 @@ bool holdingSword(::Player const& player) {
     return item.getTypeName() == kSwordName;
 }
 
-// **必须在主线程调用。**
+// 必须在主线程调用。
 //
 // 两条链路最终都汇到这里：判定手持木剑 → 冷却 → 唤出面板。
 // 所有 `MenuState` 访问都收敛在主线程，避免与表单回调（网络线程）并发改同一张表。
@@ -90,9 +90,9 @@ void onSwingMainThread(::Player& player) {
 //
 // 客户端"挥一下"（左键：挥空气 / 挥方块 / 打实体）会发 `AnimatePacket`，
 // 服务端在 `ServerNetworkHandler::$handle(AnimatePacket)` 里处理。
-// 这是**唯一**能在服务端观测到左键的锚点：
-//   * `Actor::swing` 是虚函数且 `MCFOLD`（COMDAT 折叠），地址不可信，hook 即崩（实测过）；
-//   * `PlayerSwingEvent` 在 LL 26.60 服务端没有 emitter。
+// 这是唯一能在服务端观测到左键的锚点：
+//    `Actor::swing` 是虚函数且 `MCFOLD`（COMDAT 折叠），地址不可信，hook 即崩（实测过）；
+//    `PlayerSwingEvent` 在 LL 26.60 服务端没有 emitter。
 //
 // `$handle` 有 75 个重载，必须显式转成确定类型再交给 hook 宏。
 using HandleAnimateFn =
@@ -118,7 +118,7 @@ LL_TYPE_INSTANCE_HOOK(
     }
     ++gAnimateSwings;
 
-    // **本 hook 跑在网络线程**：这里只许读包字段（值拷贝），
+    // 本 hook 跑在网络线程：这里只许读包字段（值拷贝），
     // 不碰世界、不碰玩家对象、不碰 MenuState —— 连 player->getRealName() 都不做。
     // 把 runtimeId 带到主线程再解析实体，是唯一安全的做法。
     auto const runtimeId = packet.mRuntimeId;

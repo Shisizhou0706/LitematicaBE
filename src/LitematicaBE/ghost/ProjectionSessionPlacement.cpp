@@ -140,7 +140,6 @@ ProjectionSession::PlaceResult ProjectionSession::place(
     auto const placeCap = options.maxBlocks != 0 ? options.maxBlocks : limits::options().maxPlaceBlocks;
     auto const limit    = std::min(order.size(), placeCap);
     auto&      placer   = mapping::PlaceResolve::getInstance();
-    placer.ensureLoaded();
 
     // ---- 区块预加载 ----
     // BDS 往未加载区块写方块会失败（CALL 在 /fill 上实测的报错是「无法在世界外放置方块」，
@@ -192,16 +191,14 @@ ProjectionSession::PlaceResult ProjectionSession::place(
     std::size_t extraUnresolved = 0;
     std::size_t extraFailed = 0;
     std::vector<std::optional<::Block const*>> extraBlocks(mExtraPalette.size());
-    std::vector<std::optional<mapping::PlaceResolve::Result>> paletteBlocks(mPalette.size());
 
     auto const started = std::chrono::steady_clock::now();
+    auto const& placement = placementPalette();
 
     for (std::size_t k = 0; k < limit; ++k) {
         auto const& entry = mBlocks[order[k]];
         auto const& stateText = mPalette[entry.paletteId];
-        auto& cached = paletteBlocks[entry.paletteId];
-        if (!cached) cached = placer.resolve(stateText, mIsBedrockSource);
-        auto const& resolved = *cached;
+        auto const& resolved = placement[entry.paletteId];
 
         if (resolved.block == nullptr) {
             ++result.unresolved;
@@ -210,7 +207,7 @@ ProjectionSession::PlaceResult ProjectionSession::place(
             }
             if (options.dryRun && result.unresolvedSamples.size() < 8) {
                 result.unresolvedSamples.push_back(
-                    stateText + "  ⇒  " + placer.explain(stateText, mIsBedrockSource)
+                    stateText + "  ⇒  " + resolved.failure
                 );
             }
             continue;
