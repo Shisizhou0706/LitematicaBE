@@ -9,7 +9,7 @@
 维护方式：
 1. 改本文件的规则（后缀 / 精确名 / 关键字），
 2. `python -m lit_tools occlusion` 重新生成，
-3. 表里的每个名字都会拿去和 `ghost_index.json` 的 Java 方块清单核对（不存在的会报警）。
+3. 用 `block_names.json` 的方块清单枚举匹配项。
 """
 
 from __future__ import annotations
@@ -173,13 +173,8 @@ class Report:
 
 
 def _java_block_names() -> set[str]:
-    source = paths.data_dir() / "source" / "ghost_index.json"
-    if not source.is_file():
-        raise FileNotFoundError(f"缺少 {source}（先放好旧索引）")
-    index = json.loads(source.read_text(encoding="utf-8"))
-    names: set[str] = set((index.get("javaMap") or {}).keys())
-    names |= set((index.get("javaMapByState") or {}).keys())
-    return {name for name in names if name.startswith("minecraft:")}
+    source = paths.data_dir() / "source" / "block_names.json"
+    return set(json.loads(source.read_bytes())["names"])
 
 
 def build() -> tuple[dict, Report]:
@@ -218,16 +213,20 @@ def build() -> tuple[dict, Report]:
         transparent.pop(name, None)
         report.missing.append(f"[suspicious] {name}")
 
+    # 运行期也会匹配模式，名单只需要列出模式覆盖不到的名称。
+    exact_names = [
+        name for name in transparent
+        if not name.removeprefix("minecraft:").endswith(TRANSPARENT_SUFFIXES)
+        and not any(fragment in name.removeprefix("minecraft:") for fragment in TRANSPARENT_CONTAINS)
+    ]
     payload = {
         "schema": SCHEMA_VERSION,
-        "comment": "不遮挡相邻面的方块白名单；由 lit-tools occlusion 生成，可手工在 transparent 里追加",
         "defaultOccludes": True,
-        "source": "resources/data/source/ghost_index.json",
         "patterns": {
             "suffixes": list(TRANSPARENT_SUFFIXES),
             "contains": list(TRANSPARENT_CONTAINS),
         },
-        "transparent": {name: rule for name, rule in transparent.items()},
+        "transparent": exact_names,
     }
     report.transparent = len(transparent)
     return payload, report

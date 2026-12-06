@@ -44,7 +44,8 @@
     "aliasExact": {
      "stone": "cobblestone",
      "normal_stone": "stone",
-     "prismarine_brick": "prismarine_bricks"
+     "prismarine_brick": "prismarine_bricks",
+     "end_stone_brick": "end_brick"
     }
    },
    "ghost": "lit:g_{material}_stairs",
@@ -76,11 +77,9 @@
     "shape": "stairs"
    },
    "evidence": "structgen:state_families.stairs；v1:oak_stairs 同键同值；BP:lit:g_*_stairs[lit:dir,lit:corner]",
-   "expectedGhosts": 196,
-   "presentGhosts": 195,
-   "needsGhost": [
-    "lit:g_end_stone_brick_stairs_up"
-   ]
+   "expectedGhosts": 194,
+   "presentGhosts": 194,
+   "needsGhost": []
   },
   "slab": {
    "match": [
@@ -3914,6 +3913,26 @@
   },
   "minecraft:end_stone_bricks": {
    "ghost": "lit:g_end_bricks",
+   "ghostStates": {}
+  },
+  "minecraft:dried_kelp_block": {
+   "ghost": "lit:g_dried_kelp_side",
+   "ghostStates": {}
+  },
+  "minecraft:magma_block": {
+   "ghost": "lit:g_magma",
+   "ghostStates": {}
+  },
+  "minecraft:waxed_copper_block": {
+   "ghost": "lit:g_waxed_copper",
+   "ghostStates": {}
+  },
+  "minecraft:fire": {
+   "ghost": "lit:g_fire_0",
+   "ghostStates": {}
+  },
+  "minecraft:soul_fire": {
+   "ghost": "lit:g_soul_fire_0",
    "ghostStates": {}
   },
   "minecraft:chorus_flower": {
@@ -34873,23 +34892,6 @@
  },
  "needsGhost": [
   {
-   "ghost": "lit:g_end_stone_brick_stairs_up",
-   "family": "stairs",
-   "states": [
-    "lit:dir",
-    "lit:corner"
-   ],
-   "variantWhen": {
-    "upside_down_bit": "1"
-   },
-   "reason": "family-ghost-missing",
-   "observed": {
-    "combos": 0,
-    "cells": 0
-   },
-   "sources": []
-  },
-  {
    "ghost": "lit:g_double_stone_slab_top",
    "family": "slab",
    "states": [],
@@ -36179,20 +36181,6 @@
    ]
   },
   {
-   "ghost": "lit:g_dried_kelp_block",
-   "family": "",
-   "states": [],
-   "variantWhen": {},
-   "reason": "name-ghost-missing",
-   "observed": {
-    "combos": 1,
-    "cells": 1
-   },
-   "sources": [
-    "minecraft:dried_kelp_block"
-   ]
-  },
-  {
    "ghost": "lit:g_frosted_ice",
    "family": "",
    "states": [],
@@ -36652,13 +36640,13 @@
  ],
  "stats": {
   "families": 24,
-  "blocks": 287,
+  "blocks": 292,
   "global": 65,
   "nameOverrides": 2,
-  "rules": 378,
-  "expectedGhosts": 829,
-  "needsGhost": 116,
-  "needsGhostHit": 68,
+  "rules": 383,
+  "expectedGhosts": 827,
+  "needsGhost": 114,
+  "needsGhostHit": 67,
   "sourceNames": 1302
  }
 }

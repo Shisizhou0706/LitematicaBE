@@ -5,7 +5,7 @@
     "type": "native",
     "platform": "${modPlatform}",
     "author": "LitematicaBE",
-    "description": "Server-side Litematica projection for Minecraft Bedrock: renders schematics as client-side fake blocks, leaving the world untouched.",
+    "description": "The best server-side one-stop projection integration mod for the Bedrock Edition.",
     "dependencies": [
         {
             "name": "HologramLib"

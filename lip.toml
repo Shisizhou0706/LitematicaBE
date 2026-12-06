@@ -1,11 +1,11 @@
 format = 4
-id = "github.com/Shisizhou0706/LitematicaBE"
+id = "github.com/copper-lamp/LitematicaBE"
 version = "26.60.2"
 
 [info]
 name = "LitematicaBE"
-description = "Minecraft Bedrock 服务端投影插件：Litematica 投影以客户端假方块显示，世界零污染。"
-tags = ["minecraft-bedrock", "levilamina", "litematica", "projection", "schematic", "fake-block"]
+description = "基岩版最好的服务端一站式投影集成插件"
+tags = ["minecraft-bedrock", "levilamina", "litematica", "projection", "schematic"]
 logo = "https://raw.githubusercontent.com/Shisizhou0706/LitematicaBE/main/resources/pack_icon.png"
 
 # 只有服务端变体：投影是服务端能力，客户端侧不需要任何产物。

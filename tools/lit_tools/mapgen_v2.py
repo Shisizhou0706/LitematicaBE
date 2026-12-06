@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """mapgen_v2 —— 生成 `resources/data/ghost_map_v2.json`（Ghost 映射表 v2）
 
-本表**只服务 `.mcstructure`（基岩源）**，不涉及 `.litematic` / structgen。
+本表接收基岩方块名和状态，包括从 `.litematic` 转换后的方块。
 
 设计原则（本次修订的口径）
 --------------------------
@@ -15,10 +15,8 @@
 
 输入
 ----
-    resources/data/java_blockmap/state_families.json   族骨架（参考）
-    resources/data/source/bedrock_states.json          基岩状态域
-    resources/data/ghost_map.json                           v1 表（名字全集 + 残差）
-    resources/data/source/ghost_index.json                  v1 源名 → ghost
+    resources/data/source/bedrock_states.json               基岩方块状态键
+    resources/data/source/block_names.json                 补充方块名与别名
     resources/data/source/mcstructure_observed.json         33 个实测样本（名字/组合）
     resources/addon/LitematicaBE_BP/blocks/*.json           ghost 注册表（唯一存在性权威）
 
@@ -70,6 +68,7 @@ _fam(
     match=["*_stairs"],
     material={"strip": ["_stairs"], "aliasExact": {
         "stone": "cobblestone", "normal_stone": "stone", "prismarine_brick": "prismarine_bricks",
+        "end_stone_brick": "end_brick",
     }},
     variants=[
         {"when": {"upside_down_bit": "1"}, "ghost": "lit:g_{material}_stairs_up"},
@@ -767,6 +766,11 @@ def corrected_model_blocks(registry: dict) -> dict:
     add("cocoa", age=state("age"), dir=horizontal)
     add("dirt_path", "grass_path")
     add("end_stone_bricks", "end_bricks")
+    add("dried_kelp_block", "dried_kelp_side")
+    add("magma_block", "magma")
+    add("waxed_copper_block", "waxed_copper")
+    for name in ("fire", "soul_fire"):
+        add(name, f"{name}_0")
     add("chorus_flower", age=state("age"))
     add("chorus_plant", **{d: state(f"minecraft:connection_{d}", "bool")
                            for d in ("north", "east", "south", "west", "up", "down")})
@@ -937,14 +941,13 @@ def load_names() -> tuple[dict[str, set[str]], list[str]]:
 
     states_path = data / "source" / "bedrock_states.json"
     if states_path.exists():
-        for name, entry in (_read_json(states_path).get("blocks") or {}).items():
-            for key in (entry.get("states") or {}):
+        for name, state_keys in _read_json(states_path)["stateKeys"].items():
+            for key in state_keys:
                 keys[name].add(bare(key))
 
-    v1_path = data / "ghost_map.json"
-    if v1_path.exists():
-        for name in _read_json(v1_path).get("blocks") or {}:
-            keys.setdefault(name, set())
+    catalog = _read_json(data / "source" / "block_names.json")
+    for name in catalog["names"] + catalog["bedrockAliases"]:
+        keys.setdefault(name, set())
 
     return keys, sorted(keys)
 

@@ -31,7 +31,6 @@ struct Options {
     bool consumeInSurvival{true}; //< 生存模式扣 1 格/方块
     bool onlyAir{false};          //< true = 只顶空气；false = 空气 + 可替换方块（草/雪层/流体…）
     bool layerLimited{true};      //< 只打印 /lit layer 显示的层
-    bool skipBlockEntities{true}; //< 跳过带方块实体的类型（箱子/告示牌/熔炉…）
     bool skipMultiblock{true};    //< 跳过门/床/双高植物这类一次写两格的
     bool skipFluids{true};        //< 跳过流体
     bool skipPlayerCells{true};   //< 跳过玩家身体占用的格（免得把自己封住）
@@ -69,7 +68,7 @@ struct Stats {
     std::uint64_t placed{};             //< 真正写进世界的格数
     std::uint64_t alreadyRight{};       //< 世界已是目标方块（顺手登记已填充）
     std::uint64_t occupiedSkipped{};    //< 非空气且不允许顶掉
-    std::uint64_t riskySkipped{};       //< 方块实体 / 多格 / 流体
+    std::uint64_t riskySkipped{};       //< 多格 / 流体
     std::uint64_t playerCellSkipped{};  //< 玩家身体占用的格
     std::uint64_t playerBreakSkipped{}; //< 玩家刚挖掉、冷却期内不补的格
     std::uint64_t noItem{};             //< 背包里没有目标方块

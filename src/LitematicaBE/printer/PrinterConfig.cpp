@@ -31,7 +31,6 @@ Json toJson(Options const& o) {
         {"consumeInSurvival",     o.consumeInSurvival    },
         {"onlyAir",               o.onlyAir              },
         {"layerLimited",          o.layerLimited         },
-        {"skipBlockEntities",     o.skipBlockEntities    },
         {"skipMultiblock",        o.skipMultiblock       },
         {"skipFluids",            o.skipFluids           },
         {"skipPlayerCells",       o.skipPlayerCells      },
@@ -91,7 +90,6 @@ bool loadOptionsFile(Options& out, std::string& error) {
         options.consumeInSurvival     = config.value("consumeInSurvival", options.consumeInSurvival);
         options.onlyAir               = config.value("onlyAir", options.onlyAir);
         options.layerLimited          = config.value("layerLimited", options.layerLimited);
-        options.skipBlockEntities     = config.value("skipBlockEntities", options.skipBlockEntities);
         options.skipMultiblock        = config.value("skipMultiblock", options.skipMultiblock);
         options.skipFluids            = config.value("skipFluids", options.skipFluids);
         options.skipPlayerCells       = config.value("skipPlayerCells", options.skipPlayerCells);
@@ -118,8 +116,13 @@ bool loadOptionsFile(Options& out, std::string& error) {
 
     // 回写：让用户能直接看到全部生效字段（也把缺失字段补齐）。
     try {
+        auto normalized = toJson(out);
+        // 旧配置保留这一字段，打印机的放置规则不再读取它。
+        if (auto const it = config.find("skipBlockEntities"); it != config.end()) {
+            normalized["skipBlockEntities"] = *it;
+        }
         std::ofstream outFile{configPath};
-        outFile << toJson(out).dump(4) << '\n';
+        outFile << normalized.dump(4) << '\n';
     } catch (std::exception const&) {
         // 写不进去不影响运行。
     }

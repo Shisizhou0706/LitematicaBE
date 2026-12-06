@@ -76,7 +76,7 @@ struct Stats {
     std::uint64_t replacedSwap{};     // 异类方块、走了背包扣料
     std::uint64_t alreadyRight{};     // 与投影一致，放行
     std::uint64_t notReplaceable{};   // 该格存在但不可替换（解析失败）
-    std::uint64_t riskySkipped{};     // 手上/目标方块是多格、实体、流体，跳过
+    std::uint64_t riskySkipped{};     // 手上/目标方块是多格或流体，跳过
     std::uint64_t denied{};           // 背包没有目标物品，拒绝放置
     std::uint64_t accounted{};        // 完成净额修正的次数
     std::uint64_t accountMissing{};   // 修正时目标物品不足（不守恒，已计数）

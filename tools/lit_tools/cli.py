@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from . import addon, coverage_v2, exportmap, fixture, ghostmap_v2, mapgen, mapgen_v2, mapping, observed, occlusion, paths, placemap, version
+from . import addon, coverage_v2, exportmap, fixture, ghostmap_v2, mapgen_v2, mapping, observed, occlusion, paths, placemap, version
 
 
 def _cmd_version(_: argparse.Namespace) -> int:
@@ -51,22 +51,6 @@ def _cmd_mapping(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_mapgen(_: argparse.Namespace) -> int:
-    try:
-        target, report = mapgen.write()
-    except (FileNotFoundError, ValueError) as exc:
-        print(f"[x] {exc}", file=sys.stderr)
-        return 1
-    try:
-        shown = target.relative_to(paths.repo_root())
-    except ValueError:
-        shown = target
-    print(f"[ok] 已生成 {shown}")
-    print(f"     方块条目 {report.blocks}（含状态树 {report.with_states}）")
-    print(f"     叶子 {report.leaves}，覆盖深度 {sorted(report.depth_histogram)}")
-    return 0
-
-
 def _cmd_fixture(_: argparse.Namespace) -> int:
     litematic_path, expected_path, expected = fixture.write()
     for path in (litematic_path, expected_path):
@@ -86,7 +70,7 @@ def _cmd_occlusion(_: argparse.Namespace) -> int:
     except ValueError:
         shown = target
     print(f"[ok] 已生成 {shown}")
-    print(f"     Java 方块 {report.java_blocks} → 白名单 {report.transparent} 个")
+    print(f"     检查方块名 {report.java_blocks} 个｜生成规则判为不遮挡 {report.transparent} 个")
     top = report.by_rule.most_common(6)
     print("     规则命中：" + "、".join(f"{rule}={count}" for rule, count in top))
     for item in report.missing[:10]:
@@ -105,7 +89,7 @@ def _cmd_exportmap(_: argparse.Namespace) -> int:
     except ValueError:
         shown = target
     print(f"[ok] 已生成 {shown}")
-    print(f"     基岩名条目 {report.names}｜状态对照 {report.state_maps}｜别名 {report.aliases}")
+    print(f"     方块改名 {report.names}｜状态对照 {report.state_maps}")
     print(f"     java_bedrock 补充 {report.from_java_bedrock}｜来源 {report.legacy or 'builtin'}")
     for warning in report.warnings:
         print(f"[!] {warning}", file=sys.stderr)
@@ -164,9 +148,6 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("mapping", help="从 BP 生成 resources/data/generated/ghost_blocks.json").set_defaults(
         func=_cmd_mapping
     )
-    sub.add_parser("mapgen", help="把 source/ghost_index.json 转成运行期 ghost_map.json 并校验").set_defaults(
-        func=_cmd_mapgen
-    )
     sub.add_parser("fixture", help="生成 tests/fixtures 下的最小 .litematic 解析测例").set_defaults(
         func=_cmd_fixture
     )
@@ -184,7 +165,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_observed.add_argument("--out", default=None, help="输出路径")
     p_observed.set_defaults(func=_cmd_observed)
     sub.add_parser(
-        "mapgen-v2", help="生成 resources/data/ghost_map_v2.json（仅 .mcstructure，诚实映射 + needsGhost）"
+        "mapgen-v2", help="生成基岩方块到虚影的映射表及缺口清单"
     ).set_defaults(func=_cmd_mapgen_v2)
     sub.add_parser("check-v2", help="加载期静态校验 ghost_map_v2.json 的自洽性").set_defaults(
         func=_cmd_check_v2

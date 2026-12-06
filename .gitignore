@@ -581,5 +581,5 @@ __pycache__/
 /tools/xlsx-check/.xmake/
 
 # 文档目录
-/docs/
-/docs
+/docs/*
+!/docs/INDEX.md

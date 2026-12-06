@@ -56,7 +56,7 @@ enum class LitAction : int {
     saveat    = 20,
     savediag  = 21,
     saveinfo  = 22,
-    material  = 23, //< 当前选中投影的材料清单（导出 xlsx）
+    material  = 23, 
 };
 
 // `/lit save <kind> <name>` 的格式段用字符串而不是枚举。
@@ -131,7 +131,7 @@ std::optional<core::save::Format> formatOf(std::string const& kind) {
 void placeFromOrigin(::CommandOutput& output, ::CommandOrigin const& origin, int from, int to) {
     auto* player = playerOf(origin);
     if (!player && origin.getOriginType() != ::CommandOriginType::DedicatedServer) {
-        output.error("一键放置仅限管理员玩家或服务端控制台");
+        output.error("直接放置功能仅限管理员玩家或服务端控制台使用");
         return;
     }
     schematic::placeProjection(output, player, from, to);
@@ -148,18 +148,18 @@ void guard(::CommandOutput& output, Fn&& body) noexcept {
     }
 }
 
-// `/lit share <on|off>` 的参数解析（也接受 true/false/1/0/开/关/共享/私有）。
+// `/lit share` 的显式开关参数只接受 true/false（不区分大小写）。
 bool parseShareArg(std::string const& raw, bool& out) {
     std::string text;
     text.reserve(raw.size());
     for (char const c : raw) {
         text.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(c))));
     }
-    if (text == "on" || text == "true" || text == "1" || text == "yes" || text == "开" || text == "共享") {
+    if (text == "true") {
         out = true;
         return true;
     }
-    if (text == "off" || text == "false" || text == "0" || text == "no" || text == "关" || text == "私有") {
+    if (text == "false") {
         out = false;
         return true;
     }
@@ -173,7 +173,7 @@ void applyShare(::CommandOutput& output, ::Player& player, bool shared) {
     ghost::ProjectionManager::getInstance().applyShareChange(player, shared);
 
     if (shared) {
-        output.success("§b[投影共享]§r §a开§r：当前投影已向全体玩家分享");
+        output.success("§b[投影共享]§r §a开§r：当前投影已开放共享");
         return;
     }
     output.success("§b[投影共享]§r §e关§r：当前投影仅自己可见");
@@ -207,20 +207,19 @@ void runWithoutFile(::CommandOutput& output, ::CommandOrigin const& origin, LitA
             return;
         }
         if (!easyplace::installed()) {
-            output.error("轻松放置：hook 没有挂载（详情见服务器日志）");
+            output.error("轻松放置：hook 未挂载（详情见服务器日志）");
             return;
         }
         auto const name = player->getRealName();
         bool const on   = easyplace::toggle(name);
         if (on) {
             output.success(
-                "§b[轻松放置]§r 已开启：在投影格上放错方块会直接落成投影要求的那一个（当前 {} 人在用）",
+                "§b[轻松放置]§r 已开启：自动纠正放置方块（当前 {} 人开启）",
                 easyplace::enabledCount()
             );
-            output.success("    §7方块自动纠正并扣除，缺少材料则阻止这次放置§r");
         } else {
             output.success(
-                "§b[轻松放置]§r 已关闭（当前 {} 人在用）",
+                "§b[轻松放置]§r 已关闭（当前 {} 人开启）",
                 easyplace::enabledCount()
             );
         }
@@ -238,24 +237,24 @@ void runWithoutFile(::CommandOutput& output, ::CommandOrigin const& origin, LitA
         }
         bool const on = printer::toggle(player->getRealName());
         if (!on) {
-            output.success("§b[投影打印机]§r 已关闭（当前 {} 人在用）", printer::enabledCount());
+            output.success("§b[投影打印机]§r 已关闭（当前 {} 人开启）", printer::enabledCount());
             return;
         }
 
         auto const& opts  = printer::options();
         auto const  stats = printer::stats();
-        output.success("§b[投影打印机]§r 已开启（当前 {} 人在用）", printer::enabledCount());
+        output.success("§b[投影打印机]§r 已开启（当前 {} 人开启）", printer::enabledCount());
         output.success(
-            "    §7范围：半径 {} 格｜每 {} ms 最多 {} 格｜{}｜{}§r",
+            "    §7范围：半径{}格｜每{}ms最多{}格｜{}｜{}§r",
             opts.range,
             opts.intervalMs,
             opts.maxPerRound,
-            opts.layerLimited ? "只打印 /lit layer 显示的层" : "打印整份投影",
+            opts.layerLimited ? "只打印显示层" : "打印所有层",
             opts.onlyAir ? "只放空气格" : "空气 + 可替换方块"
         );
         output.success(
-            "    §7扣料：{}｜累计已放 {} 格 / 缺料 {} 次 / 失败 {} 次§r",
-            opts.creativeFree ? "生存扣 1 格、创造不扣" : "所有模式都扣",
+            "    §7扣料：{}｜累计已放{}格 / 缺料{}次 / 失败{}次§r",
+            opts.creativeFree ? "生存模式自动扣料" : "所有模式自动扣料",
             stats.placed,
             stats.noItem,
             stats.writeFailed
@@ -291,7 +290,7 @@ void runWithoutFile(::CommandOutput& output, ::CommandOrigin const& origin, LitA
         return;
     }
     case LitAction::save:
-        output.error("用法：/lit save stru|lite|both [名字]（不给名字时自动命名）");
+        output.error("用法：/lit save stru|lite|both [名字]（不指定名字时自动命名）");
         return;
     case LitAction::material:
         report::exportMaterials(output);
@@ -303,7 +302,7 @@ void runWithoutFile(::CommandOutput& output, ::CommandOrigin const& origin, LitA
         auto& wireframe = ghost::Wireframe::getInstance();
         if (wireframe.enabled()) {
             wireframe.setEnabled(false);
-            output.success("包围盒线框：§c关§r（已收回，/lit box 再打开）");
+            output.success("包围盒线框：§c关§r");
             return;
         }
         wireframe.setEnabled(true);
@@ -322,7 +321,7 @@ void runWithoutFile(::CommandOutput& output, ::CommandOrigin const& origin, LitA
     case LitAction::place: {
         auto* session = ghost::ProjectionManager::getInstance().active();
         if (session == nullptr) {
-            output.error("没有活动会话：先 /lit load <file> [x y z]");
+            output.error("没有活动会话：先加载一个投影");
             return;
         }
         auto const bounds = session->bounds();
@@ -371,18 +370,18 @@ void runWithFile(
         }
         bool shared = true;
         if (!parseShareArg(file, shared)) {
-            output.error("用法：/lit share [on|off]（不带参数是切换；on = 全体可见，off = 只有自己可见）");
+            output.error("用法：/lit share [true|false]");
             return;
         }
         applyShare(output, *player, shared);
         return;
     }
     case LitAction::sel: {
-        if (file == "clear" || file == "清空" || file == "清除") {
+        if (file == "clear") {
             savetool::clearSelection(output, playerOf(origin));
             return;
         }
-        output.error("用法：/lit sel [clear]（选点用手持木剑右键方块两次）");
+        output.error("用法：/lit sel [clear]（选点：手持木剑右键方块）");
         return;
     }
     case LitAction::save: {
@@ -391,13 +390,13 @@ void runWithFile(
             savetool::saveWithSelection(output, playerOf(origin), {}, *format);
             return;
         }
-        output.error("格式必须显式给：/lit save stru|lite|both <名字>（收到的是「{}」）", util::sanitizeUtf8(file));
+        output.error("格式必须显式指定：/lit save stru|lite|both <名字>（收到的是「{}」）", util::sanitizeUtf8(file));
         return;
     }
     case LitAction::material:
         output.error(
-            "材料清单统计的是「当前选中投影」：/lit material（不带参数）。"
-            "要统计别的文件先 /lit load <file>，再用 /lit select <id> 选中"
+            "材料清单统计的是当前选中投影"
+            "要统计其它文件请先加载，再选中"
         );
         return;
     case LitAction::saveat:
@@ -419,15 +418,7 @@ void registerLitCommand() {
     auto& registrar = ll::command::CommandRegistrar::getInstance(false);
     registrar.tryRegisterEnum<LitAction>();
 
-#if defined(LITEMATICABE_PISTON_AB) && LITEMATICABE_PISTON_AB
-    auto& cmd = registrar.getOrCreateCommand(
-        "litab",
-        "LitematicaBE 活塞映射测试插件（StructGen 新表）",
-        ::CommandPermissionLevel::Any
-    );
-#else
     auto& cmd = registrar.getOrCreateCommand("lit", "LitematicaBE 投影插件", ::CommandPermissionLevel::Any);
-#endif
 
     cmd.overload().execute([](::CommandOrigin const& origin, ::CommandOutput& output) {
         (void)origin;
@@ -485,13 +476,7 @@ void registerLitCommand() {
                     return;
                 }
                 if (params.action == LitAction::share) {
-                    // /lit share 1 → 共享；/lit share 0 → 私有（on/off 的另一半别名）。
-                    auto* player = playerOf(origin);
-                    if (player == nullptr) {
-                        output.error("该子命令需要以玩家身份执行（开关按玩家记录）");
-                        return;
-                    }
-                    applyShare(output, *player, params.from != 0);
+                    output.error("用法：/lit share [true|false]");
                     return;
                 }
                 if (params.action == LitAction::place) {
@@ -542,7 +527,7 @@ void registerLitCommand() {
                 auto const format = formatOf(params.kind);
                 if (!format) {
                     output.error(
-                        "不认识的格式「{}」：可用 stru|mcstructure|结构、lite|litematic|投影、both|双",
+                        "未知格式「{}」：可用 stru|mcstructure|结构、lite|litematic|投影、both|双",
                         util::sanitizeUtf8(params.kind)
                     );
                     return;
@@ -570,7 +555,7 @@ void registerLitCommand() {
                 auto const format = formatOf(params.kind);
                 if (!format) {
                     output.error(
-                        "不认识的格式「{}」：可用 stru|mcstructure|结构、lite|litematic|投影、both|双",
+                        "未知格式「{}」：可用 stru|mcstructure|结构、lite|litematic|投影、both|双",
                         util::sanitizeUtf8(params.kind)
                     );
                     return;

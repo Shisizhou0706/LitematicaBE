@@ -1,5 +1,5 @@
 --[[
-    LitematicaBE — Minecraft Bedrock 服务端投影插件（LeviLamina 原生模组）
+    LitematicaBE — Minecraft Bedrock 服务端投影插件
 
     目标基线
       BDS          1.26.60.x（协议 2225）
@@ -37,12 +37,6 @@ else
     add_requires("levilamina", {configs = {target_type = "server"}})
 end
 
--- levilamina → cpr[ssl=y] → libcurl{libssh2=true, zlib=true} → zlib
--- libssh2 预编译包(vc14.42)链接的是 zlib 1.3.1，而 libcurl 的 zlib 依赖被解析成
--- latest(1.4)，导致 libcurl 源码构建时 ninja 引用「未安装的 zlib 1.3.1」路径。
--- add_requireconfs 无法锁定 cpr 的(动态 on_load 注入的) libcurl 依赖，因此改为在
--- CI 的 build.yml 里预装 zlib 1.3.1（见 Warm zlib 1.3.1 step）。
-
 add_requires("levibuildscript")
 
 -- gzip 解压：BDS 的 Core::Compression::Zlib 没有导出符号，用 miniz 单库解压。
@@ -52,10 +46,7 @@ if not has_config("vs_runtime") then
     set_runtimes("MD")
 end
 
--- HologramLib 前置探测。两种常见布局都认：
---   hologramlib/include/hologramlib/*.h
---   hologramlib/hologramlib/*.h
--- 只有真的看到 hologramlib/HologramLib.h 才算找到了前置，避免空目录误判。
+-- HologramLib 前置探测。
 local hl_dir_name = get_config("hologramlib_dir")
 if not hl_dir_name or hl_dir_name == "" then
     hl_dir_name = "hologramlib"
@@ -79,8 +70,6 @@ end
 
 target("LitematicaBE")
     -- Java 方块状态由插件的调色板映射器转换。
-    -- LITEMATICABE_PISTON_AB 只保留为活塞 A/B 实验开关：默认 0，主线走 /lit 与完整放置语义；
-    -- 需要单独比对活塞映射时把它改成 1 再构建，届时命令前缀会变为 /litab。
     add_rules("@levibuildscript/linkrule")
     add_rules("@levibuildscript/modpacker", {
         modName = "LitematicaBE",
@@ -220,8 +209,4 @@ target("LitematicaBE")
         for _, name in ipairs({"blockmap.json", "state_families.json", "project_rules.json"}) do
             os.cp(path.join(data_src, "java_blockmap", name), path.join(javaDst, name))
         end
-
-        -- 清理沿用同一 bin 目录时遗留的旧版运行期数据。
-        os.rm(path.join(dataDst, "ghost_map.json"))
-        os.rm(path.join(dataDst, "structgen"))
     end)

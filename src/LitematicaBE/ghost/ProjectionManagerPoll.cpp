@@ -4,7 +4,6 @@
 #include "LitematicaBE/ghost/DispatchQueue.h"
 #include "LitematicaBE/ghost/Wireframe.h"
 
-#include "ll/api/mod/NativeMod.h"
 #include "ll/api/service/Bedrock.h"
 #include "ll/api/thread/ServerThreadExecutor.h"
 
@@ -35,10 +34,6 @@ void ProjectionManager::start() {
     DispatchQueue::getInstance().start();
     schedulePoll(kPollIntervalMs);
     schedulePump(kPumpIntervalMs);
-
-    if (auto mod = ::ll::mod::NativeMod::current()) {
-        mod->getLogger().info("projection manager started (block hook + 1s player poll)");
-    }
 }
 
 void ProjectionManager::stop() {

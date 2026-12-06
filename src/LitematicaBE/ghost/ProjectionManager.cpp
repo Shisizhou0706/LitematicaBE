@@ -190,7 +190,7 @@ void ProjectionManager::list(::CommandOutput& output) const {
             stats.resyncs
         );
     }
-    output.success("§7/lit select <id> 切换；/lit remove <id> 收回并删除；/lit share [on|off] 改可见性§r");
+    output.success("§7/lit select <id> 切换；/lit remove <id> 收回并删除；/lit share [true|false] 改可见性§r");
 }
 
 void ProjectionManager::requestRepaintAt(std::int32_t x, std::int32_t y, std::int32_t z, std::int32_t dimension) {

@@ -46,9 +46,9 @@ void listProjects(::CommandOutput& output);
 void selectProjection(::CommandOutput& output, int id);
 void removeProjection(::CommandOutput& output, int id, ::Player* player);
 
-// `/lit place`：把投影方块**真实写入世界**（覆盖式：目标位置已有方块也照样写）。
+// `/lit place`：直接放置（目标位置已有方块则覆盖）。
 //
-// 受 `config/place.json` 的使用门槛约束（默认要求创造模式、不要求管理员）；
+// 受 `config/place.json` 的使用要求约束（默认要求创造模式、不要求管理员）；
 // 控制台执行不受限制。
 void placeProjection(::CommandOutput& output, ::Player* player, int from, int to);
 

@@ -12,7 +12,6 @@
 #include "mc/world/item/ItemStackBase.h"
 #include "mc/world/level/block/Block.h"
 #include "mc/world/level/block/BlockType.h"
-#include "mc/world/level/block/actor/BlockActorType.h"
 
 #include <algorithm>
 #include <array>
@@ -36,12 +35,6 @@ std::unordered_map<::BlockType const*, RiskBits> gRiskCache;
 
 RiskBits computeRisk(::BlockType const& type) {
     RiskBits bits;
-
-    // 有方块实体：`BlockItem::_useOn` 在写入之后还会按原物品做实体/数据后处理，
-    // 程序化放置会错配，直接不碰。
-    if (type.mBlockEntityType != ::BlockActorType::Undefined) {
-        bits.blockEntity = true;
-    }
 
     auto const& name = type.getTypeName();
 
@@ -232,8 +225,7 @@ RiskBits const& riskBitsOf(::BlockType const& type) {
 
 bool isRiskyType(::BlockType const& type, RiskFilter filter) {
     auto const& bits = riskBitsOf(type);
-    return (filter.blockEntity && bits.blockEntity) || (filter.multiblock && bits.multiblock)
-        || (filter.fluid && bits.fluid);
+    return (filter.multiblock && bits.multiblock) || (filter.fluid && bits.fluid);
 }
 
 bool isFluidType(::BlockType const& type) { return riskBitsOf(type).fluid; }

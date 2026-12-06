@@ -278,7 +278,6 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
     }
 
     place::RiskFilter riskFilter;
-    riskFilter.blockEntity = opts.skipBlockEntities;
     riskFilter.multiblock  = opts.skipMultiblock;
     riskFilter.fluid       = opts.skipFluids;
 

@@ -69,7 +69,8 @@ public:
     // 第一点（`pointCount >= 1` 时有效）。
     [[nodiscard]] bool firstPoint(std::string const& playerName, Point& out) const;
 
-    void clear(std::string const& playerName);
+    // 清掉选点和线框，返回是否有选点被清除。
+    bool clear(std::string const& playerName);
     void clearAll();
 
     // 清掉不在线的玩家，返回被清掉的人数（避免 xuid/名字长期占内存）。

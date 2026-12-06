@@ -111,9 +111,9 @@ std::int64_t SelectionStore::cooldownLeft(std::string const& playerName) const {
     return elapsed < kCooldownMs ? kCooldownMs - elapsed : 0;
 }
 
-void SelectionStore::clear(std::string const& playerName) {
+bool SelectionStore::clear(std::string const& playerName) {
     box::hide(playerName);
-    mEntries.erase(playerName);
+    return mEntries.erase(playerName) != 0;
 }
 
 void SelectionStore::clearAll() {

@@ -41,7 +41,7 @@ bool LitematicaBE::load() {
     auto& self   = getSelf();
     auto& logger = self.getLogger();
 
-    // 日志一律用英文：Windows 控制台默认 GBK 代码页，中文日志会变成乱码。
+    // 日志一律用英文：Windows 控制台默认 GBK 代码页。
     // 面向玩家的命令回显仍然用中文（游戏内是 UTF-8，显示正常）。
     logger.info("LitematicaBE {} loading (target baseline: {})", kVersion, kTargetBaseline);
 
@@ -59,7 +59,7 @@ bool LitematicaBE::load() {
         return false;
     }
 
-    // 投影文件目录：/lit load xxx.litematic 的相对路径就落在这里。
+    // 投影文件目录：/lit load 的相对路径落点。
     auto const schematicsDir = self.getModDir() / "schematics";
     std::filesystem::create_directories(schematicsDir, ec);
     if (ec) {
@@ -80,11 +80,7 @@ bool LitematicaBE::load() {
 
     // 尽早挂上 BlockSource 捕获：世界加载时会大量调用 BlockSource 的虚函数，
     // 挂得越早越可能在世界空闲（无玩家）时就拿到一个可用实例。
-    if (ghost::installBlockSourceCapture()) {
-        logger.info(
-            "block source capture armed (waits for world activity; console place still needs a player online)"
-        );
-    } else {
+    if (!ghost::installBlockSourceCapture()) {
         logger.warn("block source capture hook FAILED to install");
     }
 
@@ -98,9 +94,9 @@ bool LitematicaBE::enable() {
     auto& hologram    = hologram::HologramFacade::getInstance();
     auto  displayPath = hologram.probe();
     if (displayPath == hologram::DisplayPath::None) {
-        // 显示通道不可用不是致命错误：解析、投影管理、命令仍然可用，
-        // 只是无法把假方块推给客户端。
         logger.warn("LitematicaBE enabled, display path UNAVAILABLE: {}", hologram.describe());
+        //HologramLib: not compiled in (hologramlib/ missing at build time) 即构建时缺少 holigramlib/
+        //HologramLib: plugin not loaded (HologramLib.dll not in process) 即运行时缺少 HologramLib.dll 前置
     } else {
         logger.info(
             "LitematicaBE enabled, display path {}: {}",
@@ -109,8 +105,7 @@ bool LitematicaBE::enable() {
         );
     }
 
-    // `/lit place` 的使用门槛（config/place.json）：默认要求创造模式、不要求管理员。
-    // 读失败照默认值跑，不影响启动。
+    // 直接放置（config/place.json）：默认要求创造模式、不要求管理员。读失败依据默认值。
     {
         std::string placeError;
         if (!core::place::loadOptions(placeError)) {
@@ -118,31 +113,24 @@ bool LitematicaBE::enable() {
         }
     }
 
-    // 「投影是否共享」的玩家级开关：默认全体共享，config/share.json 只记「私有」名单。
-    // 读失败不影响启动 —— 按默认（全体共享）继续跑。
+    // 投影共享（config/share.json）：默认全体共享。读失败依据默认值。
     ghost::share::load();
 
     // 投影的两处方块数上限（config/projection.json）：
-    // `maxLoadBlocks` 是 `/lit load` 的收集上限，`maxPlaceBlocks` 是 `/lit place` 的单次写入上限。
-    // 读失败照默认值跑（40 万 / 20 万），不影响启动。
+    // maxLoadBlocks 是 load 单次收集上限，maxPlaceBlocks 是 place 单次写入上限。读失败依据默认值（50w / 50w）。
     {
         std::string limitsError;
         if (!ghost::limits::loadOptions(limitsError)) {
             logger.warn(
-                "projection limits NOT loaded ({}): /lit load uses 400000, /lit place uses 200000",
+                "projection limits NOT loaded ({}): /lit load uses 500000, /lit place uses 500000",
                 limitsError
             );
         }
     }
 
     command::registerLitCommand();
-#if defined(LITEMATICABE_PISTON_AB) && LITEMATICABE_PISTON_AB
-    logger.info("command /litab registered (probe / info / load / layer / reload / place / save)");
-#else
-    logger.info("command /lit registered (probe / info / load / layer / share / sel / save / saveat)");
-#endif
 
-    // 映射表是投影加载的前提；启动时就加载，失败原因能在日志里直接看到。
+    // 映射表是投影加载的前提；启动时就加载。
     auto& ghostMap = mapping::GhostMap::getInstance();
     if (ghostMap.ensureLoaded()) {
         logger.info("ghost map loaded: {} block entries", ghostMap.stats().blocks);
@@ -151,9 +139,7 @@ bool LitematicaBE::enable() {
     }
 
     auto& javaMap = mapping::JavaBlockMap::getInstance();
-    if (javaMap.load(getSelf().getModDir() / "data" / "java_blockmap")) {
-        logger.info("Java block mapping loaded");
-    } else {
+    if (!javaMap.load(getSelf().getModDir() / "data" / "java_blockmap")) {
         logger.error("Java block mapping load failed: {}", javaMap.lastError());
     }
 
@@ -165,14 +151,9 @@ bool LitematicaBE::enable() {
         logger.info("upload page disabled: {}", upload.lastError());
     }
 
-    // 按 tick 预算发包的队列：LevelTickEvent 在服务端并不发布（注册就会抛异常，而且会让后面的初始化整段跳过），load/clear 已经改成同步发送，这里不再启动。
-    // 需要限速时再换成不依赖 tick 的驱动方式。
-
-    // 方块变化监听：玩家把投影格挖掉后，把 ghost 补回去。
-    // 事件注册失败不能中断 enable（否则插件看起来"启用"但功能全无）。
+    // 方块变化监听：投影格实际方块被破坏后补回 ghost 方块。
     try {
         ghost::ProjectionManager::getInstance().start();
-        logger.info("projection manager listeners registered");
     } catch (std::exception const& e) {
         logger.error("projection manager listeners FAILED: {}", e.what());
     } catch (...) {
@@ -180,25 +161,16 @@ bool LitematicaBE::enable() {
     }
 
     // 轻松放置：挂 Player::useItem（拿玩家上下文）+ 给 $setBlock 装前置过滤。
-    // 装不上不影响其它功能，只是 /lit easyplace 会报错。
-    if (easyplace::install()) {
-        logger.info(
-            "easyplace armed (hooks: Item::useOn + Player::useItem; filter: BlockSource::$setBlock; per-player /lit "
-            "easyplace)"
-        );
-    } else {
+    if (!easyplace::install()) {
         logger.error("easyplace hook FAILED to install");
     }
 
-    // 投影打印机：不挂 hook，只起一条按 config/printer.json 节拍的定时器；
-    // 没人 /lit printer 时整轮空转（一次判断即返回）。
-    if (printer::install()) {
-        logger.info("printer armed (config/printer.json; per-player /lit printer)");
-    } else {
+    // 投影打印机：不挂 hook，只起一条按 config/printer.json 节拍的定时器；没人 printer 时整轮空转（一次判断即返回）。
+    if (!printer::install()) {
         logger.error("printer FAILED to initialise");
     }
 
-    // 投影保存（/lit save）：配置 + 基岩→Java 反查表 + 木剑选点。
+    // 投影保存（save）：配置 + 基岩→Java 反查表 + 木剑选点。
     {
         std::string saveError;
         if (!core::save::loadOptions(saveError)) {
@@ -206,16 +178,11 @@ bool LitematicaBE::enable() {
         }
 
         auto& bedrockToJava = mapping::BedrockToJava::getInstance();
-        if (bedrockToJava.loadFromModDir()) {
-            auto const table = bedrockToJava.table();
-            logger.info("export map loaded: {} names / {} state maps", table.names, table.stateMaps);
-        } else {
+        if (!bedrockToJava.loadFromModDir()) {
             logger.warn("export map NOT loaded ({}): .litematic export relies on builtin rules", bedrockToJava.lastError());
         }
 
-        if (selection::install()) {
-            logger.info("selection armed (wooden sword: right-click block x2; sneak + right-click clears)");
-        } else {
+        if (!selection::install()) {
             logger.error("selection FAILED to install (easyplace useOn hook missing)");
         }
 
@@ -225,12 +192,8 @@ bool LitematicaBE::enable() {
         }
     }
 
-    // 木剑面板：潜行 + 左键唤出，左键抬头/低头切层。
-    // 必须放在 selection::install() 之后 —— 两者共用同一把木剑，但吃的是不同手势
-    // （选区占右键，面板占左键），互不拦截。
-    if (ui::install()) {
-        logger.info("wooden sword menu armed (swing path: {})", ui::activePath());
-    } else {
+    // 木剑面板
+    if (!ui::install()) {
         logger.error("wooden sword menu FAILED to install (no event emitter and swing hook missing)");
     }
     return true;

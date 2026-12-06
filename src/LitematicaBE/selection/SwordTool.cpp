@@ -109,9 +109,9 @@ bool onUseOn(::Player& player, ::ItemStack& item, ::BlockPos const& pos, unsigne
 
     // 潜行 + 右键 = 清空选区（旧项目靠 UI 取消，这里给一个不依赖界面的手势）。
     if (player.isSneaking()) {
-        store.clear(name);
-        box::hide(name);
-        player.sendMessage("§b[选区]§r 已清空：木剑右键方块重新点第一点");
+        if (store.clear(name)) {
+            player.sendMessage("§b[选区]§r 已清空：木剑右键方块重新点第一点");
+        }
         return true;
     }
 
@@ -175,7 +175,6 @@ bool onUseOn(::Player& player, ::ItemStack& item, ::BlockPos const& pos, unsigne
 
 void clearSelection(std::string const& playerName) {
     SelectionStore::getInstance().clear(playerName);
-    box::hide(playerName);
 }
 
 std::string describeSelection(std::string const& playerName) {

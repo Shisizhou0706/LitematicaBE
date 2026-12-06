@@ -4,7 +4,9 @@ import json
 import unittest
 from pathlib import Path
 
-from lit_tools import mapgen, paths
+from lit_tools import paths
+from lit_tools.ghostmap_v2 import GhostMapV2, load_registry, load_table
+from lit_tools.stair_corners import CORNERS
 
 
 COLORS = set("black blue brown cyan gray green light_blue light_gray lime magenta orange pink purple red white yellow".split())
@@ -19,31 +21,20 @@ def load_json(path: Path) -> dict:
 class WoolStairGhostTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.generated, cls.report = mapgen.build()
+        cls.engine = GhostMapV2(
+            load_table(paths.data_dir() / "ghost_map_v2.json"), load_registry(paths.bp_dir())
+        )
         cls.rp = paths.rp_dir()
         cls.atlas = load_json(cls.rp / "textures" / "terrain_texture.json")["texture_data"]
 
-    def test_runtime_map_is_current(self):
-        self.assertTrue(self.report.ok, self.report.missing_ghosts)
-        self.assertEqual(self.generated, load_json(paths.data_dir() / "ghost_map.json"))
-
     def test_direction_and_half_mapping(self):
-        entries = {k: v for k, v in self.generated["blocks"].items() if k.endswith("_wool_stairs")}
-        self.assertEqual(set(entries), {f"minecraft:{color}_wool_stairs" for color in COLORS})
         for color in sorted(COLORS):
-            with self.subTest(color=color):
-                ghost = f"lit:g_{color}_wool_stairs"
-                entry = entries[f"minecraft:{color}_wool_stairs"]
-                self.assertEqual(entry["ghost"], ghost)
-                self.assertEqual(entry["states"], {"upside_down_bit": {
-                    value: {"ghost": ghost + suffix} for value, suffix in HALVES.items()
-                }})
-                self.assertEqual(entry["set"]["lit:dir"], {
-                    "from": "weirdo_direction", "map": {direction: int(direction) for direction in ROTATIONS}
-                })
-                self.assertEqual(entry["set"]["lit:corner"], {
-                    "from": "minecraft:corner", "map": {value: value for value in mapgen.STAIR_CORNERS}
-                })
+            name = f"{color}_wool_stairs"
+            for half, suffix in HALVES.items():
+                for direction in ROTATIONS:
+                    for corner in CORNERS:
+                        with self.subTest(color=color, half=half, direction=direction, corner=corner):
+                            self.check_mapping(name, name + suffix, half, direction, corner)
 
     def test_bp_and_rp_contract(self):
         for suffix in ("", "_up"):
@@ -54,28 +45,25 @@ class WoolStairGhostTest(unittest.TestCase):
                     block_id = f"g_{color}_wool_stairs{suffix}"
                     self.check_block(block_id, color, geo["description"]["identifier"])
 
-    def test_combined_stair_variants(self):
-        for name in ("end_stone_brick_stairs", "prismarine_brick_stairs"):
-            entry = self.generated["blocks"][f"minecraft:{name}"]
-            self.assertEqual(entry["ghost"], f"lit:g_{name}")
-            block = load_json(paths.bp_dir() / "blocks" / f"g_{name}.json")["minecraft:block"]
-            permutations = {row["condition"]: row["components"] for row in block["permutations"]}
-            direction = entry["set"]["lit:dir"]
-            upside = entry["set"]["lit:upside"]
-            self.assertEqual((direction["from"], upside["from"]), ("weirdo_direction", "upside_down_bit"))
-            for source_half, suffix in HALVES.items():
-                for source_dir, yaw in ROTATIONS.items():
-                    half, facing = upside["map"][source_half], direction["map"][source_dir]
-                    key = f"q.block_state('lit:upside') == {half} && q.block_state('lit:dir') == {facing}"
-                    variant = permutations[key]
-                    self.assertEqual(variant["minecraft:geometry"], f"geometry.lit_stairs{suffix}")
-                    self.assertEqual(variant["minecraft:transformation"]["rotation"], [0, yaw, 0])
+    def test_stair_aliases_keep_both_halves(self):
+        for source, target in (("end_stone_brick_stairs", "end_brick_stairs"),
+                               ("prismarine_brick_stairs", "prismarine_bricks_stairs")):
+            for half, suffix in HALVES.items():
+                with self.subTest(source=source, half=half):
+                    self.check_mapping(source, target + suffix, half, "2", "outer_right")
+
+    def check_mapping(self, name: str, target: str, half: str, direction: str, corner: str) -> None:
+        match = self.engine.resolve(f"minecraft:{name}", {
+            "upside_down_bit": half, "weirdo_direction": direction, "minecraft:corner": corner,
+        })
+        self.assertEqual(match.ghost, f"lit:g_{target}")
+        self.assertEqual(match.states, {"lit:dir": direction, "lit:corner": corner})
 
     def check_block(self, block_id: str, color: str, geometry: str) -> None:
         bp = load_json(paths.bp_dir() / "blocks" / f"{block_id}.json")["minecraft:block"]
         self.assertEqual(bp["description"]["identifier"], f"lit:{block_id}")
         self.assertEqual(bp["description"]["states"], {
-            "lit:dir": {"values": {"min": 0, "max": 3}}, "lit:corner": list(mapgen.STAIR_CORNERS),
+            "lit:dir": {"values": {"min": 0, "max": 3}}, "lit:corner": list(CORNERS),
         })
         self.assertEqual(bp["components"]["minecraft:geometry"], geometry)
         material = bp["components"]["minecraft:material_instances"]["*"]

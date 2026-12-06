@@ -32,27 +32,27 @@ void printHint(::CommandOutput& output, save::SaveResult const& result) {
 
 void showSelection(::CommandOutput& output, ::Player* player) {
     if (player == nullptr) {
-        output.error("选区是按玩家记录的：请在游戏内执行 /lit sel（控制台可用 /lit saveat stru <名字> <坐标>）");
+        output.error("选区按玩家记录：请在游戏内执行 /lit sel（控制台可用 /lit saveat stru <名字> <坐标>）");
         return;
     }
     auto const name = player->getRealName();
     output.success("§b[选区]§r {}", selection::describeSelection(name));
 
     if (auto const* opts = &save::options(); opts->requireOp) {
-        output.success("    §7保存门槛：需要管理员（config/save.json 的 requireOp）§r");
+        output.success("    §7保存权限：需要管理员§r");
     }
     output.success(
-        "    §7保存：/lit save stru <名字>（.mcstructure）　/lit save lite <名字>（.litematic）§r"
+        "    §7使用木剑右键或命令保存选区§r"
     );
 }
 
 void clearSelection(::CommandOutput& output, ::Player* player) {
     if (player == nullptr) {
-        output.error("选区是按玩家记录的：请在游戏内执行 /lit sel clear");
+        output.error("选区按玩家记录：请在游戏内执行 /lit sel clear");
         return;
     }
     selection::clearSelection(player->getRealName());
-    output.success("§b[选区]§r 已清空（线框也已收回）");
+    output.success("§b[选区]§r 已清空");
 }
 
 void saveWithSelection(
@@ -63,7 +63,7 @@ void saveWithSelection(
 ) {
     if (player == nullptr) {
         output.error(
-            "控制台执行请用 /lit saveat stru|lite|both <名字> <x1> <y1> <z1> <x2> <y2> <z2>（选区是按玩家记录的）"
+            "控制台执行请用 /lit saveat stru|lite|both <名字> <x1> <y1> <z1> <x2> <y2> <z2>"
         );
         return;
     }
@@ -71,7 +71,7 @@ void saveWithSelection(
     auto const playerName = player->getRealName();
     selection::Box box;
     if (!selection::SelectionStore::getInstance().current(playerName, box)) {
-        output.error("还没有完整选区：手持木剑右键方块两次（/lit sel 看状态）");
+        output.error("还没有完整选区：手持木剑右键方块选区");
         return;
     }
 
@@ -125,7 +125,7 @@ void diagnose(::CommandOutput& output, ::Player* player, int x, int y, int z) {
 void printInfo(::CommandOutput& output) {
     auto const& opts = save::options();
     output.success("§b[保存设置]§r config/save.json");
-    output.success("    格式：命令里显式指定 —— /lit save stru <名字> 或 /lit save lite <名字>");
+    output.success("    格式：命令里显式指定 /lit save stru <名字> 或 /lit save lite <名字>");
     output.success("    体积上限：mcstructure/both {} 格｜litematic {} 格", opts.maxVolume, opts.maxVolumeLitematic);
     output.success(
         "    方块实体：{}｜液体层：{}｜blockVersion {}｜dataVersion {}",
@@ -137,7 +137,7 @@ void printInfo(::CommandOutput& output) {
     output.success(
         "    门槛：{}｜同名文件：{}｜选区线框：{}{}",
         opts.requireOp ? "需要管理员" : "不限身份",
-        opts.overwrite ? "覆盖" : "不覆盖（报错）",
+        opts.overwrite ? "覆盖" : "不覆盖（以报错显示）",
         opts.showSelectionBox ? "显示" : "不显示",
         opts.showSelectionBox ? (std::string{"（样式 "} + save::boxStyleName(opts.boxStyle) + "）") : std::string{}
     );

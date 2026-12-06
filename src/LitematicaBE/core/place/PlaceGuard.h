@@ -10,17 +10,15 @@ class ItemStackBase;
 
 namespace litematicabe::core::place {
 
-// 一个方块类型在程序化放置（轻松放置改写 / 投影打印机）时的三类风险属性。
-// 判定要读 `BlockType` 的注册表字段与类型名字符串，但结果对同一类型恒定，而 `BlockType` 是注册表单例、生命周期等于进程，所以按指针缓存一次即可。
+// 轻松放置和打印机按类型判断多格方块与流体。方块实体及其数据留给其他功能处理。
+// `BlockType` 是注册表单例，判定结果按指针缓存。
 struct RiskBits {
-    bool blockEntity{}; //< 有方块实体（箱子/熔炉/告示牌/漏斗…）：写入后还要按原物品做实体后处理
     bool multiblock{};  //< 一次放置会写两格（门 / 床 / 双高植物），逐格改写会拼出残肢
     bool fluid{};       //< 流体（水 / 流动水 / 岩浆）
 };
 
 // 组合闸门：任一启用的类别命中即视为「不该程序化放置」。
 struct RiskFilter {
-    bool blockEntity{true};
     bool multiblock{true};
     bool fluid{true};
 };

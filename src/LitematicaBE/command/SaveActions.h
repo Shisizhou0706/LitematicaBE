@@ -16,7 +16,7 @@ void showSelection(::CommandOutput& output, ::Player* player);
 // `/lit sel clear`：清空选区并收回线框。
 void clearSelection(::CommandOutput& output, ::Player* player);
 
-// `/lit save stru|lite <名字>`：按选区保存。格式由命令显式给出（没有「默认格式」配置）。
+// `/lit save stru|lite <名字>`：按选区保存。格式由命令显式给出（没有默认格式配置）。
 void saveWithSelection(
     ::CommandOutput&      output,
     ::Player*             player,

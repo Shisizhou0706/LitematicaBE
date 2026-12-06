@@ -248,7 +248,7 @@ bool JavaBlockMap::load(std::filesystem::path const& directory) {
         };
         for (auto const& [name, entry] : names.at("nameMap").items()) {
             Plan plan;
-            plan.target = entry.at(0).get<std::string>();
+            plan.target = (entry.is_array() ? entry.at(0) : entry).get<std::string>();
             auto const exact = std::find_if(families.begin(), families.end(), [&](Json const& spec) {
                 return std::ranges::any_of(spec.at("match"), [&](Json const& pattern) {
                     return pattern.get_ref<std::string const&>() == bare(name);

@@ -1,6 +1,4 @@
 #include "LitematicaBE/easyplace/EasyPlace.h"
-
-#include "LitematicaBE/core/place/AssistState.h"
 #include "LitematicaBE/core/place/PlaceGuard.h"
 #include "LitematicaBE/ghost/BlockHook.h"
 #include "LitematicaBE/ghost/ProjectionManager.h"
@@ -24,7 +22,6 @@
 #include "mc/world/level/Level.h"
 #include "mc/world/level/block/Block.h"
 #include "mc/world/level/block/BlockType.h"
-#include "mc/world/level/block/actor/BlockActorType.h"
 
 #include <algorithm>
 #include <atomic>
@@ -50,7 +47,7 @@ Stats sStats{};
 
 // ─────────────────────────── 方块类型闸门 ───────────────────────────
 
-// 「不该动的方块类型」判定已提取到 `core/place/PlaceGuard`（投影打印机共用同一套）。
+// “不该动的方块类型” 判定已提取到 `core/place/PlaceGuard`（投影打印机共用同一套）。
 // 这里只留一个薄包装，让调用点保持可读。
 bool typeBlocked(::BlockType const& type) { return place::isRiskyType(type, place::RiskFilter{}); }
 
@@ -60,11 +57,11 @@ bool typeBlocked(::BlockType const& type) { return place::isRiskyType(type, plac
 struct Context {
     ::Player*          player{};
     int                slot{};
-    ::Item const*      carriedItem{}; // 放置前的物品（会计退款用）
+    ::Item const*      carriedItem{}; // 放置前的物品
     int                carriedAux{};
     int                swaps{};       // 需要从背包扣料替换的格数
     ::BlockType const* targetType{};
-    // 本次真正落下了真方块的格（决定「该格不再显示 ghost」）。
+    // 本次真正落下了真方块的格。
     std::vector<::BlockPos> filled;
 };
 
@@ -157,7 +154,7 @@ void settlePlayer(::Player& player, std::vector<Pending> const& items) {
         }
         changed = true;
 
-        // 2) 再扣目标物品：先扣背包槽位，不够再从潜影盒里掏（潜影盒内容实时解析，不缓存）
+        // 2) 再扣目标物品：先扣背包槽位，不够再从潜影盒里掏
         int const taken  = place::takeBlockItem(inv, *p.targetType, refunded, p.slot);
         int       remaining = refunded - taken;
 
@@ -221,7 +218,7 @@ void runAccounting() {
     sStats.accountDropped += byPlayer.size();
 }
 
-// 一次放置结束时：登记「这些格已经有真方块」，并把需要换料的记账入队。
+// 一次放置结束时：登记这些格已经有真方块，并把需要换料的记账入队。
 void flushContext() {
     // 先登记已填充格，ghost 层要据此停止覆盖它们。
     if (tCtx.player != nullptr) {
@@ -280,40 +277,29 @@ filterSetBlock(::BlockSource& source, ::BlockPos const& pos, ::Block const& inco
     ::BlockType const* incomingType = &incoming.getBlockType();
     ::BlockType const* targetType   = &target->getBlockType();
 
-    // 开关只控制「改写」，不控制「已填充登记」：
-    // 没开轻松的玩家照样会在这个格子上放下真方块，ghost 层同样不该再盖住它。
+    // 开关只控制改写，不控制已填充登记：
+    // 没开轻松放置的玩家照样会在这个格子上放下真方块，ghost 层同样不该再盖住它。
     if (!enabledFor(ctx.player->getRealName())) {
         ctx.filled.push_back(pos);
         return ghost::SetBlockVerdict::Pass;
     }
 
-    // 手上物品本身会带来多格/实体这类副作用，不碰。
+    // 保留多格方块和流体的放置限制。
     if (typeBlocked(*incomingType) || typeBlocked(*targetType)) {
         ++sStats.riskySkipped;
-        // 放行意味着这一格会变成玩家放的方块（可能不是投影要求的），服务端已经有真方块了，同样不能再拿 ghost 盖。
+        // 放行意味着这一格会变成玩家放的方块，服务端已经有真方块了，同样不能再拿 ghost 盖。
         ctx.filled.push_back(pos);
         return ghost::SetBlockVerdict::Pass;
     }
 
     ::Player& player = *ctx.player;
     bool const creative = player.getPlayerGameType() == ::GameType::Creative;
-#if defined(LITEMATICABE_PISTON_AB) && LITEMATICABE_PISTON_AB
-    bool const sameType = incomingType == targetType;
-    // 不把蓝图的活动状态写进世界；原版放置、交互和扣料照常执行。
-    if (!place::canInjectAssistState(*target)
-        || (sameType && !place::onlyAssistGeometryDiffers(*target, incoming))
-        || (!sameType && !creative && !player.isOperator())) {
-        ++sStats.riskySkipped;
-        ctx.filled.push_back(pos);
-        return ghost::SetBlockVerdict::Pass;
-    }
-#endif
 
     ++sStats.candidates;
     if (creative) {
         out = target;
         ctx.filled.push_back(pos);
-        ++sStats.replacedSameItem; // 创造模式不扣物品，按「无需会计」计数
+        ++sStats.replacedSameItem; // 创造模式不扣物品，按“无需会计”计数
         return ghost::SetBlockVerdict::Replace;
     }
 
@@ -343,11 +329,11 @@ filterSetBlock(::BlockSource& source, ::BlockPos const& pos, ::Block const& inco
 
 namespace {
 
-// 「使用物品」的观察回调（木剑开面板）。只读，不参与任何拦截判定。
-// 定义必须早于 `PlayerUseItemHook`（宏展开后函数体直接引用它）。
+// “使用物品”的观察回调（木剑开面板）。只读，不参与任何拦截判定。
+// 定义必须早于 PlayerUseItemHook（宏展开后函数体直接引用它）。
 UseItemObserver gUseItemObserver;
 
-// `Player::useItem` 覆盖「对空气使用物品」（吃/喝/扔），是附带上下文；方块放置真正走 `Item::useOn`（见下）。
+// `Player::useItem` 覆盖“对空气使用物品”（吃/喝/扔），是附带上下文；方块放置真正走 `Item::useOn`（见下）。
 LL_TYPE_INSTANCE_HOOK(
     PlayerUseItemHook,
     ll::memory::HookPriority::Highest,
@@ -368,7 +354,7 @@ LL_TYPE_INSTANCE_HOOK(
     if (player != nullptr) {
         tCtx.player = player;
         tCtx.slot   = player->getSelectedItemSlot();
-        // `instance` 在某些服务端调用链里可能是空栈（或不是手上的那一栈），那种情况下用 `getCarriedItem()` 兜底，否则物品会计会拿不到「被扣的是哪个物品」。
+        // `instance` 在某些服务端调用链里可能是空栈（或不是手上的那一栈），那种情况下用 `getCarriedItem()` 兜底，否则物品会计会拿不到“被扣的是哪个物品”。
         if (!instance.isNull()) {
             tCtx.carriedItem = instance.mItem.get();
             tCtx.carriedAux  = instance.mAuxValue;
@@ -428,7 +414,7 @@ LL_TYPE_INSTANCE_HOOK(
 
     auto* player = entity.isPlayer() ? static_cast<::Player*>(&entity) : nullptr;
 
-    // 「放置之前」的拦截点（木剑选点等）：吃掉这一击时原版交互与放置都不发生。
+    // 放置之前的拦截点（木剑选点等）：吃掉这一击时原版交互与放置都不发生。
     // 必须在设置 tCtx 之前返回，否则残留的上下文会让后续 $(setBlock) 误判成本次放置。
     if (player != nullptr) {
         if (auto const& interceptor = gInterceptor; interceptor != nullptr) {

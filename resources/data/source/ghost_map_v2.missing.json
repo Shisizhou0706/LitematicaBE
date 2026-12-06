@@ -14,7 +14,6 @@
    "lit:g_chiseled_sulfur",
    "lit:g_cinnabar",
    "lit:g_cinnabar_bricks",
-   "lit:g_dried_kelp_block",
    "lit:g_frosted_ice",
    "lit:g_infested_deepslate",
    "lit:g_light_block_0",
@@ -108,9 +107,6 @@
    "lit:g_double_stone_slab",
    "lit:g_double_wooden_slab_top",
    "lit:g_double_wooden_slab"
-  ],
-  "stairs": [
-   "lit:g_end_stone_brick_stairs_up"
   ],
   "trapdoor": [
    "lit:g_trapdoor_open_top",
@@ -997,20 +993,6 @@
    ]
   },
   {
-   "ghost": "lit:g_dried_kelp_block",
-   "family": "",
-   "states": [],
-   "variantWhen": {},
-   "reason": "name-ghost-missing",
-   "observed": {
-    "combos": 1,
-    "cells": 1
-   },
-   "sources": [
-    "minecraft:dried_kelp_block"
-   ]
-  },
-  {
    "ghost": "lit:g_light_block_10",
    "family": "",
    "states": [],
@@ -1801,23 +1783,6 @@
    "states": [],
    "variantWhen": {
     "minecraft:vertical_half": "top"
-   },
-   "reason": "family-ghost-missing",
-   "observed": {
-    "combos": 0,
-    "cells": 0
-   },
-   "sources": []
-  },
-  {
-   "ghost": "lit:g_end_stone_brick_stairs_up",
-   "family": "stairs",
-   "states": [
-    "lit:dir",
-    "lit:corner"
-   ],
-   "variantWhen": {
-    "upside_down_bit": "1"
    },
    "reason": "family-ghost-missing",
    "observed": {
