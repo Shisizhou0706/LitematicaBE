@@ -17,9 +17,9 @@ jobs:
         with:
           path: |
             ~/AppData/Local/.xmake
-          key: xmake-${{ hashFiles('xmake.lua') }}
+          key: xmake-llvm22-${{ hashFiles('xmake.lua', '.github/workflows/build.yml') }}
           restore-keys: |
-            xmake-
+            xmake-llvm22-
 
       - name: Setup LLVM
         uses: ZhongRuoyu/setup-llvm@v0
@@ -66,8 +66,13 @@ jobs:
       # 这里必须与 xmake.lua 默认值、lip.toml 的 >=26.60.0 <26.61.0 保持一致，
       # 否则 clang 直接报 'mc/deps/nbt/CompoundTag.h' file not found。
       - name: Configure
+        shell: pwsh
         run: |
-          xmake f -c -a x64 -m release -p windows -v -y --levilamina_version=26.60.0
+          # 将 LLVM 路径传给 xmake 及依赖的子构建。
+          $llvmBin = Join-Path $env:LLVM_PATH 'bin'
+          & (Join-Path $llvmBin 'clang-cl.exe') --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          xmake f -c -a x64 -m release -p windows -v -y --toolchain=clang-cl "--bin=$llvmBin" --levilamina_version=26.60.0
 
       # 打印实际安装的 SDK 版本与 NBT 头文件落点：26.60 是 mc/deps/nbt/*，1.9.x 是 mc/nbt/*。
       # 版本一旦回退，这里会直接暴露，不必等编译期报 'CompoundTag.h' file not found。

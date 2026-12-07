@@ -17,9 +17,9 @@ jobs:
         with:
           path: |
             ~/AppData/Local/.xmake
-          key: xmake-${{ hashFiles('xmake.lua') }}
+          key: xmake-llvm22-${{ hashFiles('xmake.lua', '.github/workflows/release.yml') }}
           restore-keys: |
-            xmake-
+            xmake-llvm22-
 
       - name: Setup LLVM
         uses: Zhongruoyu/setup-llvm@v0
@@ -44,8 +44,13 @@ jobs:
           Pop-Location
 
       # 与 build.yml 一致：26.60.x 基线（SDK 头文件在 mc/deps/nbt/*）
-      - run: |
-          xmake f -c -a x64 -m release -p windows -y --levilamina_version=26.60.0
+      - name: Configure
+        shell: pwsh
+        run: |
+          $llvmBin = Join-Path $env:LLVM_PATH 'bin'
+          & (Join-Path $llvmBin 'clang-cl.exe') --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          xmake f -c -a x64 -m release -p windows -v -y --toolchain=clang-cl "--bin=$llvmBin" --levilamina_version=26.60.0
 
       # 同 build.yml：rapidjson 1.1.0 的 const 成员赋值在 clang 22 下报错
       - name: Patch rapidjson const-assign (clang 22)
