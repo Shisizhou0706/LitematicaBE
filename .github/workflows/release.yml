@@ -112,11 +112,18 @@ jobs:
       - run: |
           cp CHANGELOG.md LICENSE README.md artifact/
 
-      - run: |
-          zip -r ../${{ github.event.repository.name }}-server-windows-x64.zip *
+      - name: Package Windows server release
+        id: package
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          [[ "$RELEASE_TAG" == v* ]] || exit 1
+          archive="LitematicaBE-${RELEASE_TAG#v}-server-win-x64.zip"
+          zip -r "../$archive" .
+          printf 'archive=%s\n' "$archive" >> "$GITHUB_OUTPUT"
         working-directory: artifact
 
       - uses: softprops/action-gh-release@v3
         with:
-          files: |
-            ${{ github.event.repository.name }}-server-windows-x64.zip
+          fail_on_unmatched_files: true
+          files: ${{ steps.package.outputs.archive }}

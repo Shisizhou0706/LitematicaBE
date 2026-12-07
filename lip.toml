@@ -1,5 +1,5 @@
 format = 4
-id = "github.com/Shisizhou0706/LitematicaBE-beta"
+id = "github.com/Shisizhou0706/LitematicaBE"
 version = "26.60.2"
 
 [info]
@@ -22,5 +22,5 @@ platform = "win-x64"
 [[variants."".assets]]
 # lip 仅部署插件目录。插件加载时会将内嵌的 BP/RP 安装到当前存档并登记。
 type = "zip"
-urls = ["https://{{id}}/releases/download/v{{version}}/LitematicaBE-beta-server-windows-x64.zip"]
+urls = ["https://{{id}}/releases/download/v{{version}}/LitematicaBE-{{version}}-server-win-x64.zip"]
 place = [{ src = "LitematicaBE/", dest = "mods/LitematicaBE/" }]

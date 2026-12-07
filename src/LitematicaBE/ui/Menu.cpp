@@ -869,8 +869,8 @@ void showLayerRangeForm(::Player& player, std::string const& name) {
 void buildAbout(MenuForm& menu) {
     menu.line("LitematicaBE " + std::string(kVersion));
     menu.line("基岩版最好的服务端一站式投影集成插件");
-    menu.line("项目地址：https://github.com/copper-lamp/LitematicaBE");
-    menu.line("开发仓库：https://github.com/Shisizhou0706/LitematicaBE-beta");
+    menu.line("维护仓库：https://github.com/Shisizhou0706/LitematicaBE");
+    menu.line("原团队仓库：https://github.com/copper-lamp/LitematicaBE");
     menu.line("QQ 群：861900673");
     menu.line("本项目为 AGPL v3.0 开源，欢迎参与贡献");
     menu.line("更多内容正在开发完善中，当前不代表最终品质");
