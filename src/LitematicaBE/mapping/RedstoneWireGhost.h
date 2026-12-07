@@ -60,7 +60,7 @@ inline bool connectsToWire(BedrockBlockState const& block, std::string_view dire
         || name == "calibrated_sculk_sensor" || name == "lightning_rod";
 }
 
-// `neighborAt` reads relative positions in the schematic's original orientation.
+// neighborAt reads relative positions in the schematic's original orientation.
 template <class NeighborAt>
 bool inferWireConnections(StatePairs& states, NeighborAt const& neighborAt) {
     constexpr std::array<std::array<int, 2>, 4> offsets{{{0, -1}, {1, 0}, {0, 1}, {-1, 0}}};

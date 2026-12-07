@@ -103,7 +103,7 @@ McstructureBuild buildMcstructure(store::RegionScan const& scan, McstructureWrit
         return build;
     }
 
-    // ── 主层：网格下标 → palette 下标（-1 表示空气，写 0 号）──
+    // 主层用调色板第零项表示空气。
     auto layer0 = nb::makeList(nb::TagType::Int);
     layer0->list.reserve(scan.grid.size());
     for (auto const index : scan.grid) {
@@ -122,7 +122,6 @@ McstructureBuild buildMcstructure(store::RegionScan const& scan, McstructureWrit
         layers->list.push_back(std::move(layer1));
     }
 
-    // ── block_palette ──
     auto palette = nb::makeList(nb::TagType::Compound);
     palette->list.reserve(scan.palette.size());
     for (auto const& slot : scan.palette) {
@@ -138,7 +137,6 @@ McstructureBuild buildMcstructure(store::RegionScan const& scan, McstructureWrit
         palette->list.push_back(std::move(entry));
     }
 
-    // ── block_position_data（方块实体）──
     auto positionData = nb::makeCompound();
     for (auto const& [index, tag] : scan.blockEntities) {
         if (!tag) {

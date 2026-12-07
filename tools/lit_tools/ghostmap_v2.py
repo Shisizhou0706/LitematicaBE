@@ -1,33 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Ghost 映射表 v2 —— 参考实现（Python 侧，与 C++ `mapping/GhostMapV2` 语义一一对应）
-
-用途
-----
-1. `mapgen_v2.py` 生成表后，用它做自检（每条规则都跑一遍 resolve）；
-2. `coverage_v2.py` 用实测观测集算三档命中率（Exact / FamilyFallback / Generic）；
-3. 施工期作为 C++ 实现的**可执行规格**：C++ 那边照这份逻辑写，行为对不上就是 bug。
-
-解析顺序（写死）
----------------
-    0. 规范化        名小写；状态键去 `minecraft:` 前缀后比较；bool 值按 valueAliases 归一
-    1. nameOverrides 状态值把整块换成另一个方块（如 *_double_slab），clearStates 丢弃全部状态
-    2. blocks        精确名条目（含 when 变体列表）
-    3. families      族骨架：match 最长优先 → 材质提取 → 变体 when → ghost 模板
-                     —— 必须在 direct 之前：楼梯/门这类必须带状态，直推会丢朝向
-    4. direct        名字直推 `lit:g_<名>`（+ 有限别名后缀 _top/_front/_side）
-    5. default       兜底 lit:g_generic
-
-三档
-----
-    Exact          第 1/2/4 层命中，或族变体名与源名严格一一对应
-    FamilyFallback 第 3 层命中（靠族骨架推出来的）
-    Generic        没命中，或命中的目标 ghost 在 BP 里没注册
-
-**诚实失败**：族命中但目标 ghost 未注册 → 直接 Generic，不拿别族/别材质的 ghost 顶替。
-`wanted` 字段记下本应命中的 ghost，供出工单。
-
-本模块只读「表 + BP 注册表」，不写任何资源包。
-"""
+"""虚影映射的 Python 参考实现。族命中的目标缺失时使用通用模型并记录缺口，不使用其他材质替代。"""
 
 from __future__ import annotations
 
@@ -44,7 +16,6 @@ _BOOL_TRUE = {"1", "true"}
 _BOOL_FALSE = {"0", "false"}
 
 
-# ───────────────────────── 工具 ─────────────────────────
 def bare(name: str) -> str:
     """去掉命名空间前缀（比较与模板展开用短名）。"""
     return name.split(":", 1)[1] if ":" in name else name
@@ -73,7 +44,6 @@ def norm_bool(value: object) -> str:
     return low
 
 
-# ───────────────────────── BP 注册表 ─────────────────────────
 def parse_state_decl(decl: object) -> dict:
     """解析 BP 方块 json 里的单个状态声明 → {'kind': 'enum'|'range', 'values'|min/max}。"""
     if isinstance(decl, list):
@@ -114,7 +84,6 @@ def load_registry(bp_dir: Path) -> dict[str, dict]:
     return registry
 
 
-# ───────────────────────── 结果 ─────────────────────────
 @dataclass
 class Match:
     ghost: str
@@ -131,7 +100,6 @@ class Match:
         return f"{self.ghost}[{inner}]"
 
 
-# ───────────────────────── 表 ─────────────────────────
 class GhostMapV2:
     def __init__(self, table: dict, registry: Mapping[str, dict]):
         self.table = table
@@ -151,7 +119,7 @@ class GhostMapV2:
         fams.sort(key=lambda item: (-item[0], item[1]))
         self.family_order = [(name, fam) for _, name, fam in fams]
 
-        # 全局最长匹配索引：同一个名可能同时匹配 `*_sign` 和 `*_hanging_sign`
+        # 全局最长匹配索引：同一个名可能同时匹配 *_sign 和 *_hanging_sign
         pairs = []
         for name, fam in (table.get("families") or {}).items():
             for pattern in fam.get("match") or []:
@@ -163,7 +131,6 @@ class GhostMapV2:
         self.counters = {EXACT: 0, FAMILY_FALLBACK: 0, GENERIC: 0}
         self.generic_top: dict[str, int] = {}
 
-    # ── 匹配原语 ──
     @staticmethod
     def _match(pattern: str, text: str) -> bool:
         return match_pattern(pattern, text)
@@ -196,7 +163,6 @@ class GhostMapV2:
                 aliased = True
         return short, aliased
 
-    # ── 条件 ──
     @staticmethod
     def _cond_hit(cond: Mapping[str, object], src: Mapping[str, str]) -> bool:
         for key, want in cond.items():
@@ -211,7 +177,6 @@ class GhostMapV2:
                 return False
         return True
 
-    # ── 状态映射 ──
     def _map_states(self, spec: Mapping[str, dict], src: Mapping[str, str]) -> tuple[dict[str, str], set[str]]:
         out: dict[str, str] = {}
         used: set[str] = set()
@@ -261,7 +226,6 @@ class GhostMapV2:
         dropped = [k for k in src if k not in done]
         return out, dropped
 
-    # ── 主流程 ──
     def resolve(self, name: str, states: Mapping[str, object] | None = None) -> Match:
         states = states or {}
         key = (name.lower(), tuple(sorted((bare(k).lower(), str(v)) for k, v in states.items())))
@@ -303,7 +267,6 @@ class GhostMapV2:
         src = {bare(k).lower(): str(v) for k, v in states.items()}
         short = bare(name).lower()
 
-        # 1. nameOverrides
         for idx, rule in enumerate(self.overrides):
             if not any(self._match(p, short) for p in rule.get("match") or []):
                 continue
@@ -318,7 +281,6 @@ class GhostMapV2:
             out.update({k: v for k, v in g_out.items() if k not in out})
             return self._finish(ghost, EXACT, f"overrides#{idx}", out, dropped)
 
-        # 2. blocks（精确名）
         entry = self.blocks.get("minecraft:" + short) or self.blocks.get(short)
         if isinstance(entry, dict):
             ghost = ""
@@ -335,7 +297,6 @@ class GhostMapV2:
                 out.update({k: v for k, v in g_out.items() if k not in out})
                 return self._finish(ghost, EXACT, f"blocks:{short}", out, dropped)
 
-        # 3. families
         hit = self.family_of(name)
         if hit:
             fam_name, fam = hit
@@ -368,7 +329,6 @@ class GhostMapV2:
                 kind = FAMILY_FALLBACK if (aliased or fam.get("familyOnly")) else EXACT
                 return self._finish(ghost, kind, f"families:{fam_name}", out, dropped, ghost)
 
-        # 4. direct
         if short not in self.exclude:
             template = self.direct.get("template", "lit:g_{bare}")
             for suffix in self.direct.get("aliasSuffixes") or [""]:
@@ -377,7 +337,6 @@ class GhostMapV2:
                     g_out, dropped = self._apply_global(src, set())
                     label = "direct" if not suffix else f"direct{suffix}"
                     return self._finish(ghost, EXACT, label, g_out, dropped, ghost)
-        # 5. default
         wanted = ""
         if short not in self.exclude:
             wanted = self.direct.get("template", "lit:g_{bare}").replace("{bare}", short)
@@ -385,7 +344,6 @@ class GhostMapV2:
             wanted = f"lit:g_{self.material_of(name, hit[1])[0]}"
         return Match(self.default, GENERIC, "default", {}, list(src), wanted)
 
-    # ── 统计 ──
     def stats(self) -> dict:
         total = sum(self.counters.values()) or 1
         return {
@@ -400,12 +358,8 @@ class GhostMapV2:
             "genericTop": sorted(self.generic_top.items(), key=lambda kv: -kv[1])[:20],
         }
 
-    # ── 加载期静态校验 ──
     def validate(self) -> dict:
-        """区分两类问题：
-        * `missingDirectGhosts` —— blocks / nameOverrides 里写死的 ghost 不存在：表错，要修表；
-        * `missingFamilyTemplates` —— 族里的无材质兜底模板不存在：BP 缺口，走 needsGhost。
-        """
+        """直接规则缺失是表错误，族模板缺失则记录为资源包缺口。"""
         direct_missing: dict[str, int] = {}
         family_missing: dict[str, int] = {}
         bad_states: list[str] = []

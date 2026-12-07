@@ -51,11 +51,7 @@ ProjectionSession::PlaceResult ProjectionSession::place(
     auto const low  = std::min(from, to);
     auto const high = std::max(from, to);
 
-    // 目标 BlockSource，按可靠性排序：
-    //   1. 玩家 —— Actor::getDimensionBlockSource() 是 MCFOLD，直接读成员，最可靠；
-    //   2. 运行时捕获 —— hook BlockSource:: / $setBlock 见过的实例；
-    //   3. 逐个维度 id —— Level::getDimension（本服务端实测恒为空，留着兜底）；
-    //   4. 已加载 region 集合。
+    // 优先从玩家取得 BlockSource，空服时回退到运行时捕获结果和已加载区域。
     ::BlockSource* sourcePtr = nullptr;
     std::string    sourceHow;
 
@@ -105,12 +101,12 @@ ProjectionSession::PlaceResult ProjectionSession::place(
         return result;
     }
 
-    // 先把 ghost 层收回：真实方块放下去后，残留的假方块会和它抢同一格。
+    // 写入真方块前先收回虚影，避免客户端仍显示旧状态。
     if (!options.dryRun && options.clearGhost && !mShownIndices.empty()) {
         clear(output, contextPlayer);
     }
 
-    // 待放清单：自下而上（y → x → z），依附类方块才不会悬空判定失败。
+    // 先放下层，给依附方块提供支撑。
     std::vector<std::uint32_t> order;
     order.reserve(mBlocks.size());
     for (std::uint32_t i = 0; i < mBlocks.size(); ++i) {
@@ -136,14 +132,11 @@ ProjectionSession::PlaceResult ProjectionSession::place(
         return left.z < right.z;
     });
 
-    // 单次写入上限：PlaceOptions::maxBlocks 为 0 时跟随 config/projection.json 的 maxPlaceBlocks。
     auto const placeCap = options.maxBlocks != 0 ? options.maxBlocks : limits::options().maxPlaceBlocks;
     auto const limit    = std::min(order.size(), placeCap);
     auto&      placer   = mapping::PlaceResolve::getInstance();
 
-    // ---- 区块预加载 ----
-    // BDS 往未加载区块写方块会失败（CALL 在 /fill 上实测的报错是「无法在世界外放置方块」，
-    // 走 API 就是 setBlock 返回 false）。所以先把投影覆盖到的 chunk 同步拉起来再逐格写。
+    // BDS 无法写入未加载区块，先加载投影覆盖的区块。
     ::ChunkSource* chunkSource = nullptr;
     if (sourcePtr != nullptr && !options.dryRun) {
         chunkSource = &sourcePtr->getChunkSource();
@@ -178,7 +171,6 @@ ProjectionSession::PlaceResult ProjectionSession::place(
         }
     }
 
-    // 写成功后记几格，收尾再回读一次：这是「真的写进了世界」的硬证据。
     struct ReadbackSample {
         ::BlockPos pos;
         bulk::LayerHashes target;

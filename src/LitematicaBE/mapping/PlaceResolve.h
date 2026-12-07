@@ -23,12 +23,12 @@ public:
     struct Result {
         ::Block const* block{};
         Precision      precision{Precision::Failed};
-        std::string    sample;        // 实际命中的 `name[states]`，诊断用
+        std::string    sample;        // 实际命中的 name[states]，诊断用
         bool           stateApplied{}; // 状态是否真的被注册表采纳（false = 退回默认状态，方向会丢）
         std::string    failure;
     };
 
-    // @param isBedrock true 表示状态串已经是 Bedrock 口径（结构文件），不做名字/属性转换。
+    // isBedrock true 表示状态串已经是 Bedrock 口径（结构文件），不做名字/属性转换。
     Result resolve(std::string_view stateText, bool isBedrock);
     Result resolve(BedrockBlockState const& state);
     Result resolve(JavaBlockMap::Result const& state, std::string_view sourceName, bool hadSourceStates);
@@ -38,7 +38,7 @@ public:
 
     [[nodiscard]] std::string const& lastError() const;
 
-    // 清空解析缓存（`/lit reload` 后调用）。
+    // 清空解析缓存（/lit reload 后调用）。
     void clear();
 
     struct Stats {
@@ -51,7 +51,7 @@ public:
 
     [[nodiscard]] Stats stats() const;
 
-    // 诊断：把状态串的候选链打印成一行，`/lit place` 出错时用。
+    // 诊断：把状态串的候选链打印成一行，/lit place 出错时用。
     [[nodiscard]] std::string explain(std::string_view stateText, bool isBedrock);
 
 private:

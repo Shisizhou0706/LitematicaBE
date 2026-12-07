@@ -140,7 +140,6 @@ bool ProjectionSession::begin(
             output.error("解析失败：{}（{}）", error.message, toUtf8String(path));
             return false;
         }
-        // 结构文件内部坐标就是局部坐标，直接以 base 为原点。
         filePalette.resize(structure.palette.size());
         std::vector<std::uint32_t> nativeExtraIds(structure.palette.size());
         core::schematic::forEachBlock(structure, [&](core::schematic::BlockRef const& ref) {
@@ -195,7 +194,7 @@ bool ProjectionSession::begin(
         index.emplace(packKey(block.x, block.y, block.z), i);
     }
 
-    // 一项原始红石调色板可以对应多种走线。按位置补齐虚影状态，放置调色板仍用原始状态。
+    // 同一原始红石状态可对应多种走线，按位置推断只用于虚影。
     if (std::ranges::any_of(inferWire, [](bool infer) { return infer; })) {
         std::unordered_map<std::string, PaletteCell> inferredModels;
         for (auto& block : pending) {
@@ -256,7 +255,6 @@ bool ProjectionSession::begin(
 
     mIndex = std::move(index);
 
-    // 子区块索引：放置后只需重编「那一个子区块」，不必扫全表。
     mSubchunkCells.clear();
     for (std::uint32_t i = 0; i < mBlocks.size(); ++i) {
         auto const& e = mBlocks[i];
@@ -274,7 +272,6 @@ bool ProjectionSession::begin(
     mBounds = LayerRange{minY, maxY};
     mShown  = LayerRange{minY, minY - 1}; // 空区间
 
-    // 旋转基准：load 原点 + 原始 XZ 尺寸（顺时针 90° 后宽深互换）。
     mBaseX      = baseX;
     mBaseZ      = baseZ;
     mFootprintW = 0;

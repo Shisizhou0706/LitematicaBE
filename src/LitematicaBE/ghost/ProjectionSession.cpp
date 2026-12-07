@@ -48,8 +48,6 @@ namespace {
 
 namespace util = litematicabe::util;
 
-// 加载（收集）上限来自 `config/projection.json` 的 `maxLoadBlocks`：
-// 每次 `begin()` 现取一次，`/lit reload` 之后的下一次加载就是新值。
 
 
 } // namespace
@@ -82,7 +80,7 @@ bool ProjectionSession::contains(std::int32_t x, std::int32_t y, std::int32_t z)
 ProjectionSession::Entry const*
 ProjectionSession::findCell(std::int32_t x, std::int32_t y, std::int32_t z) const {
     if (!mActive) return nullptr;
-    // AABB 先拒：绝大多数「玩家随手放方块」都在这条线上返回，不碰哈希表。
+    // 先检查包围盒，让投影外的放置跳过哈希查询。
     if (x < mMinX || x > mMaxX || z < mMinZ || z > mMaxZ || y < mBounds.from || y > mBounds.to) {
         return nullptr;
     }
@@ -124,7 +122,7 @@ std::size_t ProjectionSession::rotate(::CommandOutput& output, ::Player* player)
         id = runtimeId;
     }
 
-    // Rotate each registered permutation from the original palette. This also covers hidden cells.
+    // 每次从原始调色板旋转，包括当前隐藏的方块。
     std::vector<mapping::PlaceResolve::Result> rotatedPlacement;
     if (turns != 0) {
         rotatedPlacement = mPlacementPalette;
@@ -180,22 +178,19 @@ std::size_t ProjectionSession::rotate(::CommandOutput& output, ::Player* player)
         mIndex.emplace(packKey(mBlocks[i].x, mBlocks[i].y, mBlocks[i].z), i);
     }
 
-    // 子区块索引重建（坐标变了）。
     mSubchunkCells.clear();
     for (std::uint32_t i = 0; i < mBlocks.size(); ++i) {
         auto const& e = mBlocks[i];
         mSubchunkCells[packKey(e.x >> 4, e.y >> 4, e.z >> 4)].push_back(i);
     }
 
-    // 世界里的真方块不会跟着投影转，已填充记录全部作废，ghost 重新接管所有格。
+    // 真方块不会随投影旋转，已填充记录必须清空。
     mFilledCells.clear();
     mFilledSubchunks.clear();
     mBrokenAt.clear();
 
-    // 坐标全变了，旧镜像失效。
     mViewers.clear();
 
-    // 诊断：旋转后的 XZ 包围盒（宽深应互换）。
     std::int32_t minX = INT32_MAX;
     std::int32_t maxX = INT32_MIN;
     std::int32_t minZ = INT32_MAX;
@@ -206,8 +201,6 @@ std::size_t ProjectionSession::rotate(::CommandOutput& output, ::Player* player)
         minZ = std::min(minZ, entry.z);
         maxZ = std::max(maxZ, entry.z);
     }
-    // x/z 都变了；显示层存在时随后 showLayers/prepareLayers 会重画线框，
-    // 没显示层时旧框已在 clear() 收起。
     mMinX = minX;
     mMaxX = maxX;
     mMinZ = minZ;
@@ -235,16 +228,26 @@ std::size_t ProjectionSession::rotate(::CommandOutput& output, ::Player* player)
 }
 
 
+std::string ProjectionSession::materialDescriptionId(core::report::MaterialCount const& item) const {
+    if (item.paletteId >= mPlacementPalette.size()) {
+        return {};
+    }
+    auto const& placement = mPlacementPalette[item.paletteId];
+    if (placement.block == nullptr
+        || (placement.precision == mapping::PlaceResolve::Precision::Default && !item.variant.empty())) {
+        return {};
+    }
+    return placement.block->getDescriptionId();
+}
+
 core::report::MaterialReport ProjectionSession::materials() const {
-    // 只喂「每格的调色板下标」，聚合逻辑在 core/report 里（纯数据、可离线回归）。
     std::vector<std::uint32_t> paletteIds;
     paletteIds.reserve(mBlocks.size());
     for (auto const& entry : mBlocks) {
         paletteIds.push_back(entry.paletteId);
     }
 
-    // 可放置性是会话加载时解析好的（`mPlacementPalette`）：不做这一步的话，
-    // 清单里会混进「映射失败、根本放不出来」的方块，玩家按清单备料会被误导。
+    // 复用加载时的解析结果，标记材料中无法放置的方块。
     std::vector<bool> placeable;
     if (!mPlacementPalette.empty()) {
         placeable.reserve(mPlacementPalette.size());

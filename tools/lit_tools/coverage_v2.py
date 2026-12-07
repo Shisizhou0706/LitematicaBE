@@ -1,13 +1,5 @@
 # -*- coding: utf-8 -*-
-"""coverage_v2 —— 用实测观测集跑 v2 表的三档命中率（Exact / FamilyFallback / Generic）
-
-数据源：resources/data/source/mcstructure_observed.json（33 个真实 .mcstructure 的调色板项）
-统计口径：按「唯一 name+states 组合」计（与 v1 基线 11889 一致），另附按格数加权。
-
-用法：
-    cd tools && python -m lit_tools coverage_v2
-    cd tools && python -m lit_tools coverage_v2 --json coverage_v2.json --top 40
-"""
+"""用蓝图观测集统计虚影映射的精确、按族和通用命中。"""
 
 from __future__ import annotations
 

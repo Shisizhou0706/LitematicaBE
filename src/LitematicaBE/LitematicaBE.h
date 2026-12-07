@@ -13,13 +13,13 @@ public:
 
     [[nodiscard]] ll::mod::NativeMod& getSelf() const { return mSelf; }
 
-    // @return True if the mod is loaded successfully.
+    // 返回值为True if the mod is loaded successfully.
     bool load();
 
-    // @return True if the mod is enabled successfully.
+    // 返回值为True if the mod is enabled successfully.
     bool enable();
 
-    // @return True if the mod is disabled successfully.
+    // 返回值为True if the mod is disabled successfully.
     bool disable();
 
 private:

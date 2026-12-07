@@ -31,7 +31,7 @@
 
 namespace litematicabe::command {
 
-// 子命令；枚举成员名就是命令补全里的候选。
+// 枚举成员名用于命令补全。
 enum class LitAction : int {
     probe  = 0,
     info   = 1,
@@ -59,7 +59,6 @@ enum class LitAction : int {
     material  = 23, 
 };
 
-// `/lit save <kind> <name>` 的格式段用字符串而不是枚举。
 struct LitParams {
     LitAction action;
 };
@@ -69,7 +68,6 @@ struct LitFileParams {
     std::string file;
 };
 
-// `/lit load <file> <x> <y> <z>`：控制台也能指定原点铺设。
 struct LitLoadAtParams {
     LitAction   action;
     std::string file;
@@ -78,27 +76,23 @@ struct LitLoadAtParams {
     int         z;
 };
 
-// `/lit layer <from> <to>`：显示层区间。
 struct LitLayerParams {
     LitAction action;
     int       from;
     int       to;
 };
 
-// `/lit layer <from>`：只看单层。
 struct LitLayerOneParams {
     LitAction action;
     int       from;
 };
 
-// `/lit save <stru|lite|both> <名字>`：选区保存。
 struct LitSaveParams {
     LitAction   action;
-    std::string kind; //< `stru` / `lite` / `both`（`parseFormat` 解析，含中文别名）
+    std::string kind; // stru / lite / both（parseFormat 解析，含中文别名）
     std::string file;
 };
 
-// `/lit saveat <stru|lite|both> <名字> <x1> <y1> <z1> <x2> <y2> <z2>`。
 struct LitSaveAtParams {
     LitAction   action;
     std::string kind;
@@ -115,7 +109,7 @@ namespace {
 
 namespace util = litematicabe::util;
 
-// 命令行格式段 → 内部格式。解析失败返回 nullopt（调用方报错，不静默兜底）。
+// 无效格式由调用方报错。
 std::optional<core::save::Format> formatOf(std::string const& kind) {
     return core::save::parseFormat(kind);
 }
@@ -148,7 +142,6 @@ void guard(::CommandOutput& output, Fn&& body) noexcept {
     }
 }
 
-// `/lit share` 的显式开关参数只接受 true/false（不区分大小写）。
 bool parseShareArg(std::string const& raw, bool& out) {
     std::string text;
     text.reserve(raw.size());
@@ -166,7 +159,6 @@ bool parseShareArg(std::string const& raw, bool& out) {
     return false;
 }
 
-// 记下开关 + 立即按新可见性重发 / 收回，并把结果返回报告。
 void applyShare(::CommandOutput& output, ::Player& player, bool shared) {
     auto const name = player.getRealName();
     ghost::share::setShared(name, shared);
@@ -385,7 +377,6 @@ void runWithFile(
         return;
     }
     case LitAction::save: {
-        // `/lit save <stru|lite|both>`（不带名字）：格式词就是参数，名字交给自动命名。
         if (auto const format = core::save::parseFormat(file); format) {
             savetool::saveWithSelection(output, playerOf(origin), {}, *format);
             return;
@@ -454,7 +445,7 @@ void registerLitCommand() {
                 }
                 auto* player = playerOf(origin);
                 if (player == nullptr) {
-                    // 控制台：先把层算好缓存起来，玩家进服后由轮询自动补发。
+                    // 控制台没有接收者，先缓存该层，玩家进服后补发。
                     schematic::prepareLayers(output, params.from, params.to);
                     return;
                 }
@@ -480,7 +471,6 @@ void registerLitCommand() {
                     return;
                 }
                 if (params.action == LitAction::place) {
-                    // /lit place 100 → 只放这一层（与 /lit place 100 100 等价）。
                     placeFromOrigin(output, origin, params.from, params.from);
                     return;
                 }

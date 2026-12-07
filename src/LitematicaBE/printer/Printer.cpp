@@ -1,6 +1,5 @@
 #include "LitematicaBE/printer/Printer.h"
 
-#include "LitematicaBE/core/place/AssistState.h"
 #include "LitematicaBE/core/place/PlaceGuard.h"
 #include "LitematicaBE/ghost/CellWrite.h"
 #include "LitematicaBE/ghost/ProjectionManager.h"
@@ -50,14 +49,9 @@ struct SessionAccess {
         if (!primary) return false;
         hasExtra = entry->extraPaletteId != 0;
         if (!hasExtra) return true;
-#if defined(LITEMATICABE_PISTON_AB) && LITEMATICABE_PISTON_AB
-        (void)extra;
-        return true; // 不解析附加层；调用方在候选阶段跳过整格。
-#else
         if (entry->extraPaletteId >= session.mExtraPalette.size()) return false;
         extra = mapping::PlaceResolve::getInstance().resolve(session.mExtraPalette[entry->extraPaletteId], true).block;
         return extra != nullptr;
-#endif
     }
 };
 
@@ -122,8 +116,8 @@ struct Candidate {
     int            y{};
     int            z{};
     float          dist2{};
-    ::Block const* target{}; //< 该格投影要求的目标方块（注册表单例，整轮有效）
-    ::Block const* extra{};  //< nullptr = 蓝图未声明附加层
+    ::Block const* target{}; // 该格投影要求的目标方块（注册表单例，整轮有效）
+    ::Block const* extra{};  // nullptr = 蓝图未声明附加层
 };
 
 bool prepareCell(::BlockSource& source, ::BlockPos const& pos) {
@@ -173,7 +167,7 @@ void runOnce() {
 void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
     ++sStats.playerRuns;
 
-    // ── 范围：先按层限制收窄 y，再与投影自身范围求交 ──
+    // 范围：先按层限制收窄 y，再与投影自身范围求交
     auto span = session.bounds();
     if (gOptions.layerLimited) {
         auto const shown = session.shown();
@@ -204,7 +198,7 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
     int const zLow        = static_cast<int>(std::floor(cz)) - radiusCells;
     int const zHigh       = static_cast<int>(std::floor(cz)) + radiusCells;
 
-    // ── 候选：球内 + 属于投影 + 还没填充（targetCell 内部先做 XZ AABB 拒绝） ──
+    // 候选：球内 + 属于投影 + 还没填充（targetCell 内部先做 XZ AABB 拒绝）
     std::vector<Candidate> candidates;
     candidates.reserve(128);
     for (int y = yLow; y <= yHigh; ++y) {
@@ -223,12 +217,6 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
                 if (!SessionAccess::target(session, x, y, z, target, extra, hasExtra)) {
                     continue; // 不在投影里，或声明的层无法解析
                 }
-#if defined(LITEMATICABE_PISTON_AB) && LITEMATICABE_PISTON_AB
-                if (hasExtra || !place::canInjectAssistState(*target)) {
-                    ++sStats.riskySkipped;
-                    continue;
-                }
-#endif
                 if (!hasExtra && session.isFilled(x, y, z)) {
                     continue;
                 }
@@ -259,16 +247,12 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
         return a.dist2 < b.dist2;
     });
 
-    // ── 逐格放置 ──
+    // 逐格放置
     auto&      source     = player.getDimensionBlockSource();
     auto&      inv        = player.getInventory();
     auto const opts       = gOptions; // 本轮快照：reload 不会在一轮中途改参数
     bool const creative   = player.getPlayerGameType() == ::GameType::Creative;
-#if defined(LITEMATICABE_PISTON_AB) && LITEMATICABE_PISTON_AB
-    bool const needItem   = !creative || !opts.creativeFree;
-#else
     bool const needItem   = creative ? !opts.creativeFree : opts.consumeInSurvival;
-#endif
     int const  preferSlot = player.getSelectedItemSlot();
 
     std::vector<std::string_view> extraReplaceable;
@@ -332,31 +316,6 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
             }
         }
 
-#if defined(LITEMATICABE_PISTON_AB) && LITEMATICABE_PISTON_AB
-        // 先预扣，避免同步的方块更新回调换槽后，方块已经落地但无料可扣。
-        ::ItemStack refund;
-        if (needsPrimaryItem) {
-            refund = inv.getItem(slot);
-            refund.mCount = 1;
-            inv.removeItem(slot, 1);
-            invDirty = true;
-        }
-        auto const written = ghost::detail::writeCell(source, pos, *cell.target, nullptr);
-        if (!written.primaryOk && !refund.isNull() && source.getBlock(pos) == current) {
-            auto const& remaining = inv.getItem(slot);
-            if (remaining.isNull()) {
-                inv.setItem(slot, refund);
-            } else if (remaining.sameItemAndAuxAndBlockData(refund)
-                       && !remaining.mUserData.get() && !refund.mUserData.get()
-                       && remaining.mCount < remaining.getMaxStackSize()) {
-                ::ItemStack restored{remaining};
-                ++restored.mCount;
-                inv.setItem(slot, restored);
-            } else {
-                (void)inv.addItem(refund);
-            }
-        }
-#else
         auto const written = ghost::detail::writeCell(source, pos, *cell.target, cell.extra);
 
         // 主层已落地就扣主材料，即使附加层失败；之后重试只补附加层，不重复扣料。
@@ -371,7 +330,6 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
                 ++sStats.freePlaced;
             }
         }
-#endif
 
         if (!written.primaryOk || !written.extraOk) {
             if (written.primaryOk && primaryChange) ++placed; // 部分写入也计入本轮限额

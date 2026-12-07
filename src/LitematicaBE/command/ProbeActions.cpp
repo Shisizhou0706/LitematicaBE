@@ -172,9 +172,7 @@ void diagnose(::CommandOutput& output) {
     // 26.60: DimensionManager::mDimensions removed; diagnostic dropped.
     output.success("playerList = {}", level->getPlayerList().size());
 
-    // ---- 值域探测：门 / 活板门 / 铁轨 / 拉杆 ----
-    // hash 只说明「这个状态名被采纳了」，说明不了「值对应哪个方向」。
-    // 这里能确认的是：状态名对不对、值域是否被区分、有没有被忽略。
+    // 哈希可验证状态是否生效，不能验证实际朝向。
     {
         auto hashOf = [](::Block const* block) -> std::string {
             if (block == nullptr) {
@@ -301,9 +299,7 @@ void diagnose(::CommandOutput& output) {
         );
     }
 
-    // 带状态查方块的正确姿势见 mapping::PlaceResolve（走方块 NBT，裸键 + 强类型）。
-    // 下面这组是「Java 状态 → Bedrock 状态 → 注册表」的端到端自检：
-    // hash 与默认状态不同，才算朝向真的被吃进去了。
+    // 将转换结果交给注册表，用哈希比较实际排列和默认排列。
     {
         struct Case {
             char const*     name;

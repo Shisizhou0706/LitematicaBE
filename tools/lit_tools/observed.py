@@ -1,17 +1,5 @@
 # -*- coding: utf-8 -*-
-"""observed —— 把一批 `.mcstructure` 的调色板固化成回归观测集
-
-产物：`resources/data/source/mcstructure_observed.json`
-     {files, combos: [[name, {state: value}, cells], ...]}
-
-只存「方块名 + 状态 + 出现格数」，不存坐标与方块实体，可用于：
-  * `coverage_v2` 算三档命中率（与 v1 基线 11889 组合同口径）
-  * `mapgen_v2` 给 needsGhost 标真实触发量
-
-用法：
-    cd tools && python -m lit_tools observed --dir "C:/Users/<you>/Desktop"
-    cd tools && python -m lit_tools observed --dir ./samples --out resources/data/source/mcstructure_observed.json
-"""
+"""把 mcstructure 调色板汇总为映射回归观测集。"""
 
 from __future__ import annotations
 

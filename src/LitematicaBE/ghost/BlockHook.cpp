@@ -19,7 +19,6 @@ namespace {
 std::atomic<std::uint64_t> gSetCalls{0};
 SetBlockFilter             gFilter = nullptr;
 
-// 运行时捕获到的 BlockSource。
 ::BlockSource* gCapturedSource = nullptr;
 bool           gCaptureInstalled{false};
 
@@ -44,12 +43,7 @@ LL_TYPE_INSTANCE_HOOK(
 
 ll::memory::HookRegistrar<BlockSourceCaptureHook> gCaptureHook;
 
-// 写入方块：BlockSource::$setBlock(pos, block, flags, syncMsg, ctx)
-//
-// 实测（LL 26.60 / BDS 1.26.60）玩家「挖」和「放」都走这里：
-//    挖掉 → block 是 air，此时把那格的 ghost 补回去；
-//    放方块 → block 不是 air，不覆盖（玩家盖上的真方块优先）。
-// BlockSource::removeBlock 这条路径玩家破坏时不走（计数恒为 0），因此不挂。
+// 玩家挖掘和放置都经过 setBlock。只有写入空气时才补发虚影。
 LL_TYPE_INSTANCE_HOOK(
     BlockSetHook,
     ll::memory::HookPriority::Normal,
@@ -67,7 +61,7 @@ LL_TYPE_INSTANCE_HOOK(
         gCapturedSource = thisFor<::BlockSource>();
     }
 
-    // 轻松放置：在调 origin 之前决定这一格到底写什么。有替换时不写原方块，所以客户端只会收到一次方块更新（写错再改会闪一帧）。
+    // 在原调用前替换方块，避免客户端收到两次更新。
     if (auto const filter = gFilter; filter != nullptr && !block.isAir()) {
         ::Block const* replacement = nullptr;
         switch (filter(*thisFor<::BlockSource>(), pos, block, replacement)) {
@@ -86,7 +80,6 @@ LL_TYPE_INSTANCE_HOOK(
 
     bool const result = origin(pos, block, updateFlags, syncMsg, changeSourceContext);
     if (result && block.isAir()) {
-        // 多投影：分发给所有包含该坐标的会话（可能同时命中多份）。
         ProjectionManager::getInstance().requestRepaintAt(pos.x, pos.y, pos.z,
                                                           static_cast<std::int32_t>(this->getDimensionId()));
     }

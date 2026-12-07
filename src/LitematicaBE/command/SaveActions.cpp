@@ -21,7 +21,7 @@ namespace {
 namespace save      = litematicabe::core::save;
 namespace selection = litematicabe::selection;
 
-// `/lit save` 的统一收尾提示。
+// /lit save 的统一收尾提示。
 void printHint(::CommandOutput& output, save::SaveResult const& result) {
     if (!result.files.empty()) {
         output.success("§7用 /lit info <文件名> 复核，/lit load <文件名> 铺投影§r");

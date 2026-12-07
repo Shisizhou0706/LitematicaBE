@@ -262,7 +262,7 @@ $loaderLog = Join-Path $run 'logs\latest.log'
 
 function Update-Markers([string]$Line) {
     if ($Line -match 'Server started(?:\.| in)') { $script:startup = $true }
-    if ($Line -match 'Java block mapping loaded|piston mapping = StructGen') { $script:pluginReady = $true }
+    if ($Line -match 'Java block mapping loaded') { $script:pluginReady = $true }
     if ($Line -match 'Server stop requested|Stopping server|Quit correctly') { $script:shutdownLine = $true }
     if ($Line -match 'There are \d+/\d+ players online') { $script:consoleList = $true }
     if ($Line -match '(?:^|\]\s*)(?:- /)?lit(?:\s|:|$)') { $script:consoleLit = $true }

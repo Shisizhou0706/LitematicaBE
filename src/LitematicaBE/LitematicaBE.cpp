@@ -41,12 +41,9 @@ bool LitematicaBE::load() {
     auto& self   = getSelf();
     auto& logger = self.getLogger();
 
-    // 日志一律用英文：Windows 控制台默认 GBK 代码页。
-    // 面向玩家的命令回显仍然用中文（游戏内是 UTF-8，显示正常）。
+    // Windows 控制台可能使用 GBK，日志用英文。
     logger.info("LitematicaBE {} loading (target baseline: {})", kVersion, kTargetBaseline);
 
-    // 目录准备：数据（解析缓存 / 投影会话）、配置、日志都落在模组目录下，
-    // 卸载或重装插件时不会牵连世界存档。
     std::error_code ec;
     std::filesystem::create_directories(self.getDataDir(), ec);
     if (ec) {
@@ -59,7 +56,6 @@ bool LitematicaBE::load() {
         return false;
     }
 
-    // 投影文件目录：/lit load 的相对路径落点。
     auto const schematicsDir = self.getModDir() / "schematics";
     std::filesystem::create_directories(schematicsDir, ec);
     if (ec) {
@@ -78,8 +74,7 @@ bool LitematicaBE::load() {
         logger.warn("投影包未能自动安装：{}", packStatus);
     }
 
-    // 尽早挂上 BlockSource 捕获：世界加载时会大量调用 BlockSource 的虚函数，
-    // 挂得越早越可能在世界空闲（无玩家）时就拿到一个可用实例。
+    // 在世界加载前安装捕获钩子，方便空服时取得 BlockSource。
     if (!ghost::installBlockSourceCapture()) {
         logger.warn("block source capture hook FAILED to install");
     }
@@ -95,8 +90,6 @@ bool LitematicaBE::enable() {
     auto  displayPath = hologram.probe();
     if (displayPath == hologram::DisplayPath::None) {
         logger.warn("LitematicaBE enabled, display path UNAVAILABLE: {}", hologram.describe());
-        //HologramLib: not compiled in (hologramlib/ missing at build time) 即构建时缺少 holigramlib/
-        //HologramLib: plugin not loaded (HologramLib.dll not in process) 即运行时缺少 HologramLib.dll 前置
     } else {
         logger.info(
             "LitematicaBE enabled, display path {}: {}",
@@ -105,7 +98,6 @@ bool LitematicaBE::enable() {
         );
     }
 
-    // 直接放置（config/place.json）：默认要求创造模式、不要求管理员。读失败依据默认值。
     {
         std::string placeError;
         if (!core::place::loadOptions(placeError)) {
@@ -113,11 +105,8 @@ bool LitematicaBE::enable() {
         }
     }
 
-    // 投影共享（config/share.json）：默认全体共享。读失败依据默认值。
     ghost::share::load();
 
-    // 投影的两处方块数上限（config/projection.json）：
-    // maxLoadBlocks 是 load 单次收集上限，maxPlaceBlocks 是 place 单次写入上限。读失败依据默认值（50w / 50w）。
     {
         std::string limitsError;
         if (!ghost::limits::loadOptions(limitsError)) {
@@ -130,7 +119,6 @@ bool LitematicaBE::enable() {
 
     command::registerLitCommand();
 
-    // 映射表是投影加载的前提；启动时就加载。
     auto& ghostMap = mapping::GhostMap::getInstance();
     if (ghostMap.ensureLoaded()) {
         logger.info("ghost map loaded: {} block entries", ghostMap.stats().blocks);
@@ -141,9 +129,10 @@ bool LitematicaBE::enable() {
     auto& javaMap = mapping::JavaBlockMap::getInstance();
     if (!javaMap.load(getSelf().getModDir() / "data" / "java_blockmap")) {
         logger.error("Java block mapping load failed: {}", javaMap.lastError());
+    } else {
+        logger.info("Java block mapping loaded");
     }
 
-    // 内置上传页：默认只监听 127.0.0.1，token 在 config/upload.json。
     auto& upload = web::UploadServer::getInstance();
     if (upload.start()) {
         logger.info("upload page: {} (token in config/upload.json)", upload.url());
@@ -151,7 +140,6 @@ bool LitematicaBE::enable() {
         logger.info("upload page disabled: {}", upload.lastError());
     }
 
-    // 方块变化监听：投影格实际方块被破坏后补回 ghost 方块。
     try {
         ghost::ProjectionManager::getInstance().start();
     } catch (std::exception const& e) {
@@ -160,17 +148,14 @@ bool LitematicaBE::enable() {
         logger.error("projection manager listeners FAILED: unknown exception");
     }
 
-    // 轻松放置：挂 Player::useItem（拿玩家上下文）+ 给 $setBlock 装前置过滤。
     if (!easyplace::install()) {
         logger.error("easyplace hook FAILED to install");
     }
 
-    // 投影打印机：不挂 hook，只起一条按 config/printer.json 节拍的定时器；没人 printer 时整轮空转（一次判断即返回）。
     if (!printer::install()) {
         logger.error("printer FAILED to initialise");
     }
 
-    // 投影保存（save）：配置 + 基岩→Java 反查表 + 木剑选点。
     {
         std::string saveError;
         if (!core::save::loadOptions(saveError)) {
@@ -186,13 +171,12 @@ bool LitematicaBE::enable() {
             logger.error("selection FAILED to install (easyplace useOn hook missing)");
         }
 
-        // 无人值守自检（环境变量 LITEMATICABE_SELF_TEST）：没有客户端时的唯一验证通道。
+        // 仅设置 LITEMATICABE_SELF_TEST 时启用无人值守自检。
         if (core::save::runSelfTestFromEnv()) {
             logger.info("self-test scheduled from LITEMATICABE_SELF_TEST (runs ~10s after enable)");
         }
     }
 
-    // 木剑面板
     if (!ui::install()) {
         logger.error("wooden sword menu FAILED to install (no event emitter and swing hook missing)");
     }
@@ -200,9 +184,9 @@ bool LitematicaBE::enable() {
 }
 
 bool LitematicaBE::disable() {
-    // 面板先摘：它依赖会话/选区状态，反过来卸载会把过期指针留在表单回调里。
+    // 先注销表单，避免回调访问已卸载的会话或选区。
     ui::uninstall();
-    // 选区线框是全局形状，先收回再停投影管理器（顺序反了会把线留在客户端）。
+    // 停止投影管理器前先收回全局选区线框。
     selection::uninstall();
     printer::uninstall();
     try {

@@ -1,10 +1,4 @@
-// 解析器回归入口：读一个 .litematic，按固定格式打印区域与方块，供 check.py 对比。
-//
-// 输出格式（避免引入 JSON 库）：
-//   META name=<..> author=<..> size=x,y,z regions=<n>
-//   REGION <name> pos=x,y,z size=x,y,z palette=<n>
-//   BLOCK x y z <name> k=v;k=v;
-//   ERROR <message>
+// 依次输出 META、REGION 和 BLOCK 记录，供 check.py 对比。
 
 #include "LitematicaBE/core/schematic/LitematicFile.h"
 

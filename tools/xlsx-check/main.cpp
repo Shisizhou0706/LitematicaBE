@@ -1,9 +1,4 @@
-// 材料清单 xlsx 导出侧的离线自检：
-//   1) 材料聚合（颜色分开、朝向合并、可放置标记、总数）
-//   2) 生成一份带中文/数字/百分比/加粗表头的 xlsx，交给 check.py 用 openpyxl 打开断言
-//
-// 这些代码路径不碰 BDS，所以能脱离游戏跑：Excel 打不开的报表在生产环境是
-// 「玩家看不到、日志里也没有」的静默失败，必须在这里钉死。
+// 离线验证材料聚合，并生成供 check.py 读取的报表。
 
 #include "LitematicaBE/core/report/MaterialCounter.h"
 #include "LitematicaBE/core/report/XlsxWriter.h"
@@ -176,7 +171,7 @@ void testWorkbook(std::filesystem::path const& file) {
     std::printf("[info] 输出：%s（%llu 字节）\n", file.string().c_str(), static_cast<unsigned long long>(size));
 }
 
-/// 与 `ProjectionSession::begin` 的拼串口径一致：`name[key=value,...]`。
+// / 与 ProjectionSession::begin 的拼串口径一致：name[key=value,...]。
 std::string stateTextOf(std::string_view name, std::vector<std::pair<std::string, std::string>> const* properties) {
     std::string state{name};
     if (properties != nullptr && !properties->empty()) {
@@ -194,7 +189,7 @@ std::string stateTextOf(std::string_view name, std::vector<std::pair<std::string
     return state;
 }
 
-/// 真实投影文件 → 每格调色板下标 → 材料聚合（不经过映射表，与 `/lit material` 的统计段等价）。
+// / 真实投影文件 → 每格调色板下标 → 材料聚合（不经过映射表，与 /lit material 的统计段等价）。
 rep::MaterialReport countFromProjection(std::filesystem::path const& file, std::string& error) {
     std::vector<std::string>                       palette;
     std::unordered_map<std::string, std::uint32_t> paletteIds;

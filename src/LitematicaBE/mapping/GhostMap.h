@@ -13,7 +13,7 @@ namespace litematicabe::mapping {
 
 // 基岩方块和状态对应的虚影排列。
 struct GhostResolveResult {
-    // ghost 方块 identifier（`lit:g_*`）；未命中时为映射表的 `default`。
+    // ghost 方块 identifier（lit:g_*）；未命中时为映射表的 default。
     std::string ghost;
     // V2 规则输出且由 addon 声明的状态。
     std::vector<std::pair<std::string, std::string>> extraStates;
@@ -32,7 +32,7 @@ public:
     // 按插件目录查找 data/ghost_map_v2.json 或 ghost_map_v2.json。
     bool ensureLoaded();
 
-    // 强制从模组目录重新加载并清空解析缓存（`/lit reload` 用）。
+    // 强制从模组目录重新加载并清空解析缓存（/lit reload 用）。
     bool loadFromModDir();
 
     [[nodiscard]] bool loaded() const noexcept { return mLoaded; }
@@ -43,7 +43,7 @@ public:
         std::vector<std::pair<std::string, std::string>> const& states
     );
 
-    // 解析并直接得到 ghost 的完整状态串（`name[k=v,...]`）。
+    // 解析并直接得到 ghost 的完整状态串（name[k=v,...]）。
     std::string resolveStateString(
         std::string_view                                       javaName,
         std::vector<std::pair<std::string, std::string>> const& states

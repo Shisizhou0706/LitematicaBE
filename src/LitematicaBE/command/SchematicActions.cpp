@@ -111,11 +111,7 @@ std::vector<std::filesystem::path> interpretationsOf(std::string const& raw) {
         out.push_back(std::move(candidate));
     };
 
-    // 游戏内聊天栏给的是 UTF-8；控制台可能是 GBK，GBK 还可能被双跳成 Latin-1（U+00xx）。
-    // 这里绝不直接 `std::filesystem::path{std::string}` ，会按本地代码页转换，
-    // 中文 UTF-8 字节在 GBK 里非法，会抛 std::system_error（ERROR_NO_UNICODE_TRANSLATION）。
-    //
-    // 顺序按命中概率排：每个候选都只用来拼路径，最后由 exists() 决定用哪个。
+    // 命令路径可能是 UTF-8、GBK 或经 Latin-1 转码的 GBK。按候选路径是否存在来判断。
     push(util::fromUtf8(raw));                  // 游戏内：原始 UTF-8
     push(util::fromAcp(restoreLatin1(raw)));    // 控制台：双跳还原成 GBK 字节后按 ACP
     push(util::fromAcp(raw));                   // 控制台：原始 GBK
@@ -523,7 +519,7 @@ void placeProjection(::CommandOutput& output, ::Player* player, int from, int to
         }
     }
 
-    // `/lit place` 就是「覆盖式直接放置」（旧 /lit replace 的语义）：
+    // /lit place 就是「覆盖式直接放置」（旧 /lit replace 的语义）：
     // 目标位置已有非空气方块也照样写。
     ghost::ProjectionSession::PlaceOptions options;
     options.overwrite = true;
@@ -561,7 +557,7 @@ void reloadData(::CommandOutput& output) {
         output.error("打印机配置重载失败");
     }
 
-    // `/lit place` 的配置文件同样热重载（config/place.json）。
+    // /lit place 的配置文件同样热重载（config/place.json）。
     std::string placeError;
     if (core::place::reloadOptions(placeError)) {
         output.success("直接放置配置已重载（config/place.json）：{}", core::place::describe());

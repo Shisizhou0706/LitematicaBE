@@ -19,6 +19,9 @@
 .PARAMETER Incremental
     只跑 xmake，不重新配置。
 
+.PARAMETER LeviLaminaVersion
+    配置时可显式指定 LeviLamina 版本。
+
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tools/build.ps1
     powershell -ExecutionPolicy Bypass -File tools/build.ps1 -Mode debug -Reconfigure
@@ -27,7 +30,8 @@ param(
     [ValidateSet('release', 'debug')]
     [string]$Mode = 'release',
     [switch]$Reconfigure,
-    [switch]$Incremental
+    [switch]$Incremental,
+    [string]$LeviLaminaVersion
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,6 +39,9 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 if (-not (Test-Path (Join-Path $root 'xmake.lua'))) {
     throw "找不到 xmake.lua，脚本应位于 <repo>/tools/ 下：$root"
+}
+if (-not (Get-Command xmake -ErrorAction SilentlyContinue)) {
+    throw '找不到 xmake，请确认已安装并加入 PATH。'
 }
 
 function Get-VsInstance {
@@ -130,7 +137,10 @@ Push-Location $root
 try {
     if (-not $Incremental) {
         $configureArgs = @('f', '-y', '-p', 'windows', '-a', 'x64', '-m', $Mode)
-        if ($Reconfigure) { $configureArgs = @('f', '-c', '-y', '-p', 'windows', '-a', 'x64', '-m', $Mode) }
+        if ($Reconfigure) { $configureArgs += '-c' }
+        if ($PSBoundParameters.ContainsKey('LeviLaminaVersion')) {
+            $configureArgs += "--levilamina_version=$LeviLaminaVersion"
+        }
         Write-Host "[build] xmake $($configureArgs -join ' ')"
         & xmake @configureArgs
         if ($LASTEXITCODE -ne 0) { throw "xmake 配置失败（exit $LASTEXITCODE）" }

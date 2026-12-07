@@ -30,7 +30,6 @@ bool nameHas(std::string_view haystack, std::string_view needle) {
     return haystack.find(needle) != std::string_view::npos;
 }
 
-// `BlockType` 是注册表单例，生命周期等于进程 —— 指针做键即可。
 std::unordered_map<::BlockType const*, RiskBits> gRiskCache;
 
 RiskBits computeRisk(::BlockType const& type) {
@@ -38,12 +37,11 @@ RiskBits computeRisk(::BlockType const& type) {
 
     auto const& name = type.getTypeName();
 
-    // 流体本轮不纳入放置范围。
     if (nameHas(name, "water") || nameHas(name, "lava") || nameHas(name, "flowing")) {
         bits.fluid = true;
     }
 
-    // 多格方块：一次放置会写两格，逐格改写会拼出「目标方块 + 原方块残肢」。
+    // 逐格改写多格方块会留下不匹配的另一半。
     if (nameHas(name, "door") || name == "minecraft:bed" || nameHas(name, "double_plant")) {
         bits.multiblock = true;
     }
@@ -55,8 +53,7 @@ RiskBits computeRisk(::BlockType const& type) {
     return bits;
 }
 
-// 可顶替物品类型表：投影打印机在 `onlyAir=false` 时允许覆盖这些方块。
-// 不收藤蔓 / 睡莲 / 甘蔗 / 珊瑚扇（它们是玩家可能故意保留的装饰），要顶掉请用配置的 `extraReplaceable` 显式追加。
+// 玩家常用的装饰不默认覆盖，可在 extraReplaceable 中追加。
 constexpr std::string_view kReplaceable[] = {
     "minecraft:short_grass",    "minecraft:grass",          "minecraft:tallgrass",
     "minecraft:fern",           "minecraft:large_fern",     "minecraft:double_plant",
@@ -71,18 +68,11 @@ constexpr std::string_view kReplaceable[] = {
 
 } // namespace
 
-// ─────────────────────────── 潜影盒 ───────────────────────────
-//
-// 潜影盒的内容不在容器槽位里：槽位上只有一个物品栈，东西放在该栈的 `mUserData`（物品 NBT）中。
-//
-// 结构：{ Items: [ { Name: "minecraft:stone", Count: 5b, Damage: 0s, Slot: 0b }, ... ] }
-// 往根层写 Items 会被引擎丢弃、写进 tag.Items 才保留。
-// 少数导出工具/附加包会按 Java 习惯包一层 `BlockEntityTag`。
-// 全部实时解析。
+// 潜影盒的物品列表保存在物品 NBT 中，兼容工具写出的 BlockEntityTag。
+// 写入内容须保存在物品的 tag 中，根级 Items 会被引擎忽略。
 
 namespace {
 
-// 潜影盒 NBT 里的内容列表（只读）。
 ::ListTag const* containerItemsOf(::CompoundTag const* root) {
     if (root == nullptr) {
         return nullptr;
@@ -99,7 +89,6 @@ namespace {
     return nullptr;
 }
 
-// 潜影盒 NBT 里的内容列表（可写）。
 ::ListTag* mutableContainerItemsOf(::CompoundTag* root) {
     if (root == nullptr) {
         return nullptr;
@@ -125,7 +114,7 @@ namespace {
 
 ::CompoundTag* asMutableEntry(::UniqueTagPtr const& tag) { return const_cast<::CompoundTag*>(asEntry(tag)); }
 
-// `Items` 里一项的方块 ID。基岩版字段名是 `Name`，个别工具会写成 `id`。
+// 兼容工具写出的 id，基岩原生字段是 Name。
 std::string_view entryName(::CompoundTag const& entry) {
     if (entry.contains("Name", ::Tag::Type::String)) {
         return entry.at("Name").get<::StringTag>();
@@ -136,7 +125,7 @@ std::string_view entryName(::CompoundTag const& entry) {
     return {};
 }
 
-// `Items` 里一项的数量。基岩版规范是 Byte，工具产物可能是 Short/Int，都读得下。
+// 原生数量用 Byte，同时兼容 Short 和 Int。
 int entryCount(::CompoundTag const& entry) {
     if (entry.contains("Count", ::Tag::Type::Byte)) {
         return static_cast<int>(entry.at("Count").get<::ByteTag>());
@@ -150,7 +139,7 @@ int entryCount(::CompoundTag const& entry) {
     return 0;
 }
 
-// 这个物品栈是不是潜影盒。基岩版没有「容器物品」标记，按方块类型名匹配。
+// 基岩版没有容器物品标记，按方块类型名判断。
 bool isShulkerStack(::ItemStackBase const& stack) {
     if (stack.isNull() || stack.mCount == 0 || stack.mUserData == nullptr) {
         return false;
@@ -163,9 +152,7 @@ bool isShulkerStack(::ItemStackBase const& stack) {
     return type != nullptr && nameHas(type->getTypeName(), "shulker_box");
 }
 
-// 从潜影盒里扣 `want` 个 `type`，返回实扣数量。
-//
-// 在 `userData` 的**副本**上改，全部成功才整体写回：中途任何一步不成立都不会破坏原 NBT。
+// 在 NBT 副本上扣除物品，成功后再整体写回。
 int takeFromContainer(::ItemStackBase& stack, ::BlockType const& type, int want) {
     if (want <= 0 || !isShulkerStack(stack)) {
         return 0;
@@ -270,7 +257,6 @@ int countBlockItem(::Inventory& inv, ::BlockType const& type, int skipSlot) {
             total += static_cast<int>(stack.mCount);
             continue;
         }
-        // 潜影盒：内容在物品 NBT 里，实时解析（不缓存）
         total += countInContainer(stack, type);
     }
     return total;
@@ -306,7 +292,6 @@ int takeBlockItem(::Inventory& inv, ::BlockType const& type, int want, int skipS
     int const size      = inv.getContainerSize();
     int       remaining = want;
 
-    // 1) 先扣直接放在槽位里的方块物品（不碰 NBT，代价最低）
     for (int i = 0; i < size && remaining > 0; ++i) {
         if (i == skipSlot) {
             continue;
@@ -325,7 +310,6 @@ int takeBlockItem(::Inventory& inv, ::BlockType const& type, int want, int skipS
         remaining -= take;
     }
 
-    // 2) 不够再从潜影盒里掏（每次实时读写 NBT，不缓存）
     for (int i = 0; i < size && remaining > 0; ++i) {
         if (i == skipSlot) {
             continue;

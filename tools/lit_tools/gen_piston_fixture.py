@@ -1,26 +1,4 @@
-"""生成活塞映射测试用的 .litematic（gzip + 大端 NBT）。
-
-用途：`/litab load piston.litematic` + `/litab place`，实机对比旧规则与 StructGen 新表。
-
-内容（6x4x2，地面一层石头）：
-  y=1  z=0  (1,1,0) piston[facing=north,extended=false]
-            (3,1,0) piston[facing=east,extended=false]
-            (5,1,0) sticky_piston[facing=up,extended=false]
-  y=2  z=0  (1,2,0) piston[facing=up,extended=true] + (1,3,0) piston_head[facing=up,type=normal]
-            (3,2,0) piston_head[facing=north,type=sticky]
-  y=2  z=1  (3,2,1) sticky_piston[facing=north,extended=true]
-            (5,2,1) piston[facing=down,extended=true] + (5,1,1) piston_head[facing=down,type=normal]
-
-写端规则与 `src/LitematicaBE/core/schematic/LitematicFile.cpp` 的读端一致：
-  * `.litematic` 是 **大端** NBT（与 `.mcstructure` 的小端相反，见 NbtTag.h 的 Endian 注释）；
-  * 调色板字段名 `BlockStatePalette`；
-  * `bits = max(2, ceil(log2(paletteSize)))`（见 PaletteBits.h）；
-  * 索引顺序 y → z → x，低位在前。
-
-用法：
-    cd piston-test/LitematicaBE-26.60
-    python tools/lit_tools/gen_piston_fixture.py
-"""
+"""生成活塞投影测例，覆盖普通、黏性、伸出和缩回状态。"""
 
 from __future__ import annotations
 
@@ -35,15 +13,11 @@ OUT = PROJECT / "tests" / "fixtures" / "piston.litematic"
 
 SIZE = (6, 4, 2)
 
-# (x, y, z, name, properties)
 BLOCKS = [
-    # 地面
     *[(x, 0, z, "minecraft:stone", {}) for x in range(SIZE[0]) for z in range(SIZE[2])],
-    # 未伸出
     (1, 1, 0, "minecraft:piston", {"facing": "north", "extended": "false"}),
     (3, 1, 0, "minecraft:piston", {"facing": "east", "extended": "false"}),
     (5, 1, 0, "minecraft:sticky_piston", {"facing": "up", "extended": "false"}),
-    # 伸出（底座 + 臂）
     (1, 2, 0, "minecraft:piston", {"facing": "up", "extended": "true"}),
     (1, 3, 0, "minecraft:piston_head", {"facing": "up", "type": "normal", "short": "false"}),
     (3, 2, 1, "minecraft:sticky_piston", {"facing": "north", "extended": "true"}),
@@ -172,9 +146,9 @@ def main() -> int:
     nbt.int("MinecraftDataVersion", 3953)
 
     nbt.compound("Metadata")
-    nbt.string("Name", "piston-ab")
-    nbt.string("Author", "LitematicaBE piston-test")
-    nbt.string("Description", "piston mapping A/B: 4 facings, extended, sticky arm")
+    nbt.string("Name", "piston")
+    nbt.string("Author", "LitematicaBE")
+    nbt.string("Description", "Piston projection fixture: retracted and extended bases, normal and sticky heads")
     nbt.int3("EnclosingSize", *SIZE)
     nbt.int("RegionCount", 1)
     nbt.int("TotalBlocks", len(BLOCKS))

@@ -44,15 +44,12 @@ enum class PickStatus : int {
 
 struct PickResult {
     PickStatus status{PickStatus::First};
-    Box        box{};      //< `Second` 时有效
-    Point      first{};    //< 已记下的第一点（`DimensionMismatch` 时用来回显）
-    bool       complete{}; //< 是否已经有完整选区
+    Box        box{};      // Second 时有效
+    Point      first{};    // 已记下的第一点（DimensionMismatch 时用来回显）
+    bool       complete{}; // 是否已经有完整选区
 };
 
-// 按玩家名保存的选区状态（旧项目 `SelectionTool` 的 C++ 版）。
-//
-// 状态机极简：没有点 → 第一点；有一点 → 第二点（完成）；完成后再次点击 = 重新开始。
-// 冷却 500 ms 与旧项目同值：右键连点两下（双触发）不会把 pos2 记成 pos1。
+// 选完两点后再次点击会重新选区。冷却用于过滤重复触发。
 class SelectionStore {
 public:
     static SelectionStore& getInstance();
@@ -66,7 +63,7 @@ public:
     // 已经点了几个点（0/1/2）。
     [[nodiscard]] int pointCount(std::string const& playerName) const;
 
-    // 第一点（`pointCount >= 1` 时有效）。
+    // 第一点（pointCount >= 1 时有效）。
     [[nodiscard]] bool firstPoint(std::string const& playerName, Point& out) const;
 
     // 清掉选点和线框，返回是否有选点被清除。

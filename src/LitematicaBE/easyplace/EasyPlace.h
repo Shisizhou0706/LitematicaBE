@@ -14,53 +14,32 @@ class BlockPos;
 
 namespace litematicabe::easyplace {
 
-// 轻松放置（EasyPlace）。
-//
-// 玩家在投影覆盖的格子上放下「与投影不一致」的方块时，把落地方块改写成投影要求的那一个。
-//
-// 实现要点：
-//     判定与改写都在已有的 `BlockSource::$setBlock` hook 里完成
-//    「这次是哪个玩家在放」由 `Item::useOn` hook 提供的 thread_local 上下文回答
-//     物品扣除一致性：下一个 tick 做一次净额修正，先补后退
+// 轻松放置由 Item::useOn 提供玩家上下文，在 setBlock 前改写目标。
+// 物品扣除差异在下一刻按净额修正。
 
-// 安装/卸载（挂 `Item::useOn` + `Player::useItem`，并向 ghost 层注入 filter）。
 bool install();
 void uninstall();
 [[nodiscard]] bool installed();
 
-// `Item::useOn` 的「放置之前」拦截回调（木剑选点用）。
-//
-// 为什么走回调而不是再挂一个同函数 hook：`Item::useOn` 已经被轻松放置占用，
-// 同一地址再挂一次会互踢。因此把「谁先看一眼这次右键」做成显式注册点：
-// 回调在 `origin()` 之前执行，返回 true 表示这一击被吃掉
-// （原版交互与放置都不再发生，返回 `InteractionResult::Success`）。
+// 选点和轻松放置共用 Item::useOn 钩子。回调返回 true 时拦截原版交互。
 using UseOnInterceptor = std::function<bool(::Player&, ::ItemStack&, ::BlockPos const&, unsigned char)>;
 
-// 注册/清除拦截回调（传 nullptr 清除）。同一时刻只允许一个拦截器。
+// 只支持一个拦截器。传入 nullptr 清除。
 void setUseOnInterceptor(UseOnInterceptor fn);
 [[nodiscard]] bool hasUseOnInterceptor();
 
-// `Player::useItem` 的「使用物品」观察回调（木剑开面板用）。
-//
-// 与 `UseOnInterceptor` 同一个理由：`Player::useItem` 已经被轻松放置占用，同一地址再挂一次 hook 会互踢。区别是这一个只观察、不拦截：
-// 回调在 `origin()` 之后执行，返回值被忽略，原版行为完全不变。
-//
-// 触发范围：手持物品对空气右键 / 长按（吃、喝、扔，以及对着空气挥木剑）。
-// 对着方块右键不在这里 —— 那条走 `Item::useOn`。
-//
-// 注意：**不要**在这个回调里再调 `Player::useItem`。
+// 观察回调在原版 Player::useItem 之后执行。对方块的交互走 Item::useOn。
+// 回调中不能再次调用 Player::useItem。
 using UseItemObserver = std::function<void(::Player&, ::ItemStackBase&)>;
 
 void setUseItemObserver(UseItemObserver fn);
 [[nodiscard]] bool hasUseItemObserver();
 
-// 按玩家切换开关；返回切换后的状态。
 bool toggle(std::string const& playerName);
 [[nodiscard]] bool enabledFor(std::string const& playerName);
 void               clearAll();
 [[nodiscard]] std::size_t enabledCount();
 
-// ghost 层回调：由 `BlockHook` 在每次 `$setBlock` 前调用。
 ghost::SetBlockVerdict filterSetBlock(
     ::BlockSource&  source,
     ::BlockPos const& pos,
@@ -85,7 +64,6 @@ struct Stats {
 
 [[nodiscard]] Stats stats();
 
-// `/lit` 用的一行摘要。
 [[nodiscard]] std::string describe();
 
 } // namespace litematicabe::easyplace

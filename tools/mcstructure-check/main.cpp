@@ -1,6 +1,4 @@
-// .mcstructure 读取侧离线自检：把解析结果打成一行摘要，便于对多个文件批量核对。
-//
-// 退出码：0 = 全部读通；1 = 有文件读取失败。
+// 任一文件读取失败时退出码为 1。
 
 #include "LitematicaBE/core/schematic/McstructureFile.h"
 

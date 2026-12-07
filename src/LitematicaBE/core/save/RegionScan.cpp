@@ -38,11 +38,10 @@ namespace {
 
 namespace nb = litematicabe::core::nbt;
 
-// 基岩版世界高度：超出的 y 不去 `getBlock`（那些格按空气处理）。
+// 超出世界高度的格子按空气处理。
 constexpr std::int32_t kMinY = -64;
 constexpr std::int32_t kMaxY = 320;
 
-// BDS 的 Tag → 本项目的 Tag 树（写方块实体 NBT 用）。
 nb::TagPtr convertTag(::Tag const& tag) {
     switch (tag.getId()) {
     case ::Tag::Byte:
@@ -106,7 +105,7 @@ nb::TagPtr convertTag(::Tag const& tag) {
     }
 }
 
-// 方块实体：读出来转成本项目的 NBT 树；没有实体或读失败返回空。
+// 没有方块实体或读取失败时返回空。
 nb::TagPtr readBlockEntity(::BlockSource& source, ::BlockPos const& pos, ScanStats& stats) {
     auto const* actor = source.getBlockEntity(pos);
     if (actor == nullptr) {
@@ -130,7 +129,7 @@ nb::TagPtr readBlockEntity(::BlockSource& source, ::BlockPos const& pos, ScanSta
     return converted;
 }
 
-// 注册表内同一排列的 Block 对象不可变；按地址缓存，避免散列碰撞合并不同状态。
+// 按不可变的注册表排列地址缓存，避免不同状态因散列碰撞而合并。
 using PaletteCache = std::unordered_map<::Block const*, std::int32_t>;
 
 bool captureIndex(::Block const& block, RegionScan& scan, PaletteCache& cache, std::int32_t& out) {
@@ -274,15 +273,13 @@ bool scanRegion(::BlockSource& source, selection::Box const& box, ScanOptions co
         return false;
     }
 
-    // 0 号固定 air：两种格式的调色板都靠这个下标表示"空"。
     PaletteSlot air;
     air.name = "minecraft:air";
     out.palette.push_back(std::move(air));
     out.grid.assign(static_cast<std::size_t>(volume), -1);
     if (options.includeLiquidLayer) out.liquids.assign(out.grid.size(), -1);
 
-    // ── 区块预加载 ──
-    // BDS 对未加载区块的读会给出空气（不报错），不拉起来就会导出一堆洞。
+    // 未加载区块可能被读成空气，因此先尝试加载。
     auto& chunks    = source.getChunkSource();
     auto const minCx = box.minX >> 4;
     auto const maxCx = box.maxX >> 4;

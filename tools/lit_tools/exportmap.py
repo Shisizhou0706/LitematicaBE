@@ -1,30 +1,4 @@
-"""exportmap — 生成 `resources/data/export_map.json`（基岩 → Java 反查表）。
-
-导出 `.litematic` 需要把 BDS 里的方块（基岩口径）翻回 Java 口径：
-名字要变成 Java 的注册名，状态名要变成 Java 的属性名（`facing_direction` → `facing`、
-`pillar_axis` → `axis`、`weirdo_direction` → `facing` …）。
-
-数据来源（**不手写**）：
-
-* 旧项目 `src/mappings/BlockMappingRegistry.js`：约 880 条
-  `"minecraft:<java>":{b:"<bedrock>", …, s:{<javaKey>:"<bedrockKey>"}}` 对照；
-* `resources/data/java_bedrock.json`：Java 名与基岩注册名不同的那些（名字一致的不必列出）。
-
-输出结构::
-
-    {
-      "schema": 1,
-      "blocks": {
-        "<bedrock 裸名>": {
-          "java": "minecraft:<java>",
-          "states": {"<bedrockKey>": "<javaKey>", ...}
-        }
-      }
-    }
-
-C++ 侧 `mapping::BedrockToJava` 只读 `blocks`；状态值域的翻译（0..5 → north/south/…）
-在代码里，不在这张表里 —— 表只负责「键叫什么」。
-"""
+"""生成基岩到 Java 的导出映射，包括名称和状态值转换。"""
 
 from __future__ import annotations
 
@@ -38,7 +12,7 @@ from . import paths
 
 SCHEMA = 1
 
-#: 旧项目位置：允许用环境变量覆盖（CI 上没有旧仓库时跳过状态对照）。
+# 缺少旧仓库时只能生成部分导出规则。
 LEGACY_ENV = "LITEMATICABE_LEGACY"
 DEFAULT_LEGACY = Path("D:/GitHub/LitematicaBE")
 
@@ -116,7 +90,7 @@ def build() -> tuple[dict, Report]:
             if entry["java"] == f"minecraft:{_bare(java_name)}":
                 report.from_java_bedrock += 1
 
-    # SG 的 Java 陶瓦目标是 hardened_clay；反向导出用现代 Java ID。
+    # 基岩旧陶瓦名换成 Java 现行标识。
     blocks["hardened_clay"] = {"java": "minecraft:terracotta"}
     blocks["normal_stone_stairs"] = {"java": "minecraft:stone_stairs"}
     blocks["stone_stairs"] = {"java": "minecraft:cobblestone_stairs"}

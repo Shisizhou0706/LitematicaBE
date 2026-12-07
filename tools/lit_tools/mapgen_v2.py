@@ -1,30 +1,5 @@
 # -*- coding: utf-8 -*-
-"""mapgen_v2 —— 生成 `resources/data/ghost_map_v2.json`（Ghost 映射表 v2）
-
-本表接收基岩方块名和状态，包括从 `.litematic` 转换后的方块。
-
-设计原则（本次修订的口径）
---------------------------
-1. **诚实指定映射**：只写「目标 ghost 是哪个」和「源状态键怎么落到 ghost 状态键」。
-   跨族冒充（`*_wall → lit:g_stone_bricks`、`stone_button → lit:g_stone`）一律禁止。
-2. **缺的 ghost 不顶替**：族命中但目标 ghost 没注册 → 解析落 `lit:g_generic`，
-   同时把这条缺口写进表内 `needsGhost` 和 `resources/data/ghost_map_v2.missing.json`。
-   补 BP json 后**不用改表**，自动从 Generic 升到 Exact。
-3. **缺的状态能力不硬塞**：目标 ghost 没声明的状态键一律不写（族谱里写到 `ghostStates`
-   只是「契约」：补 ghost 时按这个键实现）。目标 ghost 没有的能力记进 `needsFeature`。
-
-输入
-----
-    resources/data/source/bedrock_states.json               基岩方块状态键
-    resources/data/source/block_names.json                 补充方块名与别名
-    resources/data/source/mcstructure_observed.json         33 个实测样本（名字/组合）
-    resources/addon/LitematicaBE_BP/blocks/*.json           ghost 注册表（唯一存在性权威）
-
-输出
-----
-    resources/data/ghost_map_v2.json          表本体
-    resources/data/ghost_map_v2.missing.json  缺口清单（needsGhost / needsFeature）
-"""
+"""从基岩状态、方块名和行为包生成虚影映射。只输出目标支持的状态，缺失的模型和能力单独记录。"""
 
 from __future__ import annotations
 
@@ -42,19 +17,8 @@ TARGET = "mcstructure"
 BEDROCK_VERSION = "1.26.60"
 BLOCK_VERSION = 18168865
 
-# ══════════════════════════════════════════════════════════════════════
-# 族谱 —— 本文件里唯一的人写知识
-#
-# 每族字段：
-#   match            名字模式（"*_xxx" 后缀 / "xxx*" 前缀 / "xxx" 精确 / "*a*" 包含）
-#   material         材质提取：strip 列表（按序尝试）、alias（材质名归一）
-#   variants         ghost 候选，按「when 条件数」降序取第一个满足的；
-#                    whenMaterial: "any" 需要材质非空，"none" 需要材质为空
-#   ghostStates      源键 → ghost 键的逐键规则（ghost 侧没声明的键不会写）
-#   drop             本族额外丢弃的源键
-#   attrs            ghost 语义属性（solid / occludes）
-#   evidence         依据：structgen 族、v1 实测、BP 现状
-# ══════════════════════════════════════════════════════════════════════
+# 变体按满足条件的数量优先匹配。whenMaterial 决定是否必须有材质。
+# 目标没有声明的状态键不会写入。
 FAMILIES: "OrderedDict[str, dict]" = OrderedDict()
 
 
@@ -62,7 +26,7 @@ def _fam(name: str, **kw) -> None:
     FAMILIES[name] = kw
 
 
-# ── 楼梯：BP 有 lit:dir(0..3) + lit:corner(5 值)，上半用独立 ghost ──
+# 楼梯：BP 有 lit:dir(0..3) + lit:corner(5 值)，上半用独立 ghost
 _fam(
     "stairs",
     match=["*_stairs"],
@@ -82,7 +46,7 @@ _fam(
     evidence="structgen:state_families.stairs；v1:oak_stairs 同键同值；BP:lit:g_*_stairs[lit:dir,lit:corner]",
 )
 
-# ── 台阶：BP 用 _slab / _slab_top / _slab_double 三个 ghost，无状态 ──
+# 台阶：BP 用 _slab / _slab_top / _slab_double 三个 ghost，无状态
 _fam(
     "slab",
     match=["*_slab"],
@@ -97,7 +61,7 @@ _fam(
     evidence="world: oak_slab 只出 minecraft:vertical_half；BP:lit:g_*_slab/_slab_top 皆无状态",
 )
 
-# ── 墙：四向高低连接与中央立柱 ──
+# 墙：四向高低连接与中央立柱
 _fam(
     "wall",
     match=["*_wall"],
@@ -118,7 +82,7 @@ _fam(
     evidence="structgen:state_families.wall；BP 骨骼显隐控制四向高低连接与立柱",
 )
 
-# ── 栅栏 / 铁栏杆 / 玻璃板：连接键是 minecraft:connection_*（0/1） ──
+# 栅栏 / 铁栏杆 / 玻璃板：连接键是 minecraft:connection_*（0/1）
 _CONN = {
     "lit:e": {"from": "minecraft:connection_east", "type": "bool"},
     "lit:n": {"from": "minecraft:connection_north", "type": "bool"},
@@ -156,7 +120,7 @@ _fam(
     evidence="world: *_stained_glass_pane 四向 connection",
 )
 
-# ── 门：四个 ghost 覆盖 upper × open，lit:dir 由 cardinal_direction 决定 ──
+# 门：四个 ghost 覆盖 upper × open，lit:dir 由 cardinal_direction 决定
 _fam(
     "door",
     match=["*_door"],
@@ -181,7 +145,7 @@ _fam(
     evidence="v1:oak_door 实测 lit:dir 映射 south/west/north/east→0..3 + lit:hinge←door_hinge_bit",
 )
 
-# ── 活板门：BP 只有 _trapdoor/_open/_top，缺 _open_top ──
+# 活板门：BP 只有 _trapdoor/_open/_top，缺 _open_top
 _fam(
     "trapdoor",
     match=["*_trapdoor", "trapdoor"],
@@ -201,7 +165,7 @@ _fam(
     evidence="world: trapdoor 出 direction/open_bit/upside_down_bit；v1:oak_trapdoor 用 _top/_open 两变体，缺 open+top 组合",
 )
 
-# ── 栅栏门：ghost 声明 lit:dir + lit:open ──
+# 栅栏门：ghost 声明 lit:dir + lit:open
 _fam(
     "fence_gate",
     match=["*_fence_gate", "fence_gate"],
@@ -220,7 +184,7 @@ _fam(
     evidence="BP:lit:g_*_fence_gate[lit:dir(0..3),lit:open(bool)]；嵌墙外观待补",
 )
 
-# ── 箱子：lit:dir 直接吃 cardinal_direction 字符串 ──
+# 箱子：lit:dir 直接吃 cardinal_direction 字符串
 _fam(
     "chest",
     match=["*_chest", "chest"],
@@ -238,7 +202,7 @@ _fam(
     evidence="world:chest 只出 minecraft:cardinal_direction；BP:lit:g_chest 声明 lit:dir 枚举 north/east/south/west",
 )
 
-# ── 床：床头、床尾分格渲染 ──
+# 床：床头、床尾分格渲染
 _fam(
     "bed",
     match=["*_bed", "bed"],
@@ -255,7 +219,7 @@ _fam(
     evidence="world:bed 出 direction/head_piece_bit/occupied_bit；BP 分别绘制床头和床尾",
 )
 
-# ── 农作物：growth 0..7 逐值对应 stage 模型（BP 只有 1/3/7 若干） ──
+# 农作物：growth 0..7 逐值对应 stage 模型（BP 只有 1/3/7 若干）
 _fam(
     "crop",
     match=["wheat", "carrots", "potatoes", "beetroots", "nether_wart",
@@ -271,7 +235,7 @@ _fam(
     evidence="v1:wheat→g_wheat_stage7、carrots→g_carrots_stage3；BP 只有 stage1/3/7 若干，其余进 needsGhost",
 )
 
-# ── 高草/双格植物：BP 只有 _top ──
+# 高草/双格植物：BP 只有 _top
 _fam(
     "double_plant",
     match=["sunflower", "lilac", "rose_bush", "peony", "large_fern", "tall_grass"],
@@ -286,7 +250,7 @@ _fam(
     evidence="v1:rose_bush→g_rose_bush_top；BP 只有 *_top，下半缺",
 )
 
-# ── 告示牌：站立 / 墙挂 / 悬挂 / 墙挂悬挂，四种形状 ──
+# 告示牌：站立 / 墙挂 / 悬挂 / 墙挂悬挂，四种形状
 _fam(
     "sign_hanging",
     match=["*_hanging_sign", "hanging_sign"],
@@ -333,7 +297,7 @@ _fam(
     evidence="world: standing_sign 出 ground_sign_direction",
 )
 
-# ── 物品展示架：朝向与充能外观 ──
+# 物品展示架：朝向与充能外观
 _fam(
     "shelf",
     match=["*_shelf", "shelf"],
@@ -352,7 +316,7 @@ _fam(
     evidence="world:*_shelf 出 minecraft:cardinal_direction/powered_bit/powered_shelf_type",
 )
 
-# ── 按钮 / 压力板 / 旗帜 / 头颅 ──
+# 按钮 / 压力板 / 旗帜 / 头颅
 _fam(
     "button",
     match=["*_button", "button"],
@@ -405,7 +369,7 @@ _fam(
     evidence="world:zombie_head/player_head 出 facing_direction；BP 零 ghost",
 )
 
-# ── 铜傀儡雕像 ──
+# 铜傀儡雕像
 _fam(
     "statue",
     match=["*_golem_statue"],
@@ -419,7 +383,7 @@ _fam(
     evidence="world:*_copper_golem_statue 出 minecraft:cardinal_direction",
 )
 
-# ── 避雷针 ──
+# 避雷针
 _fam(
     "lightning_rod",
     match=["*_lightning_rod", "lightning_rod"],
@@ -434,7 +398,7 @@ _fam(
     evidence="world: 避雷针朝向与充能状态",
 )
 
-# ── 铁轨：平面、斜坡、弯轨与激活贴图 ──
+# 铁轨：平面、斜坡、弯轨与激活贴图
 _fam(
     "rail",
     match=["rail", "golden_rail", "powered_rail", "detector_rail", "activator_rail"],
@@ -446,7 +410,7 @@ _fam(
     evidence="structgen:state_families.rail；普通铁轨 10 种方向，其余轨道 6 种",
 )
 
-# ── 红石线：保留平面连接与爬墙连接 ──
+# 红石线：保留平面连接与爬墙连接
 _fam(
     "redstone_wire",
     match=["redstone_wire"],
@@ -459,7 +423,7 @@ _fam(
     evidence="mcstructure:四向 redstone_*；BP:lit:g_redstone_dust_dot[lit:north/east/south/west]",
 )
 
-# ── 漏斗 / 桶 / 观察者 / 熔炉：直推别名之外还要吃状态键 ──
+# 漏斗 / 桶 / 观察者 / 熔炉：直推别名之外还要吃状态键
 _fam(
     "furnace",
     match=["furnace", "blast_furnace", "smoker"],
@@ -475,11 +439,7 @@ _fam(
 )
 
 
-# ══════════════════════════════════════════════════════════════════════
-# 全局丢弃：跨族共享、ghost 侧没有对应能力的源键
-# 只写 drop（不写 to）—— 目标 ghost 没有这些状态键，硬写进 state string 会让
-# BlockStateResolve 失败。哪些键「本该表达」由 needsFeature 报告。
-# ══════════════════════════════════════════════════════════════════════
+# 目标不支持的状态键必须丢弃，否则虚影排列无法解析。
 GLOBAL_DROP = [
     # 基岩 1.26 的水logged 已改为 liquid_detection 组件，源文件里不再出现；保险起见保留
     "waterlogged",
@@ -528,9 +488,7 @@ GLOBAL_DROP = [
 ]
 
 
-# ══════════════════════════════════════════════════════════════════════
-# 精确方块特例：族表达不了的（多状态变体、换名、特殊容器）
-# ══════════════════════════════════════════════════════════════════════
+# 单独处理通用族规则无法表达的方块。
 def build_blocks(registry: dict) -> dict:
     blocks: dict[str, dict] = {}
 
@@ -898,9 +856,6 @@ def missing_model_blocks(registry: dict) -> dict:
     return entries
 
 
-# ══════════════════════════════════════════════════════════════════════
-# nameOverrides：状态值把整块换成另一个方块
-# ══════════════════════════════════════════════════════════════════════
 NAME_OVERRIDES = [
     {
         "match": ["*double_cut_copper_slab"],
@@ -920,9 +875,6 @@ NAME_OVERRIDES = [
 ]
 
 
-# ══════════════════════════════════════════════════════════════════════
-# 输入
-# ══════════════════════════════════════════════════════════════════════
 def _read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -952,9 +904,6 @@ def load_names() -> tuple[dict[str, set[str]], list[str]]:
     return keys, sorted(keys)
 
 
-# ══════════════════════════════════════════════════════════════════════
-# 编译
-# ══════════════════════════════════════════════════════════════════════
 @dataclass
 class Report:
     families: int = 0
@@ -1175,7 +1124,7 @@ def compile_table(registry: dict, name_keys: dict[str, set[str]], names: list[st
     return table, {"needsGhost": needs_ghost, "needsFeature": needs_feature, "claimed": sorted(claimed)}
 
 
-# ── ghostAttrs：从 BP geometry 推语义属性 ──
+# ghostAttrs：从 BP geometry 推语义属性
 _SHAPE_BY_GEOMETRY = {
     "minecraft:geometry.full_block": "block",
     "geometry.lit_stairs": "stairs",
@@ -1276,7 +1225,7 @@ def build_ghost_attrs(registry: dict) -> dict:
     return out
 
 
-# ── 缺口分析：跑一遍全量名字，收集 Generic ──
+# 缺口分析：跑一遍全量名字，收集 Generic
 def analyze(engine: GhostMapV2, name_keys: dict[str, set[str]]) -> dict:
     generic = Counter()
     by_family: dict[str, Counter] = defaultdict(Counter)

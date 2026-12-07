@@ -16,7 +16,7 @@ namespace litematicabe::selection {
 
 namespace {
 
-// 与旧项目 `SelectionTool` 同值：右键连点的双触发不会把第二点记成第一点。
+// 与旧项目 SelectionTool 同值：右键连点的双触发不会把第二点记成第一点。
 constexpr std::int64_t kCooldownMs = 500;
 
 Box boxOf(Point const& a, Point const& b) {

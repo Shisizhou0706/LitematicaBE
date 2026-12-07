@@ -68,7 +68,7 @@ bool install() {
     if (gInstalled) {
         return true;
     }
-    // 右键入口在轻松放置的 `Item::useOn` hook 里，那边没挂上就没有任何触发点。
+    // 右键入口在轻松放置的 Item::useOn hook 里，那边没挂上就没有任何触发点。
     if (!easyplace::installed()) {
         return false;
     }

@@ -45,15 +45,15 @@ std::unordered_set<std::string> gEnabled;
 
 Stats sStats{};
 
-// ─────────────────────────── 方块类型闸门 ───────────────────────────
+// 方块类型闸门
 
-// “不该动的方块类型” 判定已提取到 `core/place/PlaceGuard`（投影打印机共用同一套）。
+// “不该动的方块类型” 判定已提取到 core/place/PlaceGuard（投影打印机共用同一套）。
 // 这里只留一个薄包装，让调用点保持可读。
 bool typeBlocked(::BlockType const& type) { return place::isRiskyType(type, place::RiskFilter{}); }
 
-// ─────────────────────────── 放置上下文 ───────────────────────────
+// 放置上下文
 
-// 一次 `Item::useOn` / `Player::useItem` 内的统计（同一次放置可能写多格）。
+// 一次 Item::useOn / Player::useItem 内的统计（同一次放置可能写多格）。
 struct Context {
     ::Player*          player{};
     int                slot{};
@@ -67,7 +67,7 @@ struct Context {
 
 thread_local Context tCtx{};
 
-// ─────────────────────────── 物品会计 ───────────────────────────
+// 物品会计
 
 struct Pending {
     std::string        playerName;
@@ -99,7 +99,7 @@ void notifyMissing(::Player& player, ::BlockType const& target) {
     player.sendMessage("§e[投影] 背包和潜影盒里都没有 §f" + target.getTypeName() + "§e，已阻止这次放置§r");
 }
 
-// 物品判定/计数也移到了 `PlaceGuard`（投影打印机复用同一套「方块 ↔ 物品」判定）。
+// 物品判定/计数也移到了 PlaceGuard（投影打印机复用同一套「方块 ↔ 物品」判定）。
 using place::stackIsBlockType;
 
 // 背包里有没有（除手持槽外）目标物品。
@@ -113,7 +113,7 @@ void scheduleAccounting() {
     if (gFlushScheduled.exchange(true)) {
         return;
     }
-    // 等一个 tick 再结算：引擎扣减手持物品的时机在 `useOn` 之后，这里让引擎先落完账，再按净额修正。
+    // 等一个 tick 再结算：引擎扣减手持物品的时机在 useOn 之后，这里让引擎先落完账，再按净额修正。
     ::ll::thread::ServerThreadExecutor::getDefault().executeAfter(
         []() {
             gFlushScheduled.store(false);
@@ -242,7 +242,7 @@ void flushContext() {
     tCtx = Context{};
 }
 
-// ─────────────────────────── setBlock 过滤 ───────────────────────────
+// setBlock 过滤
 
 } // namespace
 
@@ -333,7 +333,7 @@ namespace {
 // 定义必须早于 PlayerUseItemHook（宏展开后函数体直接引用它）。
 UseItemObserver gUseItemObserver;
 
-// `Player::useItem` 覆盖“对空气使用物品”（吃/喝/扔），是附带上下文；方块放置真正走 `Item::useOn`（见下）。
+// Player::useItem 覆盖“对空气使用物品”（吃/喝/扔），是附带上下文；方块放置真正走 Item::useOn（见下）。
 LL_TYPE_INSTANCE_HOOK(
     PlayerUseItemHook,
     ll::memory::HookPriority::Highest,
@@ -354,7 +354,7 @@ LL_TYPE_INSTANCE_HOOK(
     if (player != nullptr) {
         tCtx.player = player;
         tCtx.slot   = player->getSelectedItemSlot();
-        // `instance` 在某些服务端调用链里可能是空栈（或不是手上的那一栈），那种情况下用 `getCarriedItem()` 兜底，否则物品会计会拿不到“被扣的是哪个物品”。
+        // instance 在某些服务端调用链里可能是空栈（或不是手上的那一栈），那种情况下用 getCarriedItem() 兜底，否则物品会计会拿不到“被扣的是哪个物品”。
         if (!instance.isNull()) {
             tCtx.carriedItem = instance.mItem.get();
             tCtx.carriedAux  = instance.mAuxValue;
@@ -385,14 +385,7 @@ ll::memory::HookRegistrar<PlayerUseItemHook> gUseItemHook;
 // 「放置之前」的拦截回调（木剑选点）。只在服务端主线程读写，不加锁。
 UseOnInterceptor gInterceptor;
 
-// 方块放置链路：
-//   Item::useOn(item, entity, x, y, z, face, clickPos, ctx)
-//     → Item::_useOn(...)            （虚函数，BlockItem 覆盖）
-//     → BlockItem::_useOn(...)       （inline）
-//     → BlockSource::setBlock(...)   ← 我们的 filter 在这里改写
-//
-// 只挂 `Player::useItem` 是不够的：那是「使用物品」的入口，玩家对着方块右键放置走的是 `Item::useOn`。
-// `Item::useOn` 参数里直接有 `Actor& entity` 和手上的 `ItemStack&`，是这个功能最准的锚点。
+// 右键方块经过 Item::useOn，这里记录玩家供 setBlock 过滤器使用。
 LL_TYPE_INSTANCE_HOOK(
     ItemUseOnHook,
     ll::memory::HookPriority::Highest,

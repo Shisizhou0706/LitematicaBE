@@ -1,18 +1,5 @@
---[[
-    LitematicaBE — Minecraft Bedrock 服务端投影插件
-
-    目标基线
-      BDS          1.26.60.x（协议 2225）
-      LeviLamina   26.60.x
-    前置
-      HologramLib  26.60.8 line: headers + import lib + holo_core.dll under hologramlib/ (gitignored; see README)
-                    Missing it builds a no-prerequisite variant that degrades at runtime.
-      Protocol     bedrock-protocol static lib (174/175 subchunk codec): ..\.llsdk\endstone-proto\install
-
-    构建
-      xmake f -c -y -p windows -a x64 -m release
-      xmake -y
-]]
+-- 目标为 BDS 1.26.60 和 LeviLamina 26.60。
+-- HologramLib 和子区块编码库可选，缺失时对应显示功能降级。
 
 add_rules("mode.debug", "mode.release")
 
@@ -69,7 +56,6 @@ else
 end
 
 target("LitematicaBE")
-    -- Java 方块状态由插件的调色板映射器转换。
     add_rules("@levibuildscript/linkrule")
     add_rules("@levibuildscript/modpacker", {
         modName = "LitematicaBE",
@@ -115,10 +101,8 @@ target("LitematicaBE")
     add_packages("miniz")
 
     local data_src = path.join(project_root, "resources", "data")
-    add_defines("LITEMATICABE_PISTON_AB=0")
 
-    -- 协议库（EndstoneMC/bedrock-protocol 的静态库）：174/175 子区块包的编码器。
-    -- 编译期依赖，不随插件分发；缺目录则不启用（POC 关闭，回落 172 通道）。
+    -- 子区块协议库仅用于编译。缺少时禁用子区块拦截。
     local proto_dir = path.join(os.projectdir(), "..", ".llsdk", "endstone-proto", "install")
     if os.isdir(proto_dir) then
         add_includedirs(path.join(proto_dir, "include"))
@@ -131,7 +115,6 @@ target("LitematicaBE")
         print("[LitematicaBE] protocol lib not found under " .. proto_dir .. ", subchunk interceptor disabled")
     end
 
-    -- 内置上传服务用 Winsock。
     if is_plat("windows") then
         add_syslinks("ws2_32")
     end
@@ -147,7 +130,7 @@ target("LitematicaBE")
                            path.join(project_root, "resources", "addon"), pack_rc})
     end)
 
-    -- HologramLib：编译期直链（前置缺失时只定义宏，不 include 也不链接）
+    -- 缺少 HologramLib 时跳过前置链接。
     if hl_include then
         add_defines("LITEMATICABE_WITH_HOLOGRAMLIB=1")
         add_includedirs(hl_include)
@@ -169,9 +152,7 @@ target("LitematicaBE")
             print("[LitematicaBE] warning: missing " .. hl_libdir .. ", link will fail")
         end
 
-        -- 批量编码器（holo_core_encode_update_subchunk_blocks / holo_free）只在 holo_core.dll 里，
-        -- HologramLib.lib 没有这些导入符号。按发布约定随插件分发这个 DLL；
-        -- 同时把运行期映射表放进 data/，插件启动时从模组目录读。
+        -- HologramLib 的导入库不包含批量编码符号，因此随插件分发 holo_core.dll。
     else
         add_defines("LITEMATICABE_WITH_HOLOGRAMLIB=0")
     end
@@ -198,7 +179,7 @@ target("LitematicaBE")
 
         end
 
-        -- 仅复制运行期读取的映射表，离线生成工具的输入留在源码目录。
+        -- 只打包运行时读取的映射表。
         local dataDst = path.join(os.projectdir(), "bin", target:name(), "data")
         os.mkdir(dataDst)
         for _, name in ipairs({"export_map.json", "ghost_map_v2.json", "occlusion.json"}) do

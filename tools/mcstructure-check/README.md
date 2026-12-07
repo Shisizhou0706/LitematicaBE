@@ -1,13 +1,12 @@
 # mcstructure-check
 
-`.mcstructure` **读取侧**的离线回归工程。与 `parse-check` 同一思路：把不依赖 LeviLamina/BDS 头文件的解
-析代码单独编成一个小 exe，直接对真实文件验证容器识别与解析结果。
+`lit_mcstructure_check` 使用[共享蓝图读取库](../offline-schematic.lua)对真实文件验证容器识别，并打印调色板和解析摘要。从仓库根目录执行。
 
-```bash
+```powershell
 cd tools/mcstructure-check
 xmake f -P . -y -p windows -a x64 -m release
 xmake -P . -y
-./build/windows/x64/release/lit_mcstructure_check.exe <file.mcstructure> [...]
+./build/windows/x64/release/lit_mcstructure_check.exe 'C:/fixtures/sample.mcstructure'
 ```
 
 ```text

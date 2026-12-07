@@ -77,7 +77,6 @@ std::string stripKnownExtension(std::string name) {
     return name;
 }
 
-// 没给名字时自动起一个`sel_<yyyyMMdd-HHmmss>`（本地时间，纯 ASCII，不依赖选区坐标）。
 std::string autoSaveName() {
     auto const now = std::chrono::system_clock::now();
     auto const seconds = std::chrono::system_clock::to_time_t(now);
@@ -94,7 +93,6 @@ std::string autoSaveName() {
     return buffer;
 }
 
-// 状态串：`name[k=v,k=v]`（`PlaceResolve` 与 `LitematicFile` 用的是同一套写法）。
 std::string joinStateText(std::string const& name, mb::JavaStatePairs const& properties) {
     mb::StatePairs pairs;
     pairs.reserve(properties.size());
@@ -104,7 +102,6 @@ std::string joinStateText(std::string const& name, mb::JavaStatePairs const& pro
     return mb::buildStateText(name, pairs);
 }
 
-// Java 口径经过映射，仍按世界排列检查；原生口径另行检查原始快照。
 void verifyJavaFile(
     ::CommandOutput& output, ::BlockSource& source, selection::Box const& box,
     std::filesystem::path const& file, SaveResult& result
@@ -206,7 +203,6 @@ void verifyNativeFile(
     output.success("    原生回读自检：{} 格一致（附加层 {} 格，NBT 类型一致）", result.verifyMatched, scan.stats.liquidCells);
 }
 
-// 扫描结果 → Java 口径（`.litematic` 用）。
 bool supportsJavaWaterlogging(std::string_view name) {
     if (!name.starts_with("minecraft:")) return false;
     name.remove_prefix(10);
@@ -232,7 +228,7 @@ schematic::JavaRegion toJavaRegion(RegionScan const& scan) {
     region.sizeY       = scan.sizeY;
     region.sizeZ       = scan.sizeZ;
     region.grid        = scan.grid;
-    // Java 将伴随水层折进方块属性，不单独写第二层。
+    // Java 用 waterlogged 属性表示附加水层。
     region.totalBlocks = static_cast<std::uint64_t>(std::ranges::count_if(scan.grid, [](auto i) { return i >= 0; }));
 
     auto& converter = mb::BedrockToJava::getInstance();
@@ -251,7 +247,7 @@ schematic::JavaRegion toJavaRegion(RegionScan const& scan) {
         entry.properties = java.properties;
         region.palette.push_back(std::move(entry));
     }
-    // 同一主层排列可以同时出现在干格和含水格，分配独立的 Java 调色板项。
+    // 同一主层状态的干格和含水格需要不同的 Java 调色板项。
     std::vector<std::int32_t> wetPalette(region.palette.size(), -1);
     for (std::size_t i = 0; i < wetPalette.size(); ++i) {
         auto& entry = region.palette[i];
@@ -285,7 +281,7 @@ schematic::JavaRegion toJavaRegion(RegionScan const& scan) {
         return nullptr;
     }
 
-    // 控制台执行时借用一名在线玩家：优先挑与选区同维度的那位，没有再退回第一位。
+    // 控制台优先借用选区同维度的玩家。
     ::Player* context = player;
     if (context == nullptr) {
         level->forEachPlayer([&](::Player& candidate) {
@@ -304,14 +300,12 @@ schematic::JavaRegion toJavaRegion(RegionScan const& scan) {
         return &context->getDimensionBlockSource();
     }
 
-    // 控制台：靠 hook `BlockSource::` 捕获到的实例（世界一旦有玩家活动就会有）。
     if (auto* captured = ghost::capturedBlockSource(); captured != nullptr) {
         how = "运行时捕获的 BlockSource";
         return captured;
     }
 
-    // 控制台空服：维度表是唯一还活着的入口（`Level::getDimension` 在本服务端恒返回空，但 `DimensionManager::mDimensions` 是实打实的容器）。
-    // 26.60: forEachDimension is MCNAPI (not exported); fall through to mRegions.
+    // 空服时使用已加载区域。BDS 26.60 未导出 forEachDimension。
 
     auto& regions = *level->mRegions;
     for (auto* region : regions) {
@@ -405,12 +399,11 @@ bool saveSelection(
 
     auto name = sanitizeName(request.name);
     if (name.empty()) {
-        // 命令里没给名字（`/lit save stru`）：自动起名，别让整个操作失败。
         name = autoSaveName();
         output.success("§7没有给文件名，自动命名为 {}§r", name);
     }
 
-    // 选区记的是点选时的维度：玩家换维度后按「当前维度」读会静默导出一片错内容。
+    // 选区按点选时的维度保存，玩家之后可能换维度。
     if (player != nullptr) {
         auto const current = static_cast<std::int32_t>(player->getDimensionId());
         if (current != box.dimid) {
@@ -438,7 +431,7 @@ bool saveSelection(
         break;
     }
 
-    // 先查同名：overwrite=false 时一个都不写，绝不留下一份新一份旧的半成品。
+    // 禁止覆盖时先检查全部目标，避免只写出部分格式。
     std::error_code ec;
     for (auto const format : formats) {
         auto const path = targetPath(name, format);
@@ -614,7 +607,6 @@ void diagnoseBlock(::CommandOutput& output, ::Player* player, int x, int y, int 
 }
 
 bool runSelfTestFromEnv() {
-    // 用 Win32 读环境变量：`std::getenv` 在 /W4 + MSVC 下是弃用告警（项目把告警当错误看）。
     std::string raw;
     {
         wchar_t buffer[1024]{};
@@ -715,10 +707,9 @@ bool runSelfTestFromEnv() {
         );
     }
 
-    // 延迟 10 秒：世界刚起来时区块还没热，BlockSource 也可能没被 hook 捕获到。
+    // 延迟自检，给区块加载和 BlockSource 捕获留出时间。
     ::ll::thread::ServerThreadExecutor::getDefault().executeAfter(
         [box, request] {
-            // 结果先攒成文本，最后一次性落盘：中途抛异常也能看到走到哪一步。
             std::string log = "=== begin ===\n";
             auto        append = [&log](std::string text) {
                 log += text;

@@ -13,21 +13,18 @@ class BlockSource;
 
 namespace litematicabe::core::save {
 
-// 一条基岩方块状态：键 + 文本值 + NBT 类型。
-// `.mcstructure` 的 `states` 值带类型（`upside_down_bit` 是 Byte、`facing_direction` 是 Int、`minecraft:cardinal_direction` 是 String）。
+// 原生导出需要保留状态值的 NBT 类型。
 struct StateValue {
     std::string  key;
     std::string  value;
-    std::uint8_t tagType{3}; // `nbt::TagType`：1=Byte 3=Int 8=String
+    std::uint8_t tagType{3}; // nbt::TagType：1=Byte 3=Int 8=String
 };
 
-// 调色板条目：方块名 + 状态集合。
 struct PaletteSlot {
     std::string             name;
     nbt::TagPtr typedStates; // 直接从 mSerializationId 拷贝的原始状态树；空指针表示无状态
 };
 
-// 扫描统计（命令回显与排查用）。
 struct ScanStats {
     std::uint64_t scanned{};
     std::uint64_t nonAir{};
@@ -39,9 +36,7 @@ struct ScanStats {
     std::string              error;
 };
 
-// 一次选区扫描的结果。
-// 内存形态刻意做成「调色板 + 满网格 int32」，而不是每格一个结构体：
-// 一百万格的选区按结构体存要上百 MB，按网格只有 4 MB，而且两种格式都能直接从这里取数。
+// 用调色板和整数网格存储选区，避免逐格复制状态。
 struct RegionScan {
     std::int32_t sizeX{};
     std::int32_t sizeY{};
@@ -54,7 +49,6 @@ struct RegionScan {
     std::vector<PaletteSlot> palette; // 0 号固定是 minecraft:air
     std::vector<std::int32_t> grid;   // 主层调色板下标；-1 = 空气/结构空
     std::vector<std::int32_t> liquids; // 附加层调色板下标；-1 = 无，空数组 = 未扫描
-    // 方块实体（箱子/告示牌等内容）：网格下标 → NBT 子树。
     std::vector<std::pair<std::uint64_t, nbt::TagPtr>> blockEntities;
 
     ScanStats stats;
@@ -64,7 +58,7 @@ struct RegionScan {
              * static_cast<std::uint64_t>(sizeZ);
     }
 
-    // `.mcstructure` 的线性下标：`x·sizeZ·sizeY + y·sizeZ + z`（z 最快）。
+    // 线性下标按 X、Y、Z 排列，Z 变化最快。
     [[nodiscard]] std::uint64_t gridIndex(std::int32_t x, std::int32_t y, std::int32_t z) const noexcept {
         return static_cast<std::uint64_t>(x) * static_cast<std::uint64_t>(sizeY)
                  * static_cast<std::uint64_t>(sizeZ)
@@ -72,7 +66,6 @@ struct RegionScan {
              + static_cast<std::uint64_t>(z);
     }
 
-    // 世界坐标 → 网格下标（越界返回 false）。
     [[nodiscard]] bool indexOf(std::int32_t wx, std::int32_t wy, std::int32_t wz, std::uint64_t& out) const;
 };
 
@@ -82,14 +75,12 @@ struct ScanOptions {
     std::size_t maxBlocks{0}; // 0 = 不限（调用方已按体积上限检查过）
 };
 
-// 扫描一个选区。
-// 前置：区块会被主动拉起（BDS 对未加载区块的读会给出空气，导出就缺洞）。
-// 线程：只在服务端主线程调用（`getBlock` / `getBlockEntity` 都不线程安全）。
+// 在服务端线程扫描。未加载区块可能被 BDS 当作空气读取。
 bool scanRegion(::BlockSource& source, selection::Box const& box, ScanOptions const& options, RegionScan& out);
 
-// 从实际排列的 mSerializationId 读取原始名字与完整带类型状态；失败时不猜默认态。
+// 读取实际排列的原始名称和带类型状态。失败时不使用默认排列。
 bool captureBlockState(::Block const& block, PaletteSlot& out);
-// 仅 Java 转换与 savediag 使用文本；原生 writer 直接使用 typedStates。
+// 文本值仅用于 Java 转换和诊断，原生写入直接使用 typedStates。
 std::vector<StateValue> stateValues(PaletteSlot const& slot);
 
 } // namespace litematicabe::core::save

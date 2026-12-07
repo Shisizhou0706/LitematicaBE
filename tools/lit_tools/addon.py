@@ -1,13 +1,4 @@
-"""BP/RP 校验。
-
-校验的不是「格式合法」，而是三者是否还互相对得上：
-  1. BP / RP 的 manifest 版本一致；
-  2. `blocks/*.json` 的 identifier 唯一且都在 `lit:` 命名空间下；
-  3. BP 里引用的贴图名都能在 RP 的 `terrain_texture.json` 里找到。
-
-这三件事任一漂移，运行期表现都是「假方块显示成错块或紫黑格」，很难从日志反推，
-所以必须在离线阶段拦住。
-"""
+"""检查行为包与资源包的版本、方块标识和贴图引用。"""
 
 from __future__ import annotations
 

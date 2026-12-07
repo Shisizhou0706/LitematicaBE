@@ -26,7 +26,6 @@ function Step([string] $text) { Write-Host "`n=== $text ===" -ForegroundColor Cy
 function Ok([string] $text)   { Write-Host "  [ok] $text" -ForegroundColor Green }
 function Warn2([string] $text){ Write-Host "  [warn] $text" -ForegroundColor Yellow }
 
-# ── 前置检查 ──────────────────────────────────────────────
 Step '前置检查'
 
 $xmake = Get-Command xmake -ErrorAction SilentlyContinue
@@ -49,33 +48,20 @@ if (Test-Path $proto) {
     Warn2 '协议库缺失（..\.llsdk\endstone-proto\install）—— 174 拦截 POC 会被编成空实现'
 }
 
-# ── 配置 + 构建 ───────────────────────────────────────────
-Step '配置'
-$needConfigure = $Reconfigure -or -not (Test-Path '.xmake')
-if ($needConfigure) {
-    & xmake f -y -p windows -a x64 -m release "--levilamina_version=$LeviLaminaVersion"
-    if ($LASTEXITCODE -ne 0) { throw 'xmake f 失败' }
-    Ok "xmake f（levilamina $LeviLaminaVersion）"
-} else {
-    Warn2 '沿用现有 .xmake 配置（改了 xmake.lua 请加 -Reconfigure）'
-}
-
 Step '构建'
-& xmake -y
-if ($LASTEXITCODE -ne 0) { throw 'xmake 失败' }
+$incremental = -not $Reconfigure -and -not $PSBoundParameters.ContainsKey('LeviLaminaVersion') -and (Test-Path '.xmake')
+& (Join-Path $PSScriptRoot 'build.ps1') -Reconfigure:$Reconfigure -Incremental:$incremental -LeviLaminaVersion $LeviLaminaVersion
 Ok '构建完成'
 
-# ── 版本校验 ──────────────────────────────────────────────
 Step '版本真源校验'
-Push-Location (Join-Path $root 'tools'); & python -m lit_tools version; $vrc = $LASTEXITCODE; Pop-Location; $rc = $vrc
+Push-Location (Join-Path $root 'tools'); & python -B -m lit_tools version; $vrc = $LASTEXITCODE; Pop-Location; $rc = $vrc
 if ($rc -ne 0) { Warn2 'Version.h / lip.toml / xmake.lua / CHANGELOG 不一致' }
 else { Ok '四处版本一致' }
 
-Push-Location (Join-Path $root 'tools'); & python -m lit_tools addon; $arc = $LASTEXITCODE; Pop-Location
+Push-Location (Join-Path $root 'tools'); & python -B -m lit_tools addon; $arc = $LASTEXITCODE; Pop-Location
 if ($arc -ne 0) { Warn2 'BP/RP 清单校验未通过' }
 else { Ok 'BP/RP 清单校验通过' }
 
-# ── 组装发布包 ────────────────────────────────────────────
 Step '组装发布包'
 
 $version = (Select-String -Path 'src/LitematicaBE/Version.h' -Pattern 'kVersion\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
@@ -89,23 +75,22 @@ New-Item -ItemType Directory -Force -Path $pluginDst | Out-Null
 
 # 插件本体：DLL / PDB / holo_core / manifest / data
 Copy-Item 'bin\LitematicaBE\*' $pluginDst -Recurse -Force
-Remove-Item (Join-Path $pluginDst 'data') -Recurse -Force -ErrorAction SilentlyContinue
-Copy-Item 'bin\LitematicaBE\data' $pluginDst -Recurse -Force -ErrorAction SilentlyContinue
 Ok "插件 -> mods/LitematicaBE（$((Get-ChildItem $pluginDst -Recurse -File | Measure-Object).Count) 个文件）"
 
-Copy-Item 'resources\addon\LitematicaBE_BP' (Join-Path $stage 'behavior_packs') -Recurse -Force
-Copy-Item 'resources\addon\LitematicaBE_RP' (Join-Path $stage 'resource_packs') -Recurse -Force
+$behaviorDst = Join-Path $stage 'behavior_packs'
+$resourceDst = Join-Path $stage 'resource_packs'
+New-Item -ItemType Directory -Path $behaviorDst, $resourceDst | Out-Null
+Copy-Item 'resources\addon\LitematicaBE_BP' $behaviorDst -Recurse -Force
+Copy-Item 'resources\addon\LitematicaBE_RP' $resourceDst -Recurse -Force
 Ok 'BP/RP 已打包'
 
 # 世界包引用示例（用 BP/RP 的真实 uuid/version）
 $bpManifest = [System.IO.File]::ReadAllText((Join-Path $root 'resources\addon\LitematicaBE_BP\manifest.json'), [System.Text.Encoding]::UTF8) | ConvertFrom-Json
 $rpManifest = [System.IO.File]::ReadAllText((Join-Path $root 'resources\addon\LitematicaBE_RP\manifest.json'), [System.Text.Encoding]::UTF8) | ConvertFrom-Json
-@(
-    @{ pack_id = $bpManifest.header.uuid; version = $bpManifest.header.version }
-) | ConvertTo-Json | Set-Content (Join-Path $stage 'world_behavior_packs.example.json') -Encoding UTF8
-@(
-    @{ pack_id = $rpManifest.header.uuid; version = $rpManifest.header.version }
-) | ConvertTo-Json | Set-Content (Join-Path $stage 'world_resource_packs.example.json') -Encoding UTF8
+ConvertTo-Json -InputObject @(@{ pack_id = $bpManifest.header.uuid; version = $bpManifest.header.version }) |
+    Set-Content (Join-Path $stage 'world_behavior_packs.example.json') -Encoding UTF8
+ConvertTo-Json -InputObject @(@{ pack_id = $rpManifest.header.uuid; version = $rpManifest.header.version }) |
+    Set-Content (Join-Path $stage 'world_resource_packs.example.json') -Encoding UTF8
 Ok '世界包引用示例已生成'
 
 @"

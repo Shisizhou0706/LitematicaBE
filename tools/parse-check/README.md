@@ -1,19 +1,16 @@
 # parse-check — `.litematic` 解析回归
 
-`NbtTag.cpp` 与 `LitematicFile.cpp` 不依赖 LeviLamina/BDS 头文件，因此可以脱离游戏编译成一个小 exe，
-把「小端 NBT、gzip、位解包跨 long、属性字符串化、遍历顺序」这些最容易写错的地方钉死在 CI 之前。
+`lit_parse_check` 使用[共享蓝图读取库](../offline-schematic.lua)解析 gzip 压缩的 `.litematic`。配套的 `check.py` 逐格校验方块坐标、名称和属性。
 
 ## 跑法
 
-```bash
-# 1. 生成测例（tests/fixtures/mini.litematic + mini.expected.json）
-cd tools && python -m lit_tools fixture
+从仓库根目录执行。仓库已包含 `mini` 测例，修改生成器后可在 `tools/` 下运行 `python -B -m lit_tools fixture` 重建。
 
-# 2. 编译并对比（-P . 是必须的：仓库根也有 xmake.lua）
+```powershell
 cd tools/parse-check
 xmake f -P . -y -p windows -a x64 -m release
 xmake -P . -y
-python check.py
+python -B check.py
 ```
 
 期望输出：
@@ -25,5 +22,4 @@ python check.py
 ## 加测例
 
 改 `tools/lit_tools/fixture.py` 的 `build_fixture()`（尺寸、调色板、方块摆放），重新 `python -m lit_tools fixture` 即可。
-测例刻意保持很小（当前 350 字节）以便进仓库；它覆盖的是「跨 long / 多调色板项 / 带属性方块 / 空气跳过」，
-真实大投影请在测试服用 `/lit info <file>` 验证。
+`check.py` 会跳过没有同名 `.expected.json` 的蓝图。最小测例覆盖跨 long 解包、多个调色板项、带属性的方块和空气跳过。
