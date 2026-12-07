@@ -4,7 +4,7 @@
   <p><strong>The best solution for one-stop schematic integration on Minecraft Bedrock servers</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/release-v26.60.1-4c8bf5?style=flat-square" alt="LitematicaBE v26.60.1">
+    <img src="https://img.shields.io/badge/release-v26.60.2-4c8bf5?style=flat-square" alt="LitematicaBE v26.60.2">
     <img src="https://img.shields.io/badge/Minecraft%20Bedrock-1.26.60-62b47a?style=flat-square" alt="Minecraft Bedrock 1.26.60">
     <img src="https://img.shields.io/badge/LeviLamina-26.60-7b68ee?style=flat-square" alt="LeviLamina 26.60">
     <img src="https://img.shields.io/badge/HologramLib-26.60.8-ffb300?style=flat-square" alt="HologramLib 26.60.8">
@@ -51,7 +51,7 @@ LitematicaBE is a schematic integration add-on for Bedrock Dedicated Server (BDS
 2. **Server**: run this in the BDS root directory:
 
     ```shell
-    lip install github.com/copper-lamp/LitematicaBE
+    lip install github.com/Shisizhou0706/LitematicaBE
     ```
 
     lip installs only the plugin to `mods/LitematicaBE/`. The plugin DLL contains the behavior pack (BP) and resource pack (RP).
@@ -66,10 +66,14 @@ LitematicaBE is a schematic integration add-on for Bedrock Dedicated Server (BDS
 Install a specific version (pinning is recommended):
 
 ```shell
-lip install github.com/copper-lamp/LitematicaBE@26.60.1
+lip install github.com/Shisizhou0706/LitematicaBE@26.60.2
 ```
 
-To upgrade, run `lip update github.com/copper-lamp/LitematicaBE`.
+If you installed from the current repository, run `lip update github.com/Shisizhou0706/LitematicaBE` to upgrade.
+
+Manual download: choose the Windows x64 server asset `LitematicaBE-26.60.2-server-win-x64.zip` on the [v26.60.2 release page](https://github.com/Shisizhou0706/LitematicaBE/releases/tag/v26.60.2).
+
+> If you installed with lip from the former team repository or `LitematicaBE-beta`, `lip update` will not switch repositories automatically. Stop the server and back up your configuration and schematics, then uninstall the old package and install the new one using the command above.
 
 ## Compatibility
 
@@ -327,8 +331,8 @@ A: Check that HologramLib is installed and that its version matches your current
 Issues and pull requests are welcome.
 QQ group: 861900673
 GitHub repositories:
-- <https://github.com/copper-lamp/LitematicaBE> (team repo, official releases)
-- <https://github.com/Shisizhou0706/LitematicaBE> (development repo, latest code)
+- <https://github.com/Shisizhou0706/LitematicaBE> (current maintenance repository: source code, releases, and issue reports)
+- <https://github.com/copper-lamp/LitematicaBE> (former team repository, for historical releases)
 
 ## Credits
 
