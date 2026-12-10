@@ -55,7 +55,7 @@
           "ambient_occlusion": false
         },
         "cauldron_top": {
-          "texture": "ghost_cauldron_top",
+          "texture": "ghost_cauldron_top_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
@@ -105,7 +105,7 @@
               "ambient_occlusion": false
             },
             "cauldron_top": {
-              "texture": "ghost_cauldron_top",
+              "texture": "ghost_cauldron_top_model_outline",
               "render_method": "blend",
               "face_dimming": false,
               "ambient_occlusion": false
@@ -136,7 +136,7 @@
               "ambient_occlusion": false
             },
             "liquid": {
-              "texture": "ghost_powder_snow",
+              "texture": "ghost_powder_snow_model_outline",
               "render_method": "blend",
               "face_dimming": false,
               "ambient_occlusion": false
@@ -148,7 +148,7 @@
               "ambient_occlusion": false
             },
             "cauldron_top": {
-              "texture": "ghost_cauldron_top",
+              "texture": "ghost_cauldron_top_model_outline",
               "render_method": "blend",
               "face_dimming": false,
               "ambient_occlusion": false

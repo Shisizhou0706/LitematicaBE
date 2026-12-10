@@ -11,7 +11,7 @@
       "minecraft:geometry": "geometry.lit_cross",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_sugar_cane",
+          "texture": "ghost_sugar_cane_plant_outline",
           "render_method": "alpha_test",
           "face_dimming": false,
           "ambient_occlusion": false

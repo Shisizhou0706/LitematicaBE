@@ -100,6 +100,42 @@ void testVariantParsing() {
     expect(quoted.variant == "黄绿色", "带引号的状态键值也能解析");
 }
 
+void testFluidMaterials() {
+    std::vector<std::string> const palette = {
+        "minecraft:water[level=0]",
+        "minecraft:water[level=1]",
+        "minecraft:water[level=8]",
+        "minecraft:lava[level=0]",
+        "minecraft:lava[level=2]",
+        "minecraft:water[liquid_depth=0]",
+        "minecraft:flowing_water[minecraft:liquid_depth=0]",
+        "minecraft:flowing_water[liquid_depth=8]",
+        "minecraft:flowing_lava[liquid_depth=0]",
+        "minecraft:flowing_lava[liquid_depth=10]",
+        "minecraft:oak_stairs[waterlogged=true]",
+        "minecraft:cauldron[cauldron_liquid=water,fill_level=6]",
+        "minecraft:water_cauldron[level=3]",
+        "minecraft:lava_cauldron",
+        "minecraft:cauldron",
+        "minecraft:water",
+        "minecraft:flowing_water",
+    };
+    std::vector<std::uint32_t> const ids = {0, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
+    std::vector<bool> placeable(palette.size(), true);
+    placeable[1] = false;
+    placeable[7] = false;
+
+    auto const report = rep::countMaterials(palette, ids, &placeable);
+    expect(report.totalBlocks == 11 && report.distinctStates == 11 && report.unplaceable == 0,
+           "流动和下落的流体不进入合计、状态数或不可放置统计");
+    std::unordered_map<std::string, std::uint64_t> counts;
+    for (auto const& item : report.items) {
+        counts.emplace(item.name, item.count);
+    }
+    expect(counts == decltype(counts){{"water", 4}, {"lava", 2}, {"oak_stairs", 1}, {"cauldron", 4}},
+           "Java 和基岩流体只计源头，含水楼梯及装有流体的炼药锅只计方块本身");
+}
+
 void testWorkbook(std::filesystem::path const& file) {
     rep::Workbook book;
     book.title   = "材料清单 - 自检样例";
@@ -221,7 +257,10 @@ rep::MaterialReport countFromProjection(std::filesystem::path const& file, std::
             error = readError.message;
             return {};
         }
-        sch::forEachBlock(structure, push);
+        sch::forEachBlock(structure, [&](sch::BlockRef const& ref) {
+            blockIds.push_back(intern(stateTextOf(structure.palette[ref.paletteIndex].name, ref.properties)));
+            return true;
+        });
     } else {
         sch::LitematicFile litematic;
         if (auto const readError = sch::readLitematic(file, litematic); !readError.ok()) {
@@ -306,6 +345,7 @@ int main(int argc, char** argv) {
     }
 
     testMaterialCounter();
+    testFluidMaterials();
     testVariantParsing();
     testWorkbook(output);
 

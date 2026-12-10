@@ -955,6 +955,24 @@
     }
    }
   },
+  "anvil": {
+   "match": [
+    "anvil",
+    "chipped_anvil",
+    "damaged_anvil"
+   ],
+   "java": {
+    "facing": {
+     "to": "minecraft:cardinal_direction",
+     "map": {
+      "north": "north",
+      "east": "east",
+      "south": "south",
+      "west": "west"
+     }
+    }
+   }
+  },
   "furnace": {
    "match": [
     "furnace",

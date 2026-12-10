@@ -30,6 +30,8 @@ char const* pageName(Page page) {
         return "layer-range";
     case Page::About:
         return "about";
+    case Page::Materials:
+        return "materials";
     }
     return "?";
 }

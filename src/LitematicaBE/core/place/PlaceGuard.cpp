@@ -2,6 +2,7 @@
 
 #include "mc/deps/nbt/ByteTag.h"
 #include "mc/deps/nbt/CompoundTag.h"
+#include "mc/deps/nbt/IntTag.h"
 #include "mc/deps/nbt/ListTag.h"
 #include "mc/deps/nbt/StringTag.h"
 #include "mc/deps/nbt/Tag.h"
@@ -28,29 +29,6 @@ namespace {
 
 bool nameHas(std::string_view haystack, std::string_view needle) {
     return haystack.find(needle) != std::string_view::npos;
-}
-
-std::unordered_map<::BlockType const*, RiskBits> gRiskCache;
-
-RiskBits computeRisk(::BlockType const& type) {
-    RiskBits bits;
-
-    auto const& name = type.getTypeName();
-
-    if (nameHas(name, "water") || nameHas(name, "lava") || nameHas(name, "flowing")) {
-        bits.fluid = true;
-    }
-
-    // 逐格改写多格方块会留下不匹配的另一半。
-    if (nameHas(name, "door") || name == "minecraft:bed" || nameHas(name, "double_plant")) {
-        bits.multiblock = true;
-    }
-    if (name == "minecraft:tall_grass" || name == "minecraft:large_fern" || name == "minecraft:sunflower"
-        || name == "minecraft:lilac" || name == "minecraft:rose_bush" || name == "minecraft:peony") {
-        bits.multiblock = true;
-    }
-
-    return bits;
 }
 
 // 玩家常用的装饰不默认覆盖，可在 extraReplaceable 中追加。
@@ -158,6 +136,17 @@ int takeFromContainer(::ItemStackBase& stack, ::BlockType const& type, int want)
         return 0;
     }
 
+    auto const* items = containerItemsOf(stack.mUserData.get());
+    if (items == nullptr) return 0;
+
+    auto const& wantName = type.getTypeName();
+    std::size_t first = 0;
+    for (; first < items->size(); ++first) {
+        auto const* entry = asEntry((*items)[first]);
+        if (entry && entryName(*entry) == wantName && entryCount(*entry) > 0) break;
+    }
+    if (first == items->size()) return 0;
+
     auto                           cloned = stack.mUserData->copy();
     std::unique_ptr<::CompoundTag> owned{static_cast<::CompoundTag*>(cloned.release())};
     if (owned == nullptr) {
@@ -169,10 +158,9 @@ int takeFromContainer(::ItemStackBase& stack, ::BlockType const& type, int want)
         return 0;
     }
 
-    auto const& wantName  = type.getTypeName();
     int         remaining = want;
 
-    for (std::size_t i = 0; i < list->size() && remaining > 0;) {
+    for (std::size_t i = first; i < list->size() && remaining > 0;) {
         auto* entry = asMutableEntry((*list)[i]);
         if (entry == nullptr || entryName(*entry) != wantName) {
             ++i;
@@ -203,19 +191,36 @@ int takeFromContainer(::ItemStackBase& stack, ::BlockType const& type, int want)
 
 } // namespace
 
-RiskBits const& riskBitsOf(::BlockType const& type) {
-    if (auto const it = gRiskCache.find(&type); it != gRiskCache.end()) {
-        return it->second;
+std::optional<PairPart> pairPart(::Block const& block) {
+    std::string_view const name = block.getTypeName();
+    bool const bed = name == "minecraft:bed";
+    if (!bed && !name.ends_with("_door") && name != "minecraft:double_plant"
+        && name != "minecraft:tall_grass" && name != "minecraft:large_fern" && name != "minecraft:sunflower"
+        && name != "minecraft:lilac" && name != "minecraft:rose_bush" && name != "minecraft:peony"
+        && name != "minecraft:pitcher_plant" && name != "minecraft:small_dripleaf_block") {
+        return std::nullopt;
     }
-    return gRiskCache.emplace(&type, computeRisk(type)).first->second;
+    auto const& nbt = *block.mSerializationId;
+    if (!nbt.contains("states", ::Tag::Type::Compound)) return std::nullopt;
+    auto const& states = nbt.at("states").get<::CompoundTag>();
+    auto const* half = bed ? "head_piece_bit" : "upper_block_bit";
+    if (!states.contains(half, ::Tag::Type::Byte)) return std::nullopt;
+    bool const secondary = static_cast<int>(states.at(half).get<::ByteTag>()) != 0;
+    if (!bed) return PairPart{secondary, 0, 1, 0};
+    if (!states.contains("direction", ::Tag::Type::Int)) return std::nullopt;
+    switch (static_cast<int>(states.at("direction").get<::IntTag>())) {
+    case 0: return PairPart{secondary, 0, 0, 1};
+    case 1: return PairPart{secondary, -1, 0, 0};
+    case 2: return PairPart{secondary, 0, 0, -1};
+    case 3: return PairPart{secondary, 1, 0, 0};
+    default: return std::nullopt;
+    }
 }
 
-bool isRiskyType(::BlockType const& type, RiskFilter filter) {
-    auto const& bits = riskBitsOf(type);
-    return (filter.multiblock && bits.multiblock) || (filter.fluid && bits.fluid);
+bool isFluidType(::BlockType const& type) {
+    auto const& name = type.getTypeName();
+    return nameHas(name, "water") || nameHas(name, "lava") || nameHas(name, "flowing");
 }
-
-bool isFluidType(::BlockType const& type) { return riskBitsOf(type).fluid; }
 
 bool stackIsBlockType(::ItemStackBase const& stack, ::BlockType const& type) {
     if (stack.isNull() || stack.mCount == 0) {
@@ -225,7 +230,8 @@ bool stackIsBlockType(::ItemStackBase const& stack, ::BlockType const& type) {
         return true;
     }
     auto const* item = stack.mItem.get();
-    return item != nullptr && item->mBlockType == &type;
+    return item != nullptr && (item->mBlockType == &type
+        || (type.getTypeName() == "minecraft:bed" && stack.getTypeName() == "minecraft:bed"));
 }
 
 int findBlockItemSlot(::Inventory& inv, ::BlockType const& type, int preferSlot) {
@@ -243,6 +249,17 @@ int findBlockItemSlot(::Inventory& inv, ::BlockType const& type, int preferSlot)
         }
     }
     return -1;
+}
+
+bool hasBlockItem(::Inventory& inv, ::BlockType const& type, int skipSlot) {
+    int const size = inv.getContainerSize();
+    for (int i = 0; i < size; ++i) {
+        if (i != skipSlot && stackIsBlockType(inv.getItem(i), type)) return true;
+    }
+    for (int i = 0; i < size; ++i) {
+        if (i != skipSlot && countInContainer(inv.getItem(i), type) > 0) return true;
+    }
+    return false;
 }
 
 int countBlockItem(::Inventory& inv, ::BlockType const& type, int skipSlot) {
@@ -280,7 +297,7 @@ int countInContainer(::ItemStackBase const& stack, ::BlockType const& type) {
         if (entry == nullptr || entryName(*entry) != wantName) {
             continue;
         }
-        total += entryCount(*entry);
+        total += std::max(0, entryCount(*entry));
     }
     return total;
 }
@@ -322,6 +339,70 @@ int takeBlockItem(::Inventory& inv, ::BlockType const& type, int want, int skipS
     }
 
     return want - remaining;
+}
+
+void ShulkerMaterialIndex::build() {
+    // 倒序建表，扣完 vector 末尾的盒子后，直接取下一个背包槽位。
+    for (int i = mInventory.getContainerSize(); i-- > 0;) {
+        auto const& stack = mInventory.getItem(i);
+        if (!isShulkerStack(stack)) continue;
+        auto const* items = containerItemsOf(stack.mUserData.get());
+        if (!items) continue;
+
+        for (std::size_t j = 0; j < items->size(); ++j) {
+            auto const* entry = asEntry((*items)[j]);
+            if (!entry) continue;
+            auto const name = entryName(*entry);
+            int const count = entryCount(*entry);
+            if (name.empty() || count <= 0) continue;
+
+            auto& slots = mSlots[std::string{name}];
+            if (slots.empty() || slots.back().index != i) slots.push_back({i, 0});
+            slots.back().remaining += count;
+        }
+    }
+    mBuilt = true;
+}
+
+void ShulkerMaterialIndex::invalidate() {
+    mSlots.clear();
+    mBuilt = false;
+}
+
+ShulkerMaterialIndex::Slot* ShulkerMaterialIndex::firstSlot(::BlockType const& type) {
+    if (!mBuilt) build();
+    auto const it = mSlots.find(type.getTypeName());
+    return it == mSlots.end() || it->second.empty() ? nullptr : &it->second.back();
+}
+
+int ShulkerMaterialIndex::findSlot(::BlockType const& type) {
+    auto const* cached = firstSlot(type);
+    if (!cached) return -1;
+    if (cached->index < mInventory.getContainerSize()
+        && countInContainer(mInventory.getItem(cached->index), type) == cached->remaining) {
+        return cached->index;
+    }
+
+    invalidate();
+    auto const* refreshed = firstSlot(type);
+    return refreshed ? refreshed->index : -1;
+}
+
+bool ShulkerMaterialIndex::takeOne(::BlockType const& type, int slot) {
+    auto const it = mSlots.find(type.getTypeName());
+    if (slot >= 0 && slot < mInventory.getContainerSize() && it != mSlots.end()
+        && !it->second.empty() && it->second.back().index == slot) {
+        auto& slots = it->second;
+        auto& stack = const_cast<::ItemStack&>(mInventory.getItem(slot));
+        if (countInContainer(stack, type) == slots.back().remaining && takeFromContainer(stack, type, 1) == 1) {
+            if (--slots.back().remaining == 0) slots.pop_back();
+            return true;
+        }
+    }
+
+    // 方块写入可能同步触发其它插件操作背包，重新按最新库存扣料。
+    invalidate();
+    return takeBlockItem(mInventory, type, 1) == 1;
 }
 
 bool isReplaceableForPrint(::Block const& block, std::string_view const* extra, unsigned extraCount) {

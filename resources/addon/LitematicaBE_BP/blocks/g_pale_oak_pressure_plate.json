@@ -37,7 +37,7 @@
       },
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_pale_oak_planks",
+          "texture": "ghost_pale_oak_planks_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

@@ -253,6 +253,8 @@ char const* pageTitle(Page page) {
         return "投影管理";
     case Page::ProjectOps:
         return "投影操作";
+    case Page::Materials:
+        return "材料统计";
     case Page::LoadNew:
         return "加载新投影";
     case Page::Aux:
@@ -408,13 +410,12 @@ void buildProjectOps(MenuForm& menu, std::string const& name, PlayerUiState& sta
         });
     });
 
-    menu.button("导出材料统计", [name, id](::Player& p) {
-        runAction(p, name, Page::ProjectOps, [id](::CommandOutput& out) {
-            if (!makeActive(out, id)) {
-                return;
-            }
-            report::exportMaterials(out);
-        });
+    menu.button("材料统计", [name, id](::Player& p) {
+        auto& st = MenuState::getInstance().get(name);
+        st.targetSessionId = id;
+        st.lastResult.clear();
+        st.lastResultError = false;
+        showPage(p, Page::Materials);
     });
 
     menu.button("重新加载", [name, id](::Player& p) {
@@ -425,11 +426,45 @@ void buildProjectOps(MenuForm& menu, std::string const& name, PlayerUiState& sta
                 return;
             }
             target->sendCachedTo(p);
-            out.success("已把 #{} {} 的当前显示层重新推送", target->id(), target->label());
+            out.success("已启动 #{} {} 的当前显示层重发", target->id(), target->label());
         });
     });
 
     appendBack(menu, Page::Projects);
+}
+
+void buildMaterials(MenuForm& menu, std::string const& name, PlayerUiState const& state) {
+    auto* session = ghost::ProjectionManager::getInstance().find(state.targetSessionId);
+    if (session == nullptr) {
+        menu.line("§c这份投影已经不存在。§r");
+        appendBack(menu, Page::Projects);
+        return;
+    }
+
+    menu.button("导出统计", [name, id = session->id()](::Player& p) {
+        auto& st = MenuState::getInstance().get(name);
+        st.targetSessionId = id;
+        runAction(p, name, Page::Materials, [id](::CommandOutput& out) {
+            auto* target = ghost::ProjectionManager::getInstance().find(id);
+            if (target == nullptr) {
+                out.error("这份投影已经不存在");
+                return;
+            }
+            report::exportMaterials(out, *target);
+        });
+    });
+    if (!state.lastResult.empty()) {
+        menu.form.appendLabel(state.lastResult);
+    }
+
+    auto const rows = report::materialRows(*session);
+    if (rows.empty()) {
+        menu.form.appendLabel("这份投影没有统计到方块。");
+    }
+    for (auto const& row : rows) {
+        menu.form.appendLabel(row);
+    }
+    appendBack(menu, Page::ProjectOps);
 }
 
 void buildLoadNew(MenuForm& menu, std::string const& name, PlayerUiState& state) {
@@ -947,6 +982,9 @@ void showPage(::Player& player, Page page) {
         break;
     case Page::ProjectOps:
         buildProjectOps(menu, name, state);
+        break;
+    case Page::Materials:
+        buildMaterials(menu, name, state);
         break;
     case Page::LoadNew:
         buildLoadNew(menu, name, state);

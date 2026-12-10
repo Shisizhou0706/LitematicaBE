@@ -104,7 +104,11 @@ std::size_t ProjectionSession::correctFilledFor(::Player& player) {
         if (entry.hidden || !isShownY(entry.y)) {
             continue;
         }
-        auto const& block = source.getBlock(::BlockPos{entry.x, entry.y, entry.z});
+        ::BlockPos const pos{entry.x, entry.y, entry.z};
+        if (!source.getChunkAt(pos)) {
+            continue;
+        }
+        auto const& block = source.getBlock(pos);
         if (!block.isAir()) {
             changes.push_back({entry.x, entry.y, entry.z, static_cast<std::uint32_t>(block.mNetworkId),
                                BatchEncoder::kUpdateFlags, 0, 0});
@@ -113,10 +117,26 @@ std::size_t ProjectionSession::correctFilledFor(::Player& player) {
     return sendChanges(player, changes);
 }
 
-std::size_t ProjectionSession::repaintSubchunkFor(
-    ::Player& player, std::int32_t x, std::int32_t y, std::int32_t z
-) {
-    return repaintSubchunkKeyFor(player, packKey(x >> 4, y >> 4, z >> 4));
+std::vector<HoloBlockChange> ProjectionSession::ghostChanges(
+    ::BlockSource& source, std::span<std::uint32_t const> indices
+) const {
+    if (indices.empty()) {
+        return {};
+    }
+    // 每批方块属于同一子区块，只需检查一次区块是否加载。
+    auto const& first = mBlocks[indices.front()];
+    if (!source.getChunkAt(::BlockPos{first.x, first.y, first.z})) {
+        return {};
+    }
+    std::vector<HoloBlockChange> changes;
+    changes.reserve(indices.size());
+    for (auto const index : indices) {
+        auto const& entry = mBlocks[index];
+        if (!entry.hidden && isShownY(entry.y) && source.getBlock(::BlockPos{entry.x, entry.y, entry.z}).isAir()) {
+            changes.push_back({entry.x, entry.y, entry.z, entry.runtimeId, BatchEncoder::kUpdateFlags, 0, 0});
+        }
+    }
+    return changes;
 }
 
 std::size_t ProjectionSession::repaintSubchunkKeyFor(::Player& player, std::uint64_t subKey) {
@@ -127,18 +147,10 @@ std::size_t ProjectionSession::repaintSubchunkKeyFor(::Player& player, std::uint
     if (subIt == mSubchunkCells.end()) {
         return 0;
     }
-    std::vector<HoloBlockChange> changes;
-    changes.reserve(subIt->second.size());
-    for (auto const index : subIt->second) {
-        auto const& entry = mBlocks[index];
-        if (!entry.hidden && isShownY(entry.y) && !mFilledCells.contains(index)) {
-            changes.push_back({entry.x, entry.y, entry.z, entry.runtimeId, BatchEncoder::kUpdateFlags, 0, 0});
-        }
-    }
-    return sendChanges(player, changes);
+    return sendChanges(player, ghostChanges(player.getDimensionBlockSource(), subIt->second));
 }
 
-void ProjectionSession::afterGhostPush(::Player& player) {
+void ProjectionSession::correctAfterPlacement(::Player& player) {
     if (!mActive || mFilledCells.empty() || mShownIndices.empty() || !acceptsViewer(player) ||
         !mViewers.contains(player.getRealName())) {
         return;
@@ -164,7 +176,7 @@ void ProjectionSession::scheduleFilledCorrection(::Player& player) {
                 if (viewer.getRealName() != name) {
                     return true;
                 }
-                session->afterGhostPush(viewer);
+                session->correctAfterPlacement(viewer);
                 return false;
             });
         },
@@ -185,7 +197,7 @@ void ProjectionSession::repaintOne(std::int32_t x, std::int32_t y, std::int32_t 
 }
 
 void ProjectionSession::sendRepaint(std::int32_t x, std::int32_t y, std::int32_t z) {
-    if (!mActive || !isShownY(y) || isFilled(x, y, z)) {
+    if (!mActive || !isShownY(y)) {
         return;
     }
     auto const it = mIndex.find(packKey(x, y, z));
@@ -193,21 +205,10 @@ void ProjectionSession::sendRepaint(std::int32_t x, std::int32_t y, std::int32_t
     if (it == mIndex.end() || !level) {
         return;
     }
-    if (mBlocks[it->second].hidden) return;
-    auto const runtimeId = mBlocks[it->second].runtimeId;
-    std::vector<HoloBlockChange> const changes{{x, y, z, runtimeId, BatchEncoder::kUpdateFlags, 0, 0}};
-    std::vector<EncodedPacket> packets;
-    if (BatchEncoder::getInstance().encode(changes, packets) == 0) {
-        return;
-    }
-    auto& sender = PacketSender::getInstance();
+    std::span const cell{&it->second, 1};
     level->forEachPlayer([&](::Player& player) {
-        if (!acceptsViewer(player) || !mViewers.contains(player.getRealName()) ||
-            !player.getDimensionBlockSource().getBlock(::BlockPos{x, y, z}).isAir()) {
-            return true;
-        }
-        for (auto const& packet : packets) {
-            sender.send(player, packet.packetId, packet.body);
+        if (acceptsViewer(player) && mViewers.contains(player.getRealName())) {
+            sendChanges(player, ghostChanges(player.getDimensionBlockSource(), cell));
         }
         return true;
     });

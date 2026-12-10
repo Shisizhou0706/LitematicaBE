@@ -35,7 +35,7 @@
           "ambient_occlusion": false
         },
         "sculk_shrieker_top": {
-          "texture": "ghost_sculk_shrieker_top",
+          "texture": "ghost_sculk_shrieker_top_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
@@ -79,7 +79,7 @@
               "ambient_occlusion": false
             },
             "sculk_shrieker_top": {
-              "texture": "ghost_sculk_shrieker_top",
+              "texture": "ghost_sculk_shrieker_top_model_outline",
               "render_method": "blend",
               "face_dimming": false,
               "ambient_occlusion": false

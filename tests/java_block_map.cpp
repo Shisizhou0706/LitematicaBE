@@ -69,6 +69,14 @@ int main(int argc, char** argv) {
                 && mapped.unsupportedKeys.empty(), name);
         };
         checkStates("cake", {{"bites", "4"}}, {{"bite_counter", "4"}});
+        for (std::string_view name : {"minecraft:anvil", "minecraft:chipped_anvil", "minecraft:damaged_anvil"}) {
+            for (auto const* facing : {"north", "east", "south", "west"}) {
+                auto const anvil = map.map(name, {{"facing", facing}});
+                check(anvil.kind == JavaBlockMap::Kind::Mapped && anvil.primary.name == name
+                    && anvil.primary.states == StatePairs{{"minecraft:cardinal_direction", facing}}
+                    && anvil.unsupportedKeys.empty(), name);
+            }
+        }
         for (auto const& [java, bedrock] : StatePairs{
             {"wall_torch", "torch"}, {"soul_wall_torch", "soul_torch"}, {"copper_wall_torch", "copper_torch"},
             {"redstone_wall_torch", "unlit_redstone_torch"},

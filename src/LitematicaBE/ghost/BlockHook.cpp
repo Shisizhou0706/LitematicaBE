@@ -18,6 +18,7 @@ namespace {
 
 std::atomic<std::uint64_t> gSetCalls{0};
 SetBlockFilter             gFilter = nullptr;
+BlockReplacementObserver   gReplacementObserver = nullptr;
 
 ::BlockSource* gCapturedSource = nullptr;
 bool           gCaptureInstalled{false};
@@ -69,7 +70,9 @@ LL_TYPE_INSTANCE_HOOK(
             return false;
         case SetBlockVerdict::Replace:
             if (replacement != nullptr) {
-                return origin(pos, *replacement, updateFlags, syncMsg, changeSourceContext);
+                bool const result = origin(pos, *replacement, updateFlags, syncMsg, changeSourceContext);
+                if (result && gReplacementObserver) gReplacementObserver(pos, block, *replacement);
+                return result;
             }
             break;
         case SetBlockVerdict::Pass:
@@ -111,7 +114,10 @@ bool blockHookInstalled() { return gInstalled; }
 
 std::uint64_t blockSetCalls() { return gSetCalls.load(); }
 
-void setBlockFilter(SetBlockFilter fn) { gFilter = fn; }
+void setBlockFilter(SetBlockFilter fn, BlockReplacementObserver observer) {
+    gFilter = fn;
+    gReplacementObserver = observer;
+}
 
 SetBlockFilter blockFilter() { return gFilter; }
 

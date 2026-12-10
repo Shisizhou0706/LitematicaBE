@@ -3723,6 +3723,150 @@
     },
     "ghost_zombie": {
       "textures": "textures/blocks/ghost/ghost_zombie"
+    },
+    "ghost_acacia_planks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_acacia_planks_model_outline"
+    },
+    "ghost_bamboo_planks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_bamboo_planks_model_outline"
+    },
+    "ghost_birch_planks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_birch_planks_model_outline"
+    },
+    "ghost_blackstone_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_blackstone_model_outline"
+    },
+    "ghost_cake_side_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_cake_side_model_outline"
+    },
+    "ghost_cauldron_top_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_cauldron_top_model_outline"
+    },
+    "ghost_cherry_planks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_cherry_planks_model_outline"
+    },
+    "ghost_cinnabar_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_cinnabar_model_outline"
+    },
+    "ghost_cinnabar_bricks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_cinnabar_bricks_model_outline"
+    },
+    "ghost_cobbled_deepslate_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_cobbled_deepslate_model_outline"
+    },
+    "ghost_cobblestone_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_cobblestone_model_outline"
+    },
+    "ghost_crimson_planks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_crimson_planks_model_outline"
+    },
+    "ghost_dark_oak_planks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_dark_oak_planks_model_outline"
+    },
+    "ghost_dead_bush_plant_outline": {
+      "textures": "textures/blocks/ghost/ghost_dead_bush_plant_outline"
+    },
+    "ghost_deepslate_bricks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_deepslate_bricks_model_outline"
+    },
+    "ghost_deepslate_tiles_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_deepslate_tiles_model_outline"
+    },
+    "ghost_dirt_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_dirt_model_outline"
+    },
+    "ghost_end_bricks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_end_bricks_model_outline"
+    },
+    "ghost_glass_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_glass_model_outline"
+    },
+    "ghost_gold_block_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_gold_block_model_outline"
+    },
+    "ghost_iron_block_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_iron_block_model_outline"
+    },
+    "ghost_jungle_planks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_jungle_planks_model_outline"
+    },
+    "ghost_log_big_oak_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_log_big_oak_model_outline"
+    },
+    "ghost_mangrove_planks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_mangrove_planks_model_outline"
+    },
+    "ghost_mud_bricks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_mud_bricks_model_outline"
+    },
+    "ghost_oak_planks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_oak_planks_model_outline"
+    },
+    "ghost_pale_oak_planks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_pale_oak_planks_model_outline"
+    },
+    "ghost_planks_oak_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_planks_oak_model_outline"
+    },
+    "ghost_polished_blackstone_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_polished_blackstone_model_outline"
+    },
+    "ghost_polished_blackstone_bricks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_polished_blackstone_bricks_model_outline"
+    },
+    "ghost_polished_cinnabar_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_polished_cinnabar_model_outline"
+    },
+    "ghost_polished_deepslate_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_polished_deepslate_model_outline"
+    },
+    "ghost_polished_sulfur_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_polished_sulfur_model_outline"
+    },
+    "ghost_polished_tuff_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_polished_tuff_model_outline"
+    },
+    "ghost_poplar_planks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_poplar_planks_model_outline"
+    },
+    "ghost_powder_snow_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_powder_snow_model_outline"
+    },
+    "ghost_red_nether_brick_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_red_nether_brick_model_outline"
+    },
+    "ghost_red_sandstone_normal_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_red_sandstone_normal_model_outline"
+    },
+    "ghost_resin_bricks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_resin_bricks_model_outline"
+    },
+    "ghost_sandstone_normal_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_sandstone_normal_model_outline"
+    },
+    "ghost_sculk_shrieker_top_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_sculk_shrieker_top_model_outline"
+    },
+    "ghost_stone_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_stone_model_outline"
+    },
+    "ghost_sugar_cane_plant_outline": {
+      "textures": "textures/blocks/ghost/ghost_sugar_cane_plant_outline"
+    },
+    "ghost_sulfur_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_sulfur_model_outline"
+    },
+    "ghost_sulfur_bricks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_sulfur_bricks_model_outline"
+    },
+    "ghost_tuff_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_tuff_model_outline"
+    },
+    "ghost_tuff_bricks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_tuff_bricks_model_outline"
+    },
+    "ghost_warped_planks_model_outline": {
+      "textures": "textures/blocks/ghost/ghost_warped_planks_model_outline"
     }
   }
 }

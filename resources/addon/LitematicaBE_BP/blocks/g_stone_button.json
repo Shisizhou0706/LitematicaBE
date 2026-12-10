@@ -31,7 +31,7 @@
       },
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_stone",
+          "texture": "ghost_stone_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

@@ -25,6 +25,7 @@ enum class Page : int {
     Layer       = 9,  // 分层显示
     LayerRange  = 10, // 显示特定层（CustomForm）
     About       = 11, // 关于投影
+    Materials   = 12, // 材料统计
 };
 
 [[nodiscard]] char const* pageName(Page page);

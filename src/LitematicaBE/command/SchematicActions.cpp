@@ -469,7 +469,7 @@ void resendAll(::CommandOutput& output) {
         return;
     }
     auto const mirror = session->mirror();
-    if (mirror.cachedPackets == 0) {
+    if (mirror.displayBatches == 0) {
         output.error("当前没有显示任何层");
         return;
     }
@@ -492,14 +492,14 @@ void resendAll(::CommandOutput& output) {
     });
 
     if (players == 0) {
-        output.success("当前没有在线玩家，未重发（缓冲 {} 包 / {} 格）", mirror.cachedPackets, mirror.blocksPerViewer);
+        output.success("当前没有在线玩家，未重发（{} 批 / {} 个投影格）", mirror.displayBatches, mirror.blocksPerViewer);
         return;
     }
     output.success(
-        "已向 {} 名玩家重发当前层：{} 格 / {} 包{}",
+        "已为 {} 名玩家启动当前层重发：{} 个投影格 / {} 批{}",
         players,
         mirror.blocksPerViewer,
-        mirror.cachedPackets,
+        mirror.displayBatches,
         session->privateMode() ? "（私有）" : ""
     );
 }

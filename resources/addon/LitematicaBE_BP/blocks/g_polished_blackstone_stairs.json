@@ -26,7 +26,7 @@
       "minecraft:geometry": "geometry.lit_stairs",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_polished_blackstone",
+          "texture": "ghost_polished_blackstone_model_outline",
           "render_method": "alpha_test",
           "face_dimming": false,
           "ambient_occlusion": false

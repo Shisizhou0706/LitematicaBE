@@ -37,13 +37,13 @@
       },
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_glass",
+          "texture": "ghost_glass_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
         },
         "pane": {
-          "texture": "ghost_glass",
+          "texture": "ghost_glass_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

@@ -50,7 +50,7 @@
       },
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_blackstone",
+          "texture": "ghost_blackstone_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

@@ -26,7 +26,7 @@
       "minecraft:geometry": "geometry.lit_stairs_up",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_pale_oak_planks",
+          "texture": "ghost_pale_oak_planks_model_outline",
           "render_method": "alpha_test",
           "face_dimming": false,
           "ambient_occlusion": false
