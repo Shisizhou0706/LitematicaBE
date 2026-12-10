@@ -1,9 +1,4 @@
-"""从 BP 生成假方块映射清单。
-
-输出 `resources/data/generated/ghost_blocks.json`：C++ 映射层的输入。
-只描述「有哪些方块、各自有哪些状态」，不含 Java→BE 的转换规则（那是 mapping 模块的事，
-且规则要能独立演进）。
-"""
+"""从行为包提取虚影名称和状态声明。"""
 
 from __future__ import annotations
 

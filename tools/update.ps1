@@ -5,7 +5,7 @@
 .DESCRIPTION
     One command for the everyday loop:
 
-        xmake f (configure)  ->  xmake -y (build)  ->  deploy.ps1  ->  [verify-stage-a.ps1]
+        build.ps1  ->  deploy.ps1  ->  [verify-stage-a.ps1]
 
     Build output goes to bin/LitematicaBE (mod + manifest + holo_core.dll), then
     deploy.ps1 backs up and copies it into the server together with the BP/RP.
@@ -65,22 +65,16 @@ Say '================================================' 'Cyan'
 Say "repo   : $repo"
 Say "server : $ServerRoot"
 
-# ------------------------------------------------------------- toolchain gate
 if (-not $SkipBuild) {
-    if (-not (Get-Command xmake -ErrorAction SilentlyContinue)) {
-        throw 'xmake not found in PATH. Install it or open a shell that has it.'
-    }
-    $xmakePath = (Get-Command xmake).Source
-    Say ("xmake  : " + $xmakePath) 'DarkGray'
+    Say "build  : $(Join-Path $PSScriptRoot 'build.ps1')" 'DarkGray'
 }
 
-# -------------------------------------------------------------------- version
 # Not blocking: during development the version may legitimately be in flux.
 if (Get-Command python -ErrorAction SilentlyContinue) {
     Push-Location (Join-Path $repo 'tools')
     try {
         $env:PYTHONIOENCODING = 'utf-8'
-        $versionOut = python -m lit_tools version 2>&1
+        $versionOut = python -B -m lit_tools version 2>&1
         if ($LASTEXITCODE -eq 0) {
             $versionOut | ForEach-Object { Say ("  " + $_) 'DarkGray' }
         } else {
@@ -95,32 +89,11 @@ if (Get-Command python -ErrorAction SilentlyContinue) {
     Say '  (python not in PATH - skipping version check)' 'DarkGray'
 }
 
-# ---------------------------------------------------------------------- build
 if (-not $SkipBuild) {
-    Push-Location $repo
-    try {
-        $needConfigure = $Reconfigure -or -not (Test-Path (Join-Path $repo 'build\windows'))
-        if ($needConfigure) {
-            Say ''
-            Say '==> xmake f -y -p windows -a x64 -m release' 'Cyan'
-            & xmake f -y -p windows -a x64 -m release
-            if ($LASTEXITCODE -ne 0) { throw 'xmake configure failed.' }
-        }
-
-        Say ''
-        Say '==> xmake -y' 'Cyan'
-        $buildLog = & xmake -y 2>&1
-        $buildLog | Where-Object { $_ -match 'error|warning: |build ok|bundled|Mod Packer' } | ForEach-Object { Say $_ }
-        if ($LASTEXITCODE -ne 0 -or -not ($buildLog -match 'build ok')) {
-            $buildLog | Select-Object -Last 40 | ForEach-Object { Say $_ 'Red' }
-            throw 'build failed (see output above).'
-        }
-    } finally {
-        Pop-Location
-    }
+    $incremental = -not $Reconfigure -and (Test-Path (Join-Path $repo 'build\windows'))
+    & (Join-Path $PSScriptRoot 'build.ps1') -Reconfigure:$Reconfigure -Incremental:$incremental
 }
 
-# ------------------------------------------------------------ artifact checks
 $buildDir = Join-Path $repo 'bin\LitematicaBE'
 foreach ($required in @('LitematicaBE.dll', 'manifest.json', 'holo_core.dll')) {
     if (-not (Test-Path (Join-Path $buildDir $required))) {
@@ -131,7 +104,6 @@ $modDll = Get-Item (Join-Path $buildDir 'LitematicaBE.dll')
 Say ''
 Say ("artifact: {0} bytes, built {1:HH:mm:ss}" -f $modDll.Length, $modDll.LastWriteTime) 'Green'
 
-# --------------------------------------------------------------------- deploy
 if (-not $SkipDeploy) {
     Say ''
     Say '==> deploy' 'Cyan'
@@ -140,7 +112,6 @@ if (-not $SkipDeploy) {
     & (Join-Path $PSScriptRoot 'deploy.ps1') @deployArgs
 }
 
-# --------------------------------------------------------------------- verify
 if ($Verify -and -not $SkipDeploy) {
     Say ''
     Say '==> verify' 'Cyan'

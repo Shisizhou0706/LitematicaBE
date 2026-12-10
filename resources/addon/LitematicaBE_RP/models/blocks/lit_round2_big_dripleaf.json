@@ -1,0 +1,191 @@
+{
+  "format_version": "1.19.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.lit_round2_big_dripleaf",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 3,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "head_1",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.75,
+                0,
+                4
+              ],
+              "size": [
+                5.5,
+                15,
+                0
+              ],
+              "pivot": [
+                0,
+                0,
+                4
+              ],
+              "rotation": [
+                0,
+                45,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5,
+                    0
+                  ],
+                  "uv_size": [
+                    7,
+                    16
+                  ],
+                  "material_instance": "big_dripleaf_stem"
+                },
+                "south": {
+                  "uv": [
+                    5,
+                    0
+                  ],
+                  "uv_size": [
+                    7,
+                    16
+                  ],
+                  "material_instance": "big_dripleaf_stem"
+                }
+              }
+            },
+            {
+              "origin": [
+                -2.5,
+                0,
+                4
+              ],
+              "size": [
+                5,
+                15,
+                0
+              ],
+              "pivot": [
+                0,
+                0,
+                4
+              ],
+              "rotation": [
+                0,
+                -45,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5,
+                    0
+                  ],
+                  "uv_size": [
+                    7,
+                    16
+                  ],
+                  "material_instance": "big_dripleaf_stem"
+                },
+                "south": {
+                  "uv": [
+                    5,
+                    0
+                  ],
+                  "uv_size": [
+                    7,
+                    16
+                  ],
+                  "material_instance": "big_dripleaf_stem"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "flat",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                11,
+                -8
+              ],
+              "size": [
+                16,
+                4,
+                16
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    4
+                  ],
+                  "material_instance": "big_dripleaf_side2"
+                },
+                "east": {
+                  "uv": [
+                    16,
+                    0
+                  ],
+                  "uv_size": [
+                    -16,
+                    4
+                  ],
+                  "material_instance": "big_dripleaf_side1"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    4
+                  ],
+                  "material_instance": "big_dripleaf_side1"
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ],
+                  "material_instance": "big_dripleaf_top"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

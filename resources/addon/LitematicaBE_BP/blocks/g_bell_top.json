@@ -5,13 +5,66 @@
       "identifier": "lit:g_bell_top",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:attachment": [
+          "standing",
+          "hanging",
+          "side",
+          "multiple"
+        ],
+        "lit:dir": [
+          0,
+          1,
+          2,
+          3
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_fixed_bell",
+        "bone_visibility": {
+          "standing": "q.block_state('lit:attachment') == 'standing'",
+          "suspended_bell": "q.block_state('lit:attachment') != 'standing'",
+          "hanging": "q.block_state('lit:attachment') == 'hanging'",
+          "side": "q.block_state('lit:attachment') == 'side'",
+          "multiple": "q.block_state('lit:attachment') == 'multiple'"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_bell_top",
+          "texture": "ghost_bell_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_0": {
+          "texture": "ghost_bell_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_1": {
+          "texture": "ghost_bell_bottom",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_2": {
+          "texture": "ghost_fixed_bell_top",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_3": {
+          "texture": "ghost_planks_big_oak",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_4": {
+          "texture": "ghost_stone",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
@@ -24,6 +77,56 @@
       "minecraft:replaceable": {},
       "minecraft:light_dampening": 0,
       "minecraft:map_color": "#888888"
-    }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:dir') == 0",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 1",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 2",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 3",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      }
+    ]
   }
 }

@@ -1,0 +1,8 @@
+﻿tickingarea add 0 100 0 43 102 0 abfixtures true
+# wait 5
+fill 0 100 0 43 102 0 air
+lit load stairs-slabs.litematic 0 101 0
+lit place
+# wait 8
+lit saveat both stairs-slabs-out 0 101 0 43 101 0
+# wait 5

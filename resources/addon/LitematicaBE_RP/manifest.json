@@ -2,12 +2,12 @@
   "format_version": 2,
   "header": {
     "name": "§6LitematicaBE",
-    "description": "LitematicaBE 资源包\n基岩版服务器一站式投影集成最佳方案\naddon 版本 1.1.89",
+    "description": "LitematicaBE 资源包\n基岩版服务器一站式投影集成最佳方案\naddon 版本 1.2.0",
     "uuid": "eaaf9ec6-50e3-463d-b011-2325d0f083d6",
     "version": [
       1,
-      1,
-      89
+      2,
+      0
     ],
     "min_engine_version": [
       1,
@@ -22,8 +22,8 @@
       "uuid": "a2d47ea9-ffe1-4f93-a405-8c89b8291cf4",
       "version": [
         1,
-        1,
-        89
+        2,
+        0
       ]
     }
   ]

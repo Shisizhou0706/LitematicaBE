@@ -1,0 +1,9 @@
+﻿tickingarea add 0 100 0 5 102 0 railcheck true
+# wait 5
+fill 0 100 0 5 102 0 air
+fill 0 100 0 5 100 0 stone
+lit load flat-rails.litematic 0 101 0
+lit place
+# wait 8
+lit saveat both flat-rails-out 0 101 0 5 101 0
+# wait 3

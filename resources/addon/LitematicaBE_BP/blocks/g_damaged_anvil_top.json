@@ -5,13 +5,27 @@
       "identifier": "lit:g_damaged_anvil_top",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:dir": [
+          "north",
+          "south",
+          "east",
+          "west"
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.lit_fixed_anvil",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_damaged_anvil_top",
+          "texture": "ghost_anvil_base",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "top": {
+          "texture": "ghost_anvil_top_damaged_2",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
@@ -24,6 +38,56 @@
       "minecraft:replaceable": {},
       "minecraft:light_dampening": 0,
       "minecraft:map_color": "#888888"
-    }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:dir') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      }
+    ]
   }
 }

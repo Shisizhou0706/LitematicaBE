@@ -16,7 +16,7 @@ struct SinkLine {
     std::string text;
 };
 
-// `CommandOutput` 收集层。
+// CommandOutput 收集层。
 class ActionSink {
 public:
     explicit ActionSink(::Player* player = nullptr);
@@ -25,7 +25,7 @@ public:
     ActionSink(ActionSink const&)            = delete;
     ActionSink& operator=(ActionSink const&) = delete;
 
-    // 传给动作函数的那个 `CommandOutput`。
+    // 传给动作函数的那个 CommandOutput。
     [[nodiscard]] ::CommandOutput& out();
 
     [[nodiscard]] std::vector<SinkLine> lines() const;
@@ -38,8 +38,8 @@ public:
     // 第一条错误文本；没有错误返回空串。
     [[nodiscard]] std::string firstError() const;
 
-    // 合并成一段多行文本（保留 `§` 颜色码）。
-    // @param maxLines 最多保留几条；超出时最后补一行 `…（还有 N 条）`。
+    // 合并成一段多行文本（保留 § 颜色码）。
+    // maxLines 最多保留几条；超出时最后补一行 …（还有 N 条）。
     [[nodiscard]] std::string text(std::size_t maxLines = 6) const;
 
     // 玩家名（构造时记下，日志用；可能为空）。

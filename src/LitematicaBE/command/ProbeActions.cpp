@@ -3,7 +3,6 @@
 #include "LitematicaBE/ghost/DispatchQueue.h"
 
 #include "LitematicaBE/mapping/BlockStateText.h"
-#include "LitematicaBE/mapping/JavaStateConvert.h"
 #include "LitematicaBE/mapping/PlaceResolve.h"
 
 #include "ll/api/service/Bedrock.h"
@@ -12,7 +11,7 @@
 #include "mc/world/level/DimensionManager.h"
 #include "mc/world/level/Level.h"
 #include "mc/world/level/block/Block.h"
-#include "mc/nbt/CompoundTag.h"
+#include "mc/deps/nbt/CompoundTag.h"
 #include "mc/world/level/block/states/BlockState.h"
 #include "mc/world/level/dimension/Dimension.h"
 
@@ -170,12 +169,10 @@ void diagnose(::CommandOutput& output) {
         }
     }
     output.success("mRegions = {}", (*level->mRegions).size());
-    output.success("mDimensions = {}", (*level->getDimensionManager().mDimensions).size());
+    // 26.60: DimensionManager::mDimensions removed; diagnostic dropped.
     output.success("playerList = {}", level->getPlayerList().size());
 
-    // ---- 值域探测：门 / 活板门 / 铁轨 / 拉杆 ----
-    // hash 只说明「这个状态名被采纳了」，说明不了「值对应哪个方向」。
-    // 这里能确认的是：状态名对不对、值域是否被区分、有没有被忽略。
+    // 哈希可验证状态是否生效，不能验证实际朝向。
     {
         auto hashOf = [](::Block const* block) -> std::string {
             if (block == nullptr) {
@@ -302,9 +299,7 @@ void diagnose(::CommandOutput& output) {
         );
     }
 
-    // 带状态查方块的正确姿势见 mapping::PlaceResolve（走方块 NBT，裸键 + 强类型）。
-    // 下面这组是「Java 状态 → Bedrock 状态 → 注册表」的端到端自检：
-    // hash 与默认状态不同，才算朝向真的被吃进去了。
+    // 将转换结果交给注册表，用哈希比较实际排列和默认排列。
     {
         struct Case {
             char const*     name;
@@ -313,6 +308,9 @@ void diagnose(::CommandOutput& output) {
         Case const cases[] = {
             {"oak_stairs", {{"facing", "east"}, {"half", "top"}, {"waterlogged", "false"}}},
             {"piston", {{"facing", "up"}, {"extended", "true"}}},
+            {"sticky_piston", {{"facing", "south"}, {"extended", "true"}}},
+            {"piston_head", {{"facing", "north"}, {"type", "normal"}, {"short", "false"}}},
+            {"piston_head", {{"facing", "east"}, {"type", "sticky"}, {"short", "false"}}},
             {"oak_door", {{"facing", "north"}, {"half", "lower"}, {"hinge", "left"}, {"open", "false"}}},
             {"repeater", {{"facing", "south"}, {"delay", "3"}, {"powered", "false"}}},
             {"observer", {{"facing", "east"}, {"powered", "false"}}},
@@ -336,28 +334,10 @@ void diagnose(::CommandOutput& output) {
 
         auto& placer = mapping::PlaceResolve::getInstance();
         for (auto const& item : cases) {
-            auto const converted = mapping::convertJavaState(item.name, item.java);
-            auto const stateText
-                = std::string{"minecraft:"} + item.name + mapping::buildStateText("", item.java);
+            auto const stateText = std::string{"minecraft:"} + item.name + mapping::buildStateText("", item.java);
             auto const result = placer.resolve(stateText, false);
-
-            std::string statesText;
-            for (auto const& [k, v] : converted.states) {
-                if (!statesText.empty()) {
-                    statesText += ",";
-                }
-                statesText += k + "=" + v;
-            }
-            auto baseBlock
-                = ::Block::tryGetFromRegistry(std::string_view{std::string{"minecraft:"} + item.name});
-            output.success(
-                "  {} → [{}] 生效={} hash {} / 默认 {}",
-                item.name,
-                statesText,
-                result.stateApplied ? "是" : "否",
-                hashOf(result.block),
-                hashOf(baseBlock ? baseBlock.operator->() : nullptr)
-            );
+            output.success("  {} | {} | 生效={} hash {}", stateText, placer.explain(stateText, false),
+                           result.stateApplied ? "是" : "否", hashOf(result.block));
         }
     }
 

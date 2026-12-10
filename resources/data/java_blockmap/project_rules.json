@@ -1,0 +1,219 @@
+{
+  "schema": 1,
+  "aliases": {
+    "minecraft:normal_stone_stairs": "minecraft:stone_stairs",
+    "minecraft:prismarine_bricks_stairs": "minecraft:prismarine_brick_stairs",
+    "minecraft:pale_oak_standing_sign": "minecraft:pale_oak_sign",
+    "minecraft:poplar_standing_sign": "minecraft:poplar_sign",
+    "minecraft:powered_comparator": "minecraft:comparator",
+    "minecraft:unpowered_comparator": "minecraft:comparator"
+  },
+  "extraLayers": [
+    {"key": "waterlogged", "is": true, "name": "minecraft:water", "states": {"liquid_depth": 0}}
+  ],
+  "families": [
+    {
+      "match": "*torch",
+      "combine": {
+        "from": ["facing"], "to": "torch_facing_direction",
+        "map": {"": "top", "north": "north", "east": "east", "south": "south", "west": "west"}
+      }
+    },
+    {
+      "match": "*wall_torch",
+      "combine": {
+        "from": ["facing"], "to": "torch_facing_direction",
+        "map": {"north": "south", "east": "west", "south": "north", "west": "east"}
+      }
+    },
+    {
+      "match": "*_button",
+      "states": {"powered": {"to": "button_pressed_bit", "type": "bool"}},
+      "combine": {
+        "from": ["face", "facing"], "to": "facing_direction",
+        "map": {
+          "ceiling/north": 0, "ceiling/east": 0, "ceiling/south": 0, "ceiling/west": 0,
+          "floor/north": 1, "floor/east": 1, "floor/south": 1, "floor/west": 1,
+          "wall/south": 2, "wall/north": 3, "wall/east": 4, "wall/west": 5
+        }
+      }
+    },
+    {
+      "match": "*_shelf",
+      "states": {
+        "facing": {"to": "minecraft:cardinal_direction", "map": {"north": "north", "east": "east", "south": "south", "west": "west"}},
+        "powered": {"to": "powered_bit", "type": "bool"},
+        "powered_shelf_type": {"to": "powered_shelf_type", "type": "int"}
+      }
+    },
+    {
+      "match": "*lightning_rod",
+      "states": {
+        "facing": {"to": "facing_direction", "map": {"down": 0, "up": 1, "north": 2, "south": 3, "west": 4, "east": 5}},
+        "powered": {"to": "powered_bit", "type": "bool"}
+      }
+    },
+    {
+      "match": "daylight_detector*",
+      "states": {"power": {"to": "redstone_signal", "type": "int"}}
+    },
+    {
+      "match": "*_sign",
+      "states": {
+        "rotation": {"to": "ground_sign_direction", "type": "int"},
+        "ground_sign_direction": {"to": "ground_sign_direction", "type": "int"}
+      }
+    },
+    {
+      "match": "*_wall_sign",
+      "states": {
+        "facing": {"to": "facing_direction", "map": {"north": 2, "south": 3, "west": 4, "east": 5}}
+      }
+    },
+    {
+      "match": "*_hanging_sign",
+      "states": {
+        "attached": {"to": "attached_bit", "type": "bool"},
+        "attached_bit": {"to": "attached_bit", "type": "bool"}
+      },
+      "set": {"hanging": true}
+    },
+    {
+      "match": "*_wall_hanging_sign",
+      "states": {
+        "facing": {"to": "facing_direction", "map": {"north": 2, "south": 3, "west": 4, "east": 5}}
+      },
+      "set": {"hanging": false}
+    }
+  ],
+  "blocks": {
+    "minecraft:redstone_torch": {
+      "states": {"lit": {"drop": true}},
+      "variants": [{"key": "lit", "is": false, "name": "minecraft:unlit_redstone_torch"}]
+    },
+    "minecraft:redstone_wall_torch": {
+      "name": "minecraft:redstone_torch",
+      "states": {"lit": {"drop": true}},
+      "variants": [{"key": "lit", "is": false, "name": "minecraft:unlit_redstone_torch"}]
+    },
+    "minecraft:unlit_redstone_torch": {},
+    "minecraft:soul_wall_torch": {"name": "minecraft:soul_torch"},
+    "minecraft:cake": {
+      "states": {"bite_counter": {"to": "bite_counter", "type": "int"}}
+    },
+    "minecraft:daylight_detector": {
+      "variants": [{"key": "inverted", "is": true, "name": "minecraft:daylight_detector_inverted"}]
+    },
+    "minecraft:daylight_detector_inverted": {},
+    "minecraft:comparator": {
+      "name": "minecraft:unpowered_comparator",
+      "states": {
+        "facing": {"to": "minecraft:cardinal_direction", "map": {"north": "north", "east": "east", "south": "south", "west": "west"}},
+        "mode": {"to": "output_subtract_bit", "type": "bool", "map": {"compare": 0, "subtract": 1}},
+        "powered": {"to": "output_lit_bit", "type": "bool"}
+      },
+      "variants": [{"key": "powered", "is": true, "name": "minecraft:powered_comparator"}]
+    },
+    "minecraft:nether_portal": {
+      "states": {
+        "axis": {"to": "portal_axis", "map": {"x": "x", "z": "z"}},
+        "portal_axis": {"to": "portal_axis", "map": {"x": "x", "z": "z"}}
+      }
+    },
+    "minecraft:lever": {
+      "states": {
+        "powered": {"to": "open_bit", "type": "bool"},
+        "open": {"to": "open_bit", "type": "bool"}
+      },
+      "combine": {
+        "from": ["face", "facing"], "to": "lever_direction",
+        "map": {
+          "ceiling/north": "down_north_south", "ceiling/south": "down_north_south",
+          "ceiling/east": "down_east_west", "ceiling/west": "down_east_west",
+          "floor/north": "up_north_south", "floor/south": "up_north_south",
+          "floor/east": "up_east_west", "floor/west": "up_east_west",
+          "wall/north": "north", "wall/east": "east", "wall/south": "south", "wall/west": "west"
+        }
+      }
+    },
+    "minecraft:cocoa": {
+      "states": {"facing": {"to": "direction", "map": {"south": 0, "west": 1, "north": 2, "east": 3}}}
+    },
+    "minecraft:calibrated_sculk_sensor": {
+      "states": {
+        "facing": {"to": "minecraft:cardinal_direction", "map": {"north": "north", "east": "east", "south": "south", "west": "west"}},
+        "sculk_sensor_phase": {"to": "sculk_sensor_phase", "map": {"inactive": 0, "active": 1, "cooldown": 2, "0": 0, "1": 1, "2": 2}},
+        "power": {"drop": true}
+      }
+    },
+    "minecraft:oak_sign": {"name": "minecraft:standing_sign"},
+    "minecraft:spruce_sign": {"name": "minecraft:spruce_standing_sign"},
+    "minecraft:birch_sign": {"name": "minecraft:birch_standing_sign"},
+    "minecraft:jungle_sign": {"name": "minecraft:jungle_standing_sign"},
+    "minecraft:acacia_sign": {"name": "minecraft:acacia_standing_sign"},
+    "minecraft:dark_oak_sign": {"name": "minecraft:darkoak_standing_sign"},
+    "minecraft:mangrove_sign": {"name": "minecraft:mangrove_standing_sign"},
+    "minecraft:cherry_sign": {"name": "minecraft:cherry_standing_sign"},
+    "minecraft:bamboo_sign": {"name": "minecraft:bamboo_standing_sign"},
+    "minecraft:pale_oak_sign": {"name": "minecraft:pale_oak_standing_sign"},
+    "minecraft:crimson_sign": {"name": "minecraft:crimson_standing_sign"},
+    "minecraft:warped_sign": {"name": "minecraft:warped_standing_sign"},
+    "minecraft:poplar_sign": {"name": "minecraft:poplar_standing_sign"},
+    "minecraft:poplar_wall_sign": {},
+    "minecraft:poplar_hanging_sign": {},
+    "minecraft:poplar_wall_hanging_sign": {"name": "minecraft:poplar_hanging_sign"},
+    "minecraft:stone_stairs": {
+      "name": "minecraft:normal_stone_stairs"
+    },
+    "minecraft:cobblestone_stairs": {
+      "name": "minecraft:stone_stairs"
+    },
+    "minecraft:furnace": {
+      "variants": [{"key": "lit", "is": true, "name": "minecraft:lit_furnace"}]
+    },
+    "minecraft:blast_furnace": {
+      "variants": [{"key": "lit", "is": true, "name": "minecraft:lit_blast_furnace"}]
+    },
+    "minecraft:smoker": {
+      "variants": [{"key": "lit", "is": true, "name": "minecraft:lit_smoker"}]
+    },
+    "minecraft:piston_head": {
+      "variants": [{"key": "type", "is": "sticky", "name": "minecraft:sticky_piston_arm_collision"}]
+    },
+    "minecraft:observer": {
+      "states": {
+        "facing": {
+          "to": "minecraft:facing_direction",
+          "map": {"down": "down", "up": "up", "north": "north", "south": "south", "west": "west", "east": "east"}
+        },
+        "powered": {"to": "powered_bit", "type": "bool"}
+      }
+    },
+    "minecraft:repeater": {
+      "states": {
+        "facing": {
+          "to": "minecraft:cardinal_direction",
+          "map": {"north": "north", "south": "south", "west": "west", "east": "east"}
+        },
+        "powered": {"drop": true},
+        "locked": {"drop": true}
+      },
+      "variants": [{"key": "powered", "is": true, "name": "minecraft:powered_repeater"}]
+    },
+    "minecraft:chiseled_bookshelf": {
+      "states": {
+        "facing": {"to": "direction", "type": "int", "map": {"south": 0, "west": 1, "north": 2, "east": 3}},
+        "books_stored": {"to": "books_stored", "type": "int"}
+      },
+      "bitSet": {
+        "to": "books_stored",
+        "from": ["slot_0_occupied", "slot_1_occupied", "slot_2_occupied", "slot_3_occupied", "slot_4_occupied", "slot_5_occupied"]
+      }
+    },
+    "minecraft:wheat": {
+      "states": {
+        "age": {"to": "growth", "type": "int"}
+      }
+    }
+  }
+}

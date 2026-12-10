@@ -5,10 +5,22 @@
       "identifier": "lit:g_soul_lantern",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:hanging": [
+          false,
+          true
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_fixed_soul_lantern",
+        "bone_visibility": {
+          "shape_0": "q.block_state('lit:hanging') == false",
+          "shape_1": "q.block_state('lit:hanging') == true"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
           "texture": "ghost_soul_lantern",

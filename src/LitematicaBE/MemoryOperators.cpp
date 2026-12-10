@@ -1,5 +1,4 @@
-// This file will make your mod use LeviLamina's memory operators by default.
-// This improves the memory management of your mod and is recommended to use.
+// Use LeviLamina's allocator for plugin allocations.
 
 #define LL_MEMORY_OPERATORS
 

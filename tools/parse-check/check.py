@@ -1,8 +1,4 @@
-"""把 lit_parse_check 的输出与 tests/fixtures/*.expected.json 对比。
-
-约定：测例由 `python -m lit_tools fixture` 生成，expected 里的坐标是区域局部坐标，
-C++ 输出的是加过 Region.Position 的绝对坐标，这里做一次平移再比较。
-"""
+"""比对区域和方块。测例坐标是局部值，解析器输出包含区域偏移。"""
 
 from __future__ import annotations
 

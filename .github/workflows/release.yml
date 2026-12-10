@@ -17,9 +17,9 @@ jobs:
         with:
           path: |
             ~/AppData/Local/.xmake
-          key: xmake-${{ hashFiles('xmake.lua') }}
+          key: xmake-llvm22-${{ hashFiles('xmake.lua', '.github/workflows/release.yml') }}
           restore-keys: |
-            xmake-
+            xmake-llvm22-
 
       - name: Setup LLVM
         uses: Zhongruoyu/setup-llvm@v0
@@ -43,8 +43,14 @@ jobs:
           xmake -y
           Pop-Location
 
-      - run: |
-          xmake f -c -a x64 -m release -p windows -y --levilamina_version=1.9.9
+      # 与 build.yml 一致：26.60.x 基线（SDK 头文件在 mc/deps/nbt/*）
+      - name: Configure
+        shell: pwsh
+        run: |
+          $llvmBin = Join-Path $env:LLVM_PATH 'bin'
+          & (Join-Path $llvmBin 'clang-cl.exe') --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          xmake f -c -a x64 -m release -p windows -v -y --toolchain=clang-cl "--bin=$llvmBin" --levilamina_version=26.60.0
 
       # 同 build.yml：rapidjson 1.1.0 的 const 成员赋值在 clang 22 下报错
       - name: Patch rapidjson const-assign (clang 22)
@@ -106,11 +112,18 @@ jobs:
       - run: |
           cp CHANGELOG.md LICENSE README.md artifact/
 
-      - run: |
-          zip -r ../${{ github.event.repository.name }}-server-windows-x64.zip *
+      - name: Package Windows server release
+        id: package
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          [[ "$RELEASE_TAG" == v* ]] || exit 1
+          archive="LitematicaBE-${RELEASE_TAG#v}-server-win-x64.zip"
+          zip -r "../$archive" .
+          printf 'archive=%s\n' "$archive" >> "$GITHUB_OUTPUT"
         working-directory: artifact
 
       - uses: softprops/action-gh-release@v3
         with:
-          files: |
-            ${{ github.event.repository.name }}-server-windows-x64.zip
+          fail_on_unmatched_files: true
+          files: ${{ steps.package.outputs.archive }}

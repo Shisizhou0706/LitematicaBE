@@ -1,0 +1,68 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lit:g_sulfur_wall",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "lit:post": [
+          true,
+          false
+        ],
+        "lit:e": [
+          0,
+          1,
+          2
+        ],
+        "lit:n": [
+          0,
+          1,
+          2
+        ],
+        "lit:s": [
+          0,
+          1,
+          2
+        ],
+        "lit:w": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_missing_wall",
+        "bone_visibility": {
+          "post": "q.block_state('lit:post') == true",
+          "east_short": "q.block_state('lit:e') == 1",
+          "east_tall": "q.block_state('lit:e') == 2",
+          "north_short": "q.block_state('lit:n') == 1",
+          "north_tall": "q.block_state('lit:n') == 2",
+          "south_short": "q.block_state('lit:s') == 1",
+          "south_tall": "q.block_state('lit:s') == 2",
+          "west_short": "q.block_state('lit:w') == 1",
+          "west_tall": "q.block_state('lit:w') == 2"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ghost_sulfur",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:replaceable": {},
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#888888"
+    }
+  }
+}

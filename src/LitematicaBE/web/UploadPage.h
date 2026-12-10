@@ -73,7 +73,7 @@ input.addEventListener('change', () => { if (input.files.length) upload(input.fi
 
 async function upload(file) {
   const token = tokenInput.value.trim();
-  if (!token) { say('请先填写访问令牌（在服务端 plugins/LitematicaBE/config/upload.json 记录）', 'err'); return; }
+  if (!token) { say('请先填写访问令牌（在服务端 mods/LitematicaBE/config/upload.json 记录）', 'err'); return; }
   localStorage.setItem('lit_token', token);
 
   say(`上传中：${file.name}（${(file.size / 1024).toFixed(1)} KB）…`);

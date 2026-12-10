@@ -5,10 +5,10 @@
   <p>The best solution for one-stop projection integration of the Minecraft Bedrock Server.</p>
 
   <p>
-    <img src="https://img.shields.io/badge/release-v4.0.0-4c8bf5?style=flat-square" alt="LitematicaBE v4.0.0">
-    <img src="https://img.shields.io/badge/Minecraft%20Bedrock-1.21.132-62b47a?style=flat-square" alt="Minecraft Bedrock 1.21.132">
-    <img src="https://img.shields.io/badge/LeviLamina-1.9.9-7b68ee?style=flat-square" alt="LeviLamina 1.9.9">
-    <img src="https://img.shields.io/badge/HologramLib-21.132.1-ffb300?style=flat-square" alt="HologramLib 21.132.1">
+    <img src="https://img.shields.io/badge/release-v26.60.1-4c8bf5?style=flat-square" alt="LitematicaBE v26.60.1">
+    <img src="https://img.shields.io/badge/Minecraft%20Bedrock-1.26.60-62b47a?style=flat-square" alt="Minecraft Bedrock 1.26.60">
+    <img src="https://img.shields.io/badge/LeviLamina-26.60-7b68ee?style=flat-square" alt="LeviLamina 26.60">
+    <img src="https://img.shields.io/badge/HologramLib-26.60.8-ffb300?style=flat-square" alt="HologramLib 26.60.8">
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL 3.0-blue?style=flat-square" alt="AGPL-3.0 license"></a>
   </p>
 
@@ -55,25 +55,19 @@ LitematicaBE 是一个面向基岩版（BDS + LeviLamina）服务端的投影集
     lip install github.com/copper-lamp/LitematicaBE
     ```
 
-    插件会安装到 `plugins/LitematicaBE/`，BP/RP 分别安装到 `behavior_packs/` 与 `resource_packs/`。
+    lip 只将插件安装到 `mods/LitematicaBE/`。行为包（BP）和资源包（RP）已内嵌在插件 DLL 中。
 
-3. **启用扩展包**：把 BP/RP 的头 `pack_id` 与 `version` 写入 `worlds/<世界名>/world_behavior_packs.json` 和 `world_resource_packs.json`（或在存档中设置启用后上传存档至服务端），然后重启服务器。
-
-    ```json
-    [
-      { "pack_id": "<BP 的 header.uuid>", "version": [1, 1, 89] }
-    ]
-    ```
+3. **启动或重启服务器**。插件加载时，根据 `server.properties` 的 `level-name` 定位到 `worlds/<世界名>/`，按需将 BP 和 RP 写入该存档的 `behavior_packs/` 和 `resource_packs/`，并自动更新 `world_behavior_packs.json` 和 `world_resource_packs.json` 中的登记信息。
 
 4. 上传结构或投影文件：
 
-   - 服务器管理员：把需要加载的文件手动放入 `plugins/LitematicaBE/schematics/`
+   - 服务器管理员：把需要加载的文件手动放入 `mods/LitematicaBE/schematics/`
    - 普通玩家：访问本插件提供的上传站地址并上传你的文件（见[使用指南](#网页上传投影结构文件)）
 
 指定版本安装（推荐锁定版本）：
 
 ```shell
-lip install github.com/copper-lamp/LitematicaBE@4.0.0
+lip install github.com/copper-lamp/LitematicaBE@26.60.1
 ```
 
 升级用 `lip update github.com/copper-lamp/LitematicaBE`。
@@ -82,9 +76,9 @@ lip install github.com/copper-lamp/LitematicaBE@4.0.0
 
 | 组件 | 版本 |
 | ---- | ---- |
-| Minecraft Bedrock Server | 1.21.13X |
-| LeviLamina | 1.9.9 |
-| HologramLib | 21.132.1 |
+| Minecraft Bedrock Server | 1.26.60.x |
+| LeviLamina | 26.60.x |
+| HologramLib | 26.60.8 |
 
 - 当前正在积极推进各版本适配中，如若存在兼容问题，请向我们反馈您的服务器游戏版本以优先适配。
 
@@ -151,7 +145,7 @@ lip install github.com/copper-lamp/LitematicaBE@4.0.0
 
 ### 加载与放置投影
 
-1. 把 `.litematic` 或 `.mcstructure` 文件放进 `plugins/LitematicaBE/schematics/`（首次启动自动创建该目录）。
+1. 把 `.litematic` 或 `.mcstructure` 文件放进 `mods/LitematicaBE/schematics/`（首次启动自动创建该目录）。
 2. 游戏内执行 `/lit load <文件名>`（可省略扩展名；忽略大小写）。
 
 ```text
@@ -163,8 +157,8 @@ lip install github.com/copper-lamp/LitematicaBE@4.0.0
 服务器启动时插件在 `127.0.0.1:8686` 拉起一个轻量 HTTP 上传页：
 
 1. 打开 `http:// <服务器IP地址> :8686/`（非公网 IP 服务器需自行设置反代）；
-2. 令牌储存在 `plugins/LitematicaBE/config/upload.json` 的 `token`（首次启动自动生成）；
-3. 浏览器打开地址，选择上传 `.litematic` / `.mcstructure`，文件自动落盘到 `plugins/LitematicaBE/schematics/`；
+2. 令牌储存在 `mods/LitematicaBE/config/upload.json` 的 `token`（首次启动自动生成）；
+3. 浏览器打开地址，选择上传 `.litematic` / `.mcstructure`，文件自动落盘到 `mods/LitematicaBE/schematics/`；
 4. 回到游戏加载对应投影即可；
 5. 单文件默认上限 64 MB（`maxSizeMb` 可调）。
 
@@ -224,6 +218,7 @@ lip install github.com/copper-lamp/LitematicaBE@4.0.0
 
    - VS 2022 生成工具 + v143 工具集
    - C++ ATL
+   - xmake 和 Python 3.10+
 
 2. **HologramLib**：把与基线匹配的头文件与导入库放到仓库根的 `hologramlib/`：
 
@@ -240,11 +235,20 @@ lip install github.com/copper-lamp/LitematicaBE@4.0.0
 
 ### 构建
 
+从仓库根目录执行。单独构建时，插件产物写入 `bin/LitematicaBE/`。
+
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\update.ps1 -ServerRoot '<服务端目录>'
-或
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\update.ps1 -ServerRoot '<服务端目录>' -Reconfigure   # 修改了 xmake.lua/依赖
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\build.ps1
 ```
+
+发布打包和构建后部署共用同一个构建入口。发布包默认写入 `dist/`，部署前请停止服务端。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\build-release-26.60.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\update.ps1 -ServerRoot '<服务端目录>'
+```
+
+修改 xmake 配置或依赖后，可以加 `-Reconfigure` 强制重新配置。
 
 ### 部署
 
@@ -252,10 +256,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\update.ps1 -ServerRoot
 
 | 内容 | 目标位置 | 覆盖方式 |
 | ---- | ---- | ---- |
-| `bin/LitematicaBE/*` | `plugins/LitematicaBE/` | 就地覆盖，保留 `config/`、`data/` |
+| `bin/LitematicaBE/*` | `mods/LitematicaBE/` | 就地覆盖，保留 `config/`、`data/` |
 | `resources/addon/LitematicaBE_BP` | `behavior_packs/LitematicaBE_BP/` | 清空重写 |
 | `resources/addon/LitematicaBE_RP` | `resource_packs/LitematicaBE_RP/` | 清空重写 |
-| HologramLib 插件（前置） | `plugins/HologramLib/` | 不含，需自行安装 |
+| HologramLib 插件（前置） | `mods/HologramLib/` | 不含，需自行安装 |
 
 ## 目录结构
 
@@ -269,25 +273,38 @@ LitematicaBE/
 │   ├── pack_icon.png         # 项目图标
 │   ├── addon/                # BP / RP（假方块模型与贴图）
 │   └── data/                 # 映射与规则表（由 tools/ 生成）
-├── tools/                    # 离线 Python 工具链
-│   └── legacy/               # 旧仓库的生成脚本，仅作参考
+├── tests/                    # C++ 与 Python 回归、蓝图测例
+├── tools/                    # 构建、部署、资源生成与独立检查工具
 └── .github/workflows/        # build.yml（push/PR 校验）、release.yml（tag → Release）
 ```
 
 ## 离线工具链
 
-`tools/` 下是与宿主无关的 Python 工具，只做资源生成、一致性校验与打包：
+从仓库根目录运行 Python 校验和资源生成命令。
 
-```bash
-python -m lit_tools version     # 校验 Version.h / xmake.lua / lip.toml / CHANGELOG 一致
-python -m lit_tools addon       # 校验 BP/RP 清单、方块定义与资源引用
-python -m lit_tools mapping     # 从 BP 枚举假方块 → resources/data/generated/ghost_blocks.json
-python -m lit_tools mapgen      # 旧映射索引 → 运行期 ghost_map.json，并校验 ghost 名都存在于 BP
-python -m lit_tools fixture     # 生成 tests/fixtures 下的最小 .litematic 解析测例
+```powershell
+$env:PYTHONPATH = 'tools'
+python -B -m lit_tools version
+python -B -m lit_tools addon
+python -B -m lit_tools check-v2
+python -B -m unittest discover -s tests
 ```
 
+更新映射数据时，先运行 `python -B -m lit_tools mapgen-v2` 生成 `ghost_map_v2.json` 和缺口清单，再运行 `check-v2` 检查结果。
+
+在 `tests/` 中运行 C++ 回归。首次运行先配置 xmake。
+
+```powershell
+Push-Location tests
+xmake f -P . -y -p windows -a x64 -m release
+xmake test -P .
+Pop-Location
+```
+
+蓝图读取、导出回读、XLSX 和隔离服的独立用法见[工具说明](tools/README.md)。
+
 ## 敬请期待
-- 更多实用功能开发（投影纠错、原理图编辑等）。
+- 更多实用功能开发（投影纠错、智能放置等）。
 - 面向 Endstone 服务端兼容。
 
 ## 常见问题
@@ -299,10 +316,10 @@ A：第四代 LitematicaBE 是 C++ 原生模组重写，部分功能尚未经大
 A：Java 与基岩版差异较大，此类问题为映射表错误。若遇到请提交 Issue 并附上方块名与截图。
 
 **Q：大型投影加载卡顿？**
-A：受限于基岩版，帧率取决于玩家客户端渲染能力，服务端插件无法直接解决该问题。百万级超大投影建议先拆分或使用逐层显示。加载大型投影时请确保方块数不超过配置文件设定的一次加载上限。
+A：帧率取决于玩家客户端渲染能力，百万级超大投影建议先拆分或使用逐层显示。
 
 **Q：启动后投影显示失效？**
-A：检查 HologramLib 是否安装且版本与当前服务端版本匹配；`/lit probe` 会打印前置模块、编码器来源与 packetId，`/lit` 摘要里能看到当前显示通道。缺失 `holo_core.dll` 时会降级为逐格覆盖。
+A：检查 HologramLib 是否安装且版本与当前服务端版本匹配；是否缺失 `holo_core.dll` ；`/lit probe` 可打印当前状态。
 
 ## 贡献
 

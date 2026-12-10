@@ -3,6 +3,9 @@
   "minecraft:block": {
     "description": {
       "identifier": "lit:g_hopper_top",
+      "states": {
+        "lit:facing": { "values": [0, 2, 3, 4, 5] }
+      },
       "menu_category": {
         "category": "none"
       }
@@ -78,6 +81,23 @@
         ]
       }
     },
-    "permutations": []
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:facing') == 2",
+        "components": { "minecraft:geometry": "geometry.lit_hopper_north" }
+      },
+      {
+        "condition": "q.block_state('lit:facing') == 3",
+        "components": { "minecraft:geometry": "geometry.lit_hopper_south" }
+      },
+      {
+        "condition": "q.block_state('lit:facing') == 4",
+        "components": { "minecraft:geometry": "geometry.lit_hopper_west" }
+      },
+      {
+        "condition": "q.block_state('lit:facing') == 5",
+        "components": { "minecraft:geometry": "geometry.lit_hopper_east" }
+      }
+    ]
   }
 }

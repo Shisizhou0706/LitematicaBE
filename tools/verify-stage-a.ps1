@@ -52,7 +52,6 @@ if ($null -eq $exe) { throw "No BDS launcher under $ServerRoot" }
 $busy = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match 'bedrock_server' }
 if ($busy) { throw 'A server process is already running; stop it first.' }
 
-# ------------------------------------------------------------------- start up
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName               = $exe
 $psi.WorkingDirectory       = $ServerRoot
@@ -116,7 +115,6 @@ while ((Get-Date) -lt $deadline) {
 if (-not $readySeen) { Say '!!! LitematicaBE never reported a display path' 'Red' }
 if (-not $commandsSent) { Say '!!! commands were never sent' 'Red' }
 
-# ------------------------------------------------------------------- shut down
 if (-not $KeepRunning -and -not $proc.HasExited) {
     Say '==> stopping server' 'Cyan'
     try { $proc.StandardInput.WriteLine('stop'); $proc.StandardInput.Flush() } catch { }
@@ -140,7 +138,6 @@ try {
 
 $exitCode = if ($proc.HasExited) { $proc.ExitCode } else { 'running' }
 
-# --------------------------------------------------------------------- report
 Say ''
 Say '================ STAGE A REPORT ================' 'Cyan'
 

@@ -5,13 +5,42 @@
       "identifier": "lit:g_mangrove_propagule",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:hanging": [
+          false,
+          true
+        ],
+        "lit:stage": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_fixed_mangrove_propagule",
+        "bone_visibility": {
+          "sapling": "q.block_state('lit:hanging') == false",
+          "hanging": "q.block_state('lit:hanging') == true",
+          "grown": "q.block_state('lit:hanging') == true && q.block_state('lit:stage') > 0",
+          "stage_2": "q.block_state('lit:hanging') == true && q.block_state('lit:stage') == 2",
+          "stage_3": "q.block_state('lit:hanging') == true && q.block_state('lit:stage') == 3",
+          "stage_4": "q.block_state('lit:hanging') == true && q.block_state('lit:stage') == 4"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
           "texture": "ghost_mangrove_propagule",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "hanging": {
+          "texture": "ghost_mangrove_propagule_hanging",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

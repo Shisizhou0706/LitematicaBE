@@ -11,6 +11,42 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
+          "texture": "ghost_ancient_debris_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "north": {
+          "texture": "ghost_ancient_debris_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "south": {
+          "texture": "ghost_ancient_debris_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "east": {
+          "texture": "ghost_ancient_debris_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "west": {
+          "texture": "ghost_ancient_debris_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "up": {
+          "texture": "ghost_ancient_debris_top",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "down": {
           "texture": "ghost_ancient_debris_top",
           "render_method": "blend",
           "face_dimming": false,

@@ -1,0 +1,6 @@
+﻿lit load visual-models.litematic 0 101 0
+# wait 3
+lit rotate
+lit rotate
+lit rotate
+lit rotate

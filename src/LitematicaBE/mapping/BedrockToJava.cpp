@@ -49,7 +49,7 @@ bool contains(std::string_view text, std::string_view needle) {
     return text.find(needle) != std::string_view::npos;
 }
 
-// 基岩 `facing_direction`(0..5) → Java `facing` 值域。
+// 基岩 facing_direction(0..5) → Java facing 值域。
 std::string facingOf(int value) {
     switch (value) {
     case 0:
@@ -69,7 +69,7 @@ std::string facingOf(int value) {
     }
 }
 
-// 基岩 `direction`(0..3) → Java 水平朝向（门/床/箱子/熔炉/中继器口径）。
+// 基岩 direction(0..3) → Java 水平朝向（门/床/箱子/熔炉/中继器口径）。
 std::string horizontalOf(int value) {
     switch (value & 3) {
     case 0:
@@ -83,7 +83,7 @@ std::string horizontalOf(int value) {
     }
 }
 
-// 楼梯 `weirdo_direction` 的低两位 → Java `facing`。
+// 楼梯 weirdo_direction 的低两位 → Java facing。
 std::string stairFacingOf(int value) {
     switch (value & 3) {
     case 0:
@@ -97,11 +97,7 @@ std::string stairFacingOf(int value) {
     }
 }
 
-// 活塞族 / 按钮的 `facing_direction`：与通用表**同名不同义**（水平四向整体相反）。
-//
-// 依据（旧项目 `PistonFacing.js` 实测结论）：活塞与按钮在存档里
-// `0=down 1=up 2=south 3=north 4=east 5=west`，而发射器/漏斗/熔炉等用通用表
-// `2=north 3=south 4=west 5=east`。把两者搞混会让活塞水平朝向整体反 180°。
+// 活塞和按钮的水平 facing_direction 与发射器、漏斗等通用编码相反。
 std::string pistonFacingOf(int value) {
     switch (value) {
     case 0:
@@ -125,7 +121,7 @@ bool isNumericText(std::string const& text) {
     return !text.empty() && (std::isdigit(static_cast<unsigned char>(text.front())) || text.front() == '-');
 }
 
-// `facing_direction` 的值：数字走枚举表，字符串（观察者这类）原样透传。
+// facing_direction 的值：数字走枚举表，字符串（观察者这类）原样透传。
 std::string facingFromText(std::string const& text, bool pistonFamily) {
     if (!isNumericText(text)) {
         return text;
@@ -133,7 +129,7 @@ std::string facingFromText(std::string const& text, bool pistonFamily) {
     return pistonFamily ? pistonFacingOf(toInt(text)) : facingOf(toInt(text));
 }
 
-// 拉杆 `lever_direction`(0..7) → Java `face` + `facing`。
+// 拉杆 lever_direction(0..7) → Java face + facing。
 void leverOf(int value, std::string& face, std::string& facing) {
     switch (value & 7) {
     case 0:
@@ -171,7 +167,7 @@ void leverOf(int value, std::string& face, std::string& facing) {
     }
 }
 
-// 铁轨 `rail_direction`(0..9) → Java `shape`。
+// 铁轨 rail_direction(0..9) → Java shape。
 std::string railShapeOf(int value) {
     static char const* const kShapes[10] = {
         "north_south",
@@ -250,7 +246,7 @@ bool isBedrockOnlyKey(std::string_view key) {
 } // namespace
 
 struct BedrockToJava::Impl {
-    std::unordered_map<std::string, std::string> names; //< 基岩裸名 → Java 全名
+    std::unordered_map<std::string, std::string> names; // 基岩裸名 → Java 全名
     std::unordered_map<std::string, std::unordered_map<std::string, std::string>> stateMaps;
 };
 
@@ -393,7 +389,73 @@ JavaBlock BedrockToJava::convert(std::string const& bedrockName, std::vector<Bed
         }
     };
 
-    // ── 族规则（值域/键名都要翻的） ──
+    if (bare == "hopper" && has("toggle_bit")) {
+        put("enabled", toBool(get("toggle_bit")) ? "false" : "true");
+        consumed.insert("toggle_bit");
+    }
+    if (bare == "observer" && has("powered_bit")) {
+        put("powered", toBool(get("powered_bit")) ? "true" : "false");
+        consumed.insert("powered_bit");
+    }
+    if (bare == "chiseled_bookshelf" && has("books_stored")) {
+        auto const mask = toInt(get("books_stored"));
+        for (unsigned i = 0; i < 6; ++i) {
+            put("slot_" + std::to_string(i) + "_occupied", mask & (1U << i) ? "true" : "false");
+        }
+        consumed.insert("books_stored");
+    }
+    if (bare == "powered_repeater" || bare == "unpowered_repeater") {
+        block.name = "minecraft:repeater";
+        renamed = true;
+        put("powered", bare == "powered_repeater" ? "true" : "false");
+    }
+    if (bare == "daylight_detector" || bare == "daylight_detector_inverted") {
+        block.name = "minecraft:daylight_detector";
+        renamed = bare == "daylight_detector_inverted";
+        put("inverted", renamed ? "true" : "false");
+    }
+    if (bare == "powered_comparator" || bare == "unpowered_comparator") {
+        block.name = "minecraft:comparator";
+        renamed = true;
+        put("powered", bare == "powered_comparator" ? "true" : "false");
+        consumed.insert("output_lit_bit");
+    }
+    if (bare == "torch" || bare == "soul_torch" || bare == "copper_torch"
+        || bare == "redstone_torch" || bare == "unlit_redstone_torch") {
+        auto const attachment = get("torch_facing_direction");
+        std::string_view facing;
+        // Bedrock 指向支撑块，Java 指向火把尖端。
+        if (attachment == "north") facing = "south";
+        else if (attachment == "south") facing = "north";
+        else if (attachment == "east") facing = "west";
+        else if (attachment == "west") facing = "east";
+
+        auto const javaBase = bare == "unlit_redstone_torch" ? "redstone_torch" : bare;
+        block.name = withNamespace(javaBase);
+        if (!facing.empty()) {
+            block.name.insert(block.name.size() - std::string_view{"torch"}.size(), "wall_");
+            put("facing", std::string{facing});
+        }
+        renamed = block.name != withNamespace(bare);
+        if (javaBase == "redstone_torch") put("lit", bare == "redstone_torch" ? "true" : "false");
+        consumed.insert("torch_facing_direction");
+    }
+    if (bare == "smooth_quartz") consumed.insert("pillar_axis");
+    if (bare == "piston_arm_collision" || bare == "sticky_piston_arm_collision") {
+        block.name = "minecraft:piston_head";
+        renamed = true;
+        put("type", bare == "sticky_piston_arm_collision" ? "sticky" : "normal");
+    }
+    std::string_view furnace = bare;
+    bool const litFurnace = furnace.starts_with("lit_");
+    if (litFurnace) furnace.remove_prefix(4);
+    if (furnace == "furnace" || furnace == "blast_furnace" || furnace == "smoker") {
+        block.name = withNamespace(furnace);
+        renamed = litFurnace;
+        put("lit", litFurnace ? "true" : "false");
+    }
+
+    // 族规则（值域/键名都要翻的）
     bool const isStairs   = endsWith(bare, "_stairs") || bare == "stairs";
     bool const isSlab     = endsWith(bare, "_slab") || bare == "double_stone_slab";
     bool const isDoor     = endsWith(bare, "_door") || bare == "wooden_door";
@@ -404,6 +466,21 @@ JavaBlock BedrockToJava::convert(std::string const& bedrockName, std::vector<Bed
     // 活塞族：本体 / 黏性 / 活塞头 / 活塞臂 / 移动中的活塞壳
     bool const isPiston = contains(bare, "piston");
 
+    if (isStairs && has("corner")) {
+        auto const corner = get("corner");
+        if (corner == "none" || corner == "straight") put("shape", "straight");
+        else if (corner == "inner_left" || corner == "inner_right" || corner == "outer_left" || corner == "outer_right") {
+            put("shape", corner);
+        }
+        consumed.insert("corner");
+    }
+    if (isTrapdoor && has("direction")) {
+        auto const direction = get("direction");
+        if (direction.size() == 1 && direction[0] >= '0' && direction[0] <= '3') {
+            put("facing", stairFacingOf(direction[0] - '0'));
+            consumed.insert("direction");
+        }
+    }
     if (isStairs || isTrapdoor) {
         if (has("weirdo_direction")) {
             put("facing", stairFacingOf(toInt(get("weirdo_direction"))));
@@ -430,6 +507,19 @@ JavaBlock BedrockToJava::convert(std::string const& bedrockName, std::vector<Bed
     }
 
     if (isSlab) {
+        auto const doubleCopper = bare.find("double_cut_copper_slab");
+        if (bare.ends_with("_double_slab")) {
+            block.name = withNamespace(bare.substr(0, bare.size() - std::string_view("_double_slab").size()) + "_slab");
+            put("type", "double");
+        } else if (bare == "double_stone_slab") {
+            block.name = "minecraft:stone_slab";
+            put("type", "double");
+        } else if (doubleCopper != std::string::npos && bare.ends_with("double_cut_copper_slab")) {
+            auto name = bare;
+            name.erase(doubleCopper, std::string_view("double_").size());
+            block.name = withNamespace(name);
+            put("type", "double");
+        }
         if (has("top_slot_bit")) {
             put("type", toBool(get("top_slot_bit")) ? "top" : "bottom");
             consumed.insert("top_slot_bit");
@@ -481,12 +571,41 @@ JavaBlock BedrockToJava::convert(std::string const& bedrockName, std::vector<Bed
     }
 
     if (isLever && has("lever_direction")) {
+        auto const direction = get("lever_direction");
         std::string face;
         std::string facing;
-        leverOf(toInt(get("lever_direction")), face, facing);
-        put("face", face);
-        put("facing", facing);
-        consumed.insert("lever_direction");
+        if (direction.starts_with("up_") || direction.starts_with("down_")) {
+            face = direction.starts_with("up_") ? "floor" : "ceiling";
+            facing = direction.ends_with("east_west") ? "east" : "north";
+        } else if (direction == "north" || direction == "south" || direction == "east" || direction == "west") {
+            face = "wall";
+            facing = direction;
+        } else if (isNumericText(direction)) {
+            leverOf(toInt(direction), face, facing);
+        }
+        if (!face.empty()) {
+            put("face", face);
+            put("facing", facing);
+            consumed.insert("lever_direction");
+        }
+    }
+    if (isLever && has("open_bit")) {
+        put("powered", toBool(get("open_bit")) ? "true" : "false");
+        consumed.insert("open_bit");
+    }
+    constexpr std::string_view hangingSign = "_hanging_sign";
+    if (bare.ends_with(hangingSign) && block.name.ends_with(hangingSign) && has("hanging")) {
+        if (toBool(get("hanging"))) {
+            if (has("ground_sign_direction")) put("rotation", get("ground_sign_direction"));
+            if (has("attached_bit")) put("attached", toBool(get("attached_bit")) ? "true" : "false");
+            consumed.insert("facing_direction");
+        } else {
+            block.name.insert(block.name.size() - hangingSign.size(), "_wall");
+            renamed = true;
+        }
+        consumed.insert("hanging");
+        consumed.insert("ground_sign_direction");
+        consumed.insert("attached_bit");
     }
 
     if (isRail && has("rail_direction")) {
@@ -494,7 +613,42 @@ JavaBlock BedrockToJava::convert(std::string const& bedrockName, std::vector<Bed
         consumed.insert("rail_direction");
     }
 
-    // ── 通用状态 ──
+    if (isRail && has("rail_data_bit")) {
+        put("powered", toBool(get("rail_data_bit")) ? "true" : "false");
+        consumed.insert("rail_data_bit");
+    }
+
+    if (endsWith(bare, "_leaves") && has("persistent_bit")) {
+        put("persistent", toBool(get("persistent_bit")) ? "true" : "false");
+        consumed.insert("persistent_bit");
+    }
+
+    if (endsWith(bare, "_wall")) {
+        for (auto const* face : {"east", "north", "south", "west"}) {
+            auto const key = std::string("wall_connection_type_") + face;
+            auto const value = get(key);
+            if (value == "short") put(face, "low");
+            else if (value == "none" || value == "tall") put(face, value);
+            consumed.insert(key);
+        }
+        if (has("wall_post_bit")) {
+            put("up", toBool(get("wall_post_bit")) ? "true" : "false");
+            consumed.insert("wall_post_bit");
+        }
+    }
+    for (std::string_view face : {"east", "north", "south", "west"}) {
+        auto const connection = "connection_" + std::string(face);
+        auto const redstone = "redstone_" + std::string(face);
+        if ((endsWith(bare, "_fence") || endsWith(bare, "_pane") || bare == "iron_bars") && has(connection)) {
+            put(std::string(face), toBool(get(connection)) ? "true" : "false");
+            consumed.insert(connection);
+        } else if (bare == "redstone_wire" && has(redstone)) {
+            put(std::string(face), get(redstone));
+            consumed.insert(redstone);
+        }
+    }
+
+    // 通用状态
     std::unordered_map<std::string, std::string> const* mapped = nullptr;
     if (auto const it = mImpl->stateMaps.find(bare); it != mImpl->stateMaps.end()) {
         mapped = &it->second;
@@ -571,22 +725,36 @@ JavaBlock BedrockToJava::convert(std::string const& bedrockName, std::vector<Bed
             put("axis", state.value);
             continue;
         }
+        if (key == "portal_axis" && (bare == "portal" || bare == "nether_portal")) {
+            put("axis", state.value);
+            continue;
+        }
+        if (key == "bite_counter" && bare == "cake") {
+            put("bites", state.value);
+            continue;
+        }
+        if (key == "ground_sign_direction" && (bare == "standing_sign" || bare.ends_with("_standing_sign"))) {
+            put("rotation", state.value);
+            continue;
+        }
+        if (key == "powered_bit" && (bare.ends_with("_shelf") || bare.ends_with("lightning_rod"))) {
+            put("powered", toBool(state.value) ? "true" : "false");
+            continue;
+        }
+        if (key == "sculk_sensor_phase" && bare == "calibrated_sculk_sensor") {
+            auto const phase = toInt(state.value);
+            if (phase >= 0 && phase <= 2) {
+                constexpr std::string_view phases[]{"inactive", "active", "cooldown"};
+                put("sculk_sensor_phase", std::string(phases[phase]));
+            }
+            continue;
+        }
         if (key == "liquid_depth") {
             put("level", state.value);
             continue;
         }
         if (key == "redstone_signal") {
             put("power", state.value);
-            continue;
-        }
-        if (key == "torch_facing_direction") {
-            if (state.value == "top") {
-                // 地面火把在 Java 里没有 facing（墙上的才是 wall_torch + facing），直接丢掉。
-            } else if (state.value == "unknown") {
-                // 同 Java 的默认 5 向之外的中间态，丢掉。
-            } else {
-                put("facing", state.value);
-            }
             continue;
         }
         if (key == "rail_direction") {

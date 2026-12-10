@@ -30,12 +30,7 @@ Json toJson(Options const& o) {
     };
 }
 
-// 读一个「正整数字段」。
-//
-// 缺失 / null → 沿用 fallbackMissing（热重载时即「上次的值」）；
-// 类型不符 → 返回 false 并写 error（和 save.json 一样硬报错，免得用户以为改了却没生效）；
-// `<= 0` → 回落 fallbackInvalid：负数原样转 `std::size_t` 会变成天文数字，
-// 下一次 `/lit load` 直接吃光内存。
+// 字段缺失时保留当前值，非正数用默认值，类型错误拒绝加载。
 bool readCount(
     Json const&   config,
     char const*   key,
@@ -126,12 +121,10 @@ bool loadOptions(std::string& error) {
     }
     gOptions = next;
 
-    // 回写：让用户直接看到全部生效字段（也把缺失字段补齐）。
     try {
         std::ofstream outFile{configPath};
         outFile << toJson(gOptions).dump(4) << '\n';
     } catch (std::exception const&) {
-        // 写不进去不影响运行。
     }
 
     nativeMod->getLogger().info(

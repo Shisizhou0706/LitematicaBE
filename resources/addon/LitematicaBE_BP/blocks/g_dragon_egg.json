@@ -8,9 +8,15 @@
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.lit_round2_dragon_egg",
       "minecraft:material_instances": {
         "*": {
+          "texture": "ghost_dragon_egg",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "dragon_egg": {
           "texture": "ghost_dragon_egg",
           "render_method": "blend",
           "face_dimming": false,

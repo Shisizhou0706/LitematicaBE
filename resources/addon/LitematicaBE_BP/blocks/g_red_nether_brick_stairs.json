@@ -12,14 +12,21 @@
             "min": 0,
             "max": 3
           }
-        }
+        },
+        "lit:corner": [
+          "none",
+          "inner_left",
+          "inner_right",
+          "outer_left",
+          "outer_right"
+        ]
       }
     },
     "components": {
       "minecraft:geometry": "geometry.lit_stairs",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_red_nether_bricks",
+          "texture": "ghost_red_nether_brick",
           "render_method": "alpha_test",
           "face_dimming": false,
           "ambient_occlusion": false
@@ -101,7 +108,7 @@
           "minecraft:transformation": {
             "rotation": [
               0,
-              270,
+              90,
               0
             ],
             "scale": [
@@ -123,7 +130,7 @@
           "minecraft:transformation": {
             "rotation": [
               0,
-              90,
+              270,
               0
             ],
             "scale": [
@@ -137,6 +144,30 @@
               0
             ]
           }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:corner') == 'inner_left'",
+        "components": {
+          "minecraft:geometry": "geometry.lit_stairs_inner_left"
+        }
+      },
+      {
+        "condition": "q.block_state('lit:corner') == 'inner_right'",
+        "components": {
+          "minecraft:geometry": "geometry.lit_stairs_inner_right"
+        }
+      },
+      {
+        "condition": "q.block_state('lit:corner') == 'outer_left'",
+        "components": {
+          "minecraft:geometry": "geometry.lit_stairs_outer_left"
+        }
+      },
+      {
+        "condition": "q.block_state('lit:corner') == 'outer_right'",
+        "components": {
+          "minecraft:geometry": "geometry.lit_stairs_outer_right"
         }
       }
     ]

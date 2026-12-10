@@ -1,0 +1,98 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lit:g_sculk_shrieker",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "lit:summon": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.lit_round2_sculk_shrieker",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ghost_sculk_shrieker_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "sculk_shrieker_side": {
+          "texture": "ghost_sculk_shrieker_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "sculk_shrieker_bottom": {
+          "texture": "ghost_sculk_shrieker_bottom",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "sculk_shrieker_top": {
+          "texture": "ghost_sculk_shrieker_top",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "inner": {
+          "texture": "ghost_sculk_shrieker_inner_top",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:replaceable": {},
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#888888"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:summon') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_sculk_shrieker_side",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "sculk_shrieker_side": {
+              "texture": "ghost_sculk_shrieker_side",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "sculk_shrieker_bottom": {
+              "texture": "ghost_sculk_shrieker_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "sculk_shrieker_top": {
+              "texture": "ghost_sculk_shrieker_top",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "inner": {
+              "texture": "ghost_sculk_shrieker_can_summon_inner_top",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

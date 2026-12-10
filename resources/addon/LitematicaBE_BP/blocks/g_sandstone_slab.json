@@ -8,23 +8,47 @@
       }
     },
     "components": {
-      "minecraft:geometry": "geometry.lit_slab",
+      "minecraft:geometry": "geometry.lit_fixed_sandstone_slab",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_sandstone",
-          "render_method": "alpha_test",
+          "texture": "ghost_sandstone_normal",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "north": {
+          "texture": "ghost_sandstone_normal",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "south": {
+          "texture": "ghost_sandstone_normal",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "east": {
+          "texture": "ghost_sandstone_normal",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "west": {
+          "texture": "ghost_sandstone_normal",
+          "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
         },
         "up": {
-          "texture": "ghost_sandstone_top",
-          "render_method": "alpha_test",
+          "texture": "ghost_fixed_sandstone_top",
+          "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
         },
         "down": {
-          "texture": "ghost_sandstone_bottom",
-          "render_method": "alpha_test",
+          "texture": "ghost_fixed_sandstone_bottom",
+          "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
         }

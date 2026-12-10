@@ -5,17 +5,30 @@
       "identifier": "lit:g_furnace_front",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:dir": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "lit:lit": [
+          false,
+          true
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.lit_furnace_faces",
       "minecraft:material_instances": {
-        "*": {
-          "texture": "ghost_furnace_front",
-          "render_method": "blend",
-          "face_dimming": false,
-          "ambient_occlusion": false
-        }
+        "*": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+        "north": { "texture": "ghost_furnace_front", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+        "east": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+        "south": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+        "west": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+        "up": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+        "down": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false }
       },
       "minecraft:collision_box": false,
       "minecraft:selection_box": false,
@@ -24,6 +37,106 @@
       "minecraft:replaceable": {},
       "minecraft:light_dampening": 0,
       "minecraft:map_color": "#888888"
-    }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:dir') == 'north' && q.block_state('lit:lit') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "north": { "texture": "ghost_furnace_front_on", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "east": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "south": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "west": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "up": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "down": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'east' && q.block_state('lit:lit') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "north": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "east": { "texture": "ghost_furnace_front", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "south": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "west": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "up": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "down": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'east' && q.block_state('lit:lit') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "north": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "east": { "texture": "ghost_furnace_front_on", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "south": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "west": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "up": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "down": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'south' && q.block_state('lit:lit') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "north": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "east": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "south": { "texture": "ghost_furnace_front", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "west": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "up": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "down": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'south' && q.block_state('lit:lit') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "north": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "east": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "south": { "texture": "ghost_furnace_front_on", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "west": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "up": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "down": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'west' && q.block_state('lit:lit') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "north": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "east": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "south": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "west": { "texture": "ghost_furnace_front", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "up": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "down": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'west' && q.block_state('lit:lit') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "north": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "east": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "south": { "texture": "ghost_furnace_side", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "west": { "texture": "ghost_furnace_front_on", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "up": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false },
+            "down": { "texture": "ghost_furnace_top", "render_method": "blend", "face_dimming": false, "ambient_occlusion": false }
+          }
+        }
+      }
+    ]
   }
 }

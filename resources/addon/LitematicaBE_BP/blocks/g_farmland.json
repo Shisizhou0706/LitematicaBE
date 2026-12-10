@@ -5,13 +5,31 @@
       "identifier": "lit:g_farmland",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:moisture": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.lit_fixed_farmland",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_farmland",
+          "texture": "ghost_dirt",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "up": {
+          "texture": "ghost_farmland_dry",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
@@ -24,6 +42,27 @@
       "minecraft:replaceable": {},
       "minecraft:light_dampening": 0,
       "minecraft:map_color": "#888888"
-    }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:moisture') == 7",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_dirt",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_farmland_wet",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      }
+    ]
   }
 }

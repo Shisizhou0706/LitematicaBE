@@ -1,0 +1,147 @@
+{
+  "format_version": "1.19.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.lit_round2_stonecutter_block",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                9,
+                16
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    7
+                  ],
+                  "uv_size": [
+                    16,
+                    9
+                  ],
+                  "material_instance": "stonecutter2_side"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    7
+                  ],
+                  "uv_size": [
+                    16,
+                    9
+                  ],
+                  "material_instance": "stonecutter2_side"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    7
+                  ],
+                  "uv_size": [
+                    16,
+                    9
+                  ],
+                  "material_instance": "stonecutter2_side"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    7
+                  ],
+                  "uv_size": [
+                    16,
+                    9
+                  ],
+                  "material_instance": "stonecutter2_side"
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ],
+                  "material_instance": "stonecutter2_top"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ],
+                  "material_instance": "stonecutter2_bottom"
+                }
+              }
+            },
+            {
+              "origin": [
+                -7,
+                9,
+                0
+              ],
+              "size": [
+                14,
+                7,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    1,
+                    9
+                  ],
+                  "uv_size": [
+                    14,
+                    7
+                  ],
+                  "material_instance": "stonecutter2_saw"
+                },
+                "south": {
+                  "uv": [
+                    1,
+                    9
+                  ],
+                  "uv_size": [
+                    14,
+                    7
+                  ],
+                  "material_instance": "stonecutter2_saw"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,14 +1,6 @@
-// 写入侧回归：构造合成区域 → 写 .litematic / .mcstructure → 读回来逐格比对。
-//
-// 覆盖的是最容易写错、且出错后最难查的四处：
-//   * 位打包（bits / 跨 long 续位）与读端是否互补；
-//   * 索引顺序（litematic 是 x 最快、mcstructure 是 z 最快，写错了整份文件会「旋转」）；
-//   * 小端 / 大端序列化；
-//   * gzip（`.litematic` 必须是 1F 8B 开头且能解回原 NBT）。
-//
-// 不依赖 BDS / LeviLamina，可以脱离游戏跑：
-//   xmake -y && ./build/windows/x64/release/lit_write_check.exe
+// 回读校验位打包、坐标顺序、字节序和 gzip。
 
+#include "LitematicaBE/core/nbt/NbtWriter.h"
 #include "LitematicaBE/core/save/RegionScan.h"
 #include "LitematicaBE/core/schematic/LitematicFile.h"
 #include "LitematicaBE/core/schematic/LitematicWriter.h"
@@ -25,6 +17,7 @@ namespace {
 
 namespace save = litematicabe::core::save;
 namespace sch  = litematicabe::core::schematic;
+namespace nb   = litematicabe::core::nbt;
 
 int gFailures = 0;
 int gChecks   = 0;
@@ -37,14 +30,14 @@ void check(bool condition, std::string const& what) {
     }
 }
 
-/// 造一个区域：尺寸 sx×sy×sz，palette 由调用方给，格子里按 mod 规则轮转。
+// / 造一个区域：尺寸 sx×sy×sz，palette 由调用方给，格子里按 mod 规则轮转。
 struct Fixture {
     std::int32_t sx{};
     std::int32_t sy{};
     std::int32_t sz{};
     std::vector<save::PaletteSlot> palette;
 
-    /// 每格期望的调色板下标（-1 = 空气）。
+    // / 每格期望的调色板下标（-1 = 空气）。
     [[nodiscard]] std::int32_t expected(std::int32_t x, std::int32_t y, std::int32_t z) const {
         // 用一个不规则但确定的模式：能暴露索引顺序错误（行/列互换会立刻对不上）。
         auto const n = static_cast<std::int32_t>(palette.size()) - 1; // 去掉 air
@@ -73,9 +66,10 @@ save::PaletteSlot stairsSlot() {
     save::PaletteSlot slot;
     slot.name = "minecraft:oak_stairs";
     // 一条 Int（值域）/ 一条 Byte（布尔）/ 一条 String（枚举）—— 三种类型都要保真
-    slot.states.push_back(save::StateValue{"weirdo_direction", "2", 3});
-    slot.states.push_back(save::StateValue{"upside_down_bit", "1", 1});
-    slot.states.push_back(save::StateValue{"custom_kind", "alpha", 8});
+    slot.typedStates = nb::makeCompound();
+    nb::put(*slot.typedStates, "weirdo_direction", nb::makeInt(2));
+    nb::put(*slot.typedStates, "upside_down_bit", nb::makeByte(1));
+    nb::put(*slot.typedStates, "minecraft:corner", nb::makeString("none"));
     return slot;
 }
 
@@ -107,7 +101,7 @@ save::RegionScan buildScan(Fixture const& fixture) {
     return scan;
 }
 
-/// `.mcstructure`：写 → 读 → 逐格比对（坐标是结构内相对坐标，加回 origin 只做展示）。
+// / .mcstructure：写 → 读 → 逐格比对（坐标是结构内相对坐标，加回 origin 只做展示）。
 void roundTripMcstructure(Fixture const& fixture, std::filesystem::path const& file) {
     auto const scan = buildScan(fixture);
 
@@ -123,7 +117,7 @@ void roundTripMcstructure(Fixture const& fixture, std::filesystem::path const& f
     check(bytes > 0, "mcstructure 字节数 > 0");
     check(paletteOut == fixture.palette.size(), "mcstructure 调色板项数一致");
 
-    // 头部不该有 gzip 魔法（`.mcstructure` 是裸 NBT）
+    // 头部不该有 gzip 魔法（.mcstructure 是裸 NBT）
     {
         FILE* fp = std::fopen(file.string().c_str(), "rb");
         check(fp != nullptr, "mcstructure 文件可打开");
@@ -154,7 +148,7 @@ void roundTripMcstructure(Fixture const& fixture, std::filesystem::path const& f
         auto const& want = fixture.palette[i];
         auto const& got  = parsed.palette[i];
         check(want.name == got.name || want.name == got.renderName, "mcstructure palette[" + std::to_string(i) + "] 名字");
-        check(want.states.size() == got.states.size(), "mcstructure palette[" + std::to_string(i) + "] 状态条数");
+        check((want.typedStates ? want.typedStates->compound.size() : 0) == got.states.size(), "mcstructure palette[" + std::to_string(i) + "] 状态条数");
     }
 
     std::size_t seen    = 0;
@@ -188,7 +182,7 @@ void roundTripMcstructure(Fixture const& fixture, std::filesystem::path const& f
     check(seen == expectedNonAir, "mcstructure 非空气格数 " + std::to_string(seen) + " == " + std::to_string(expectedNonAir));
 }
 
-/// `.litematic`：写 → 读 → 逐格比对（x 最快的索引顺序在这条链路上验证）。
+// / .litematic：写 → 读 → 逐格比对（x 最快的索引顺序在这条链路上验证）。
 void roundTripLitematic(Fixture const& fixture, std::filesystem::path const& file) {
     auto const scan = buildScan(fixture);
 
@@ -201,8 +195,11 @@ void roundTripLitematic(Fixture const& fixture, std::filesystem::path const& fil
     for (auto const& slot : scan.palette) {
         sch::JavaPaletteSlot java;
         java.name = slot.name;
-        for (auto const& state : slot.states) {
-            java.properties.emplace_back(state.key, state.value);
+        if (slot.typedStates) {
+            for (auto const& [key, tag] : slot.typedStates->compound) {
+                java.properties.emplace_back(key, tag->type == nb::TagType::String
+                                                     ? tag->stringValue : std::to_string(tag->intValue));
+            }
         }
         region.palette.push_back(std::move(java));
     }
@@ -223,7 +220,7 @@ void roundTripLitematic(Fixture const& fixture, std::filesystem::path const& fil
     check(bytes > 18, "litematic 字节数 > gzip 头长度");
     check(paletteOut == fixture.palette.size(), "litematic 调色板项数一致");
 
-    // gzip 头必须是 1F 8B：`readLitematic` 会自己解压，但文件格式契约要单独验一次
+    // gzip 头必须是 1F 8B：readLitematic 会自己解压，但文件格式契约要单独验一次
     {
         FILE* fp = std::fopen(file.string().c_str(), "rb");
         check(fp != nullptr, "litematic 文件可打开");
@@ -271,14 +268,15 @@ void roundTripLitematic(Fixture const& fixture, std::filesystem::path const& fil
             return true;
         }
         // 属性逐条比对（值一律字符串）
-        if (ref.properties == nullptr || ref.properties->size() != slot.states.size()) {
+        auto const& expected = region.palette[static_cast<std::size_t>(want)].properties;
+        if (ref.properties == nullptr || ref.properties->size() != expected.size()) {
             ++mismatch;
             return true;
         }
-        for (auto const& state : slot.states) {
+        for (auto const& [expectedKey, expectedValue] : expected) {
             bool found = false;
             for (auto const& [key, value] : *ref.properties) {
-                if (key == state.key && value == state.value) {
+                if (key == expectedKey && value == expectedValue) {
                     found = true;
                     break;
                 }
@@ -296,6 +294,8 @@ void roundTripLitematic(Fixture const& fixture, std::filesystem::path const& fil
 }
 
 } // namespace
+
+void nativeSaveRoundTrip(std::filesystem::path const& path, void (*check)(bool, std::string const&));
 
 int main() {
     auto const dir = std::filesystem::temp_directory_path() / "lit_write_check";
@@ -339,6 +339,7 @@ int main() {
         roundTripLitematic(fixture, dir / "tiny.litematic");
     }
 
+    nativeSaveRoundTrip(dir / "native-layers.mcstructure", check);
     std::printf("\n%d 项检查，失败 %d 项\n", gChecks, gFailures);
     if (gFailures == 0) {
         std::printf("[ok] 写入侧回归全部通过\n");

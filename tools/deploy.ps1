@@ -6,7 +6,7 @@
     Copies the built mod, the ghost-block behavior/resource packs and the bundled
     holo_core.dll next to the plugin, then checks the HologramLib prerequisite.
 
-      bin/LitematicaBE                 -> plugins/LitematicaBE
+      bin/LitematicaBE                 -> mods/LitematicaBE
       resources/addon/LitematicaBE_BP  -> behavior_packs/LitematicaBE_BP
       resources/addon/LitematicaBE_RP  -> resource_packs/LitematicaBE_RP
 
@@ -48,7 +48,6 @@ $repo     = Split-Path $PSScriptRoot -Parent
 $buildDir = Join-Path $repo 'bin\LitematicaBE'
 $addonDir = Join-Path $repo 'resources\addon'
 
-# ---------------------------------------------------------------- resolve root
 Write-Step 'Resolving server root'
 
 if (-not (Test-Path $ServerRoot)) { throw "ServerRoot does not exist: $ServerRoot" }
@@ -64,13 +63,12 @@ if ($null -eq $launcher) {
 Write-Ok "root      : $ServerRoot"
 Write-Ok "launcher  : $launcher"
 
-if (Test-Path (Join-Path $ServerRoot 'plugins\LeviLamina\LeviLamina.dll')) {
+if (Test-Path (Join-Path $ServerRoot 'mods\LeviLamina\LeviLamina.dll')) {
     Write-Ok 'LeviLamina: present'
 } else {
-    Write-Warn2 'plugins\LeviLamina\LeviLamina.dll not found - install LeviLamina first.'
+    Write-Warn2 'mods\LeviLamina\LeviLamina.dll not found - install LeviLamina first.'
 }
 
-# ------------------------------------------------------------ running server?
 if (-not $NoStopCheck) {
     $running = Get-Process -ErrorAction SilentlyContinue | Where-Object {
         $_.ProcessName -match 'bedrock_server' -or $_.ProcessName -match 'LeviLamina'
@@ -83,7 +81,6 @@ if (-not $NoStopCheck) {
     Write-Ok 'server not running'
 }
 
-# ---------------------------------------------------------------- sanity check
 Write-Step 'Checking build artifacts'
 
 foreach ($required in @('LitematicaBE.dll', 'manifest.json', 'holo_core.dll')) {
@@ -99,17 +96,15 @@ foreach ($src in @($bpSource, $rpSource)) {
 }
 Write-Ok 'addons    : BP + RP'
 
-# --------------------------------------------------------------------- targets
 # The plugin dir holds runtime state (config/, data/), so it is overwritten in
 # place. The packs are wiped and rewritten so leftovers from the old LSE-based
 # packs cannot survive.
 $targets = @(
-    @{ Source = $buildDir; Target = (Join-Path $ServerRoot 'plugins\LitematicaBE'); Label = 'plugin'; Wipe = $false },
+    @{ Source = $buildDir; Target = (Join-Path $ServerRoot 'mods\LitematicaBE'); Label = 'plugin'; Wipe = $false },
     @{ Source = $bpSource; Target = (Join-Path $ServerRoot 'behavior_packs\LitematicaBE_BP'); Label = 'BP'; Wipe = $true },
     @{ Source = $rpSource; Target = (Join-Path $ServerRoot 'resource_packs\LitematicaBE_RP'); Label = 'RP'; Wipe = $true }
 )
 
-# ---------------------------------------------------------------------- backup
 if (-not $NoBackup) {
     Write-Step 'Backing up existing deployment'
     $stamp     = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -129,7 +124,6 @@ if (-not $NoBackup) {
     if ($count -gt 0) { Write-Ok "backup    : $backupDir" } else { Write-Ok 'backup    : nothing to save' }
 }
 
-# ------------------------------------------------------------------------ copy
 Write-Step 'Deploying (wipe + copy)'
 
 foreach ($item in $targets) {
@@ -140,10 +134,9 @@ foreach ($item in $targets) {
     Write-Ok ("{0,-6} -> {1} ({2} files)" -f $item.Label, $item.Target, $files)
 }
 
-# --------------------------------------------------------------- prerequisites
 Write-Step 'Checking prerequisites'
 
-$hologramLibDir = Join-Path $ServerRoot 'plugins\HologramLib'
+$hologramLibDir = Join-Path $ServerRoot 'mods\HologramLib'
 if (Test-Path (Join-Path $hologramLibDir 'HologramLib.dll')) {
     try {
         $manifest = Get-Content (Join-Path $hologramLibDir 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -152,13 +145,12 @@ if (Test-Path (Join-Path $hologramLibDir 'HologramLib.dll')) {
         Write-Warn2 'HologramLib present, but manifest.json could not be parsed.'
     }
 } else {
-    Write-Warn2 'HologramLib missing under plugins\HologramLib - /lit probe will report "none".'
+    Write-Warn2 'HologramLib missing under mods\HologramLib - /lit probe will report "none".'
 }
 
-$bundledCore = Join-Path $ServerRoot 'plugins\LitematicaBE\holo_core.dll'
+$bundledCore = Join-Path $ServerRoot 'mods\LitematicaBE\holo_core.dll'
 if (Test-Path $bundledCore) { Write-Ok "batch encoder: $bundledCore" } else { Write-Warn2 'holo_core.dll missing - batch path falls back to per-cell.' }
 
-# ------------------------------------------------------------ world pack hints
 Write-Step 'Checking world pack references'
 
 $worldRoot = Join-Path $ServerRoot 'worlds'
@@ -191,7 +183,6 @@ if ((Test-Path $worldRoot) -and $bpId) {
     Write-Warn2 'No worlds found - create/enable a world, then reference LitematicaBE_BP and LitematicaBE_RP.'
 }
 
-# ------------------------------------------------------------------ next steps
 Write-Host ''
 Write-Host 'Next steps' -ForegroundColor Cyan
 Write-Host '  1. Start the server. Expect in the log:'

@@ -1,0 +1,212 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lit:g_grindstone",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "lit:dir": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "lit:attachment": [
+          "standing",
+          "side",
+          "hanging"
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.lit_round2_grindstone",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ghost_log_big_oak",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "grindstone_leg": {
+          "texture": "ghost_log_big_oak",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "grindstone_pivot": {
+          "texture": "ghost_grindstone_pivot",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "grindstone_round": {
+          "texture": "ghost_round2_grindstone_round",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "grindstone_side": {
+          "texture": "ghost_grindstone_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:replaceable": {},
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#888888"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:dir') == 0 && q.block_state('lit:attachment') == 'standing'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 0 && q.block_state('lit:attachment') == 'side'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              -90,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 0 && q.block_state('lit:attachment') == 'hanging'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              -180,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 1 && q.block_state('lit:attachment') == 'standing'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 1 && q.block_state('lit:attachment') == 'side'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              -90,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 1 && q.block_state('lit:attachment') == 'hanging'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              -180,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 2 && q.block_state('lit:attachment') == 'standing'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 2 && q.block_state('lit:attachment') == 'side'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              -90,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 2 && q.block_state('lit:attachment') == 'hanging'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              -180,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 3 && q.block_state('lit:attachment') == 'standing'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 3 && q.block_state('lit:attachment') == 'side'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              -90,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 3 && q.block_state('lit:attachment') == 'hanging'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              -180,
+              -90,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

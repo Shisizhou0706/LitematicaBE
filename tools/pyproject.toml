@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lit-tools"
-version = "4.0.0"
+version = "26.60.1"
 description = "LitematicaBE 离线工具链：版本校验、BP/RP 校验、假方块映射生成"
 readme = "README.md"
 requires-python = ">=3.10"

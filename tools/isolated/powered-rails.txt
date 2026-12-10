@@ -1,0 +1,13 @@
+﻿tickingarea add 0 100 0 17 102 0 powerrails true
+# wait 5
+fill 0 100 0 17 102 0 air
+fill 0 100 0 17 100 0 stone
+setblock 6 100 0 redstone_block
+setblock 8 100 0 redstone_block
+setblock 14 100 0 redstone_block
+setblock 16 100 0 redstone_block
+lit load powered-rails.litematic 0 101 0
+lit place
+# wait 8
+lit saveat both powered-rails-out 0 101 0 17 101 0
+# wait 3

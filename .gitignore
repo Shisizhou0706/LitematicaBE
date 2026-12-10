@@ -572,14 +572,18 @@ __pycache__/
 # 由 tools/ 生成的数据（映射表、校验快照），以构建产物形式存在
 /resources/data/generated/
 
-# 离线回归工程（tools/parse-check）的本地构建产物
+# 离线回归工程的本地构建产物
+/tests/build/
+/tests/.xmake/
+/tools/mcstructure-check/build/
+/tools/mcstructure-check/.xmake/
 /tools/parse-check/build/
 /tools/parse-check/.xmake/
-
-# 离线回归工程（tools/xlsx-check）的本地构建产物
+/tools/write-check/build/
+/tools/write-check/.xmake/
 /tools/xlsx-check/build/
 /tools/xlsx-check/.xmake/
 
 # 文档目录
-/docs/
-/docs
+/docs/*
+!/docs/INDEX.md

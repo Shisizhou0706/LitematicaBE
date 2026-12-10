@@ -1,4 +1,4 @@
-﻿#include "LitematicaBE/ui/Menu.h"
+#include "LitematicaBE/ui/Menu.h"
 
 #include "LitematicaBE/ui/ActionSink.h"
 
@@ -50,13 +50,11 @@ namespace savetool  = litematicabe::command::savetool;
 
 using ActionFn = std::function<void(::Player&)>;
 
-constexpr char const* kVersion = "4.0.0";
+constexpr char const* kVersion = "26.60.2";
 
-// ───────────────────────────────── 小工具 ─────────────────────────────────
 
 std::string onOff(bool on) { return on ? "§a开§r" : "§c关§r"; }
 
-// 1234567 → "1,234,567"
 std::string thousandsOf(std::uint64_t value) {
     std::string const raw = std::to_string(value);
     std::string       out;
@@ -71,15 +69,8 @@ std::string thousandsOf(std::uint64_t value) {
     return out;
 }
 
-// `std::filesystem::path` → UTF-8 `std::string`（Windows 上 `string()` 是 GBK，直接用会乱码）。
-std::string utf8Of(std::filesystem::path const& path) {
-    auto const u8 = path.u8string();
-    return std::string(reinterpret_cast<char const*>(u8.data()), u8.size());
-}
+std::string utf8Of(std::filesystem::path const& path) { return util::toUtf8(path); }
 
-std::string filenameOf(std::string const& file) { return utf8Of(std::filesystem::path(file).filename()); }
-
-// 解析整数；带空白容错，失败返回 false（调用方报错，不静默兜底）。
 bool parseInt(std::string const& raw, int& out) {
     std::string text;
     text.reserve(raw.size());
@@ -107,7 +98,6 @@ bool parseInt(std::string const& raw, int& out) {
     }
 }
 
-// 保存的默认名字：选区_1124_2130
 std::string defaultSaveName() {
     auto const now = std::chrono::system_clock::now();
     auto const t   = std::chrono::system_clock::to_time_t(now);
@@ -126,7 +116,6 @@ std::string defaultSaveName() {
     return buf;
 }
 
-// `schematics/` 下所有可加载的投影文件名（升序）。
 std::vector<std::string> projectFiles() {
     std::vector<std::string> files;
     auto const mod = ::ll::mod::NativeMod::current();
@@ -142,8 +131,8 @@ std::vector<std::string> projectFiles() {
         if (!entry.is_regular_file(ec)) {
             continue;
         }
-        auto const ext = entry.path().extension().string();
-        if (ext != ".litematic" && ext != ".mcstructure") {
+        auto const ext = entry.path().extension();
+        if (ext != L".litematic" && ext != L".mcstructure") {
             continue;
         }
         files.push_back(utf8Of(entry.path().filename()));
@@ -152,17 +141,15 @@ std::vector<std::string> projectFiles() {
     return files;
 }
 
-// 已经被某个会话加载着的文件名集合。
 std::unordered_set<std::string> loadedFileNames() {
     std::unordered_set<std::string> names;
     ghost::ProjectionManager::getInstance().forEachSession([&names](ghost::ProjectionSession& session) {
-        names.insert(filenameOf(session.file()));
+        names.insert(session.file());
         return true;
     });
     return names;
 }
 
-// 「当前控制投影：XXX」这一行。
 std::string activeLine() {
     if (auto* session = ghost::ProjectionManager::getInstance().active()) {
         return "当前控制投影：" + session->label();
@@ -170,7 +157,6 @@ std::string activeLine() {
     return "当前控制投影：§7无§r";
 }
 
-// 某一会话的按钮文字。
 std::string sessionButtonText(ghost::ProjectionSession const& session) {
     std::string owner = session.owner();
     if (owner.empty()) {
@@ -189,10 +175,9 @@ std::string sessionButtonText(ghost::ProjectionSession const& session) {
     return buf;
 }
 
-// 当前选中会话（可能为空）。
 ghost::ProjectionSession* activeSession() { return ghost::ProjectionManager::getInstance().active(); }
 
-// 按名字重新查在线玩家。表单回调里拿到的 `Player&` 不能跨线程持有，只能靠名字重查。
+// 表单回调不能跨线程保留 Player 引用，用玩家名重新查询。
 ::Player* findPlayer(std::string const& name) {
     auto level = ::ll::service::getLevel();
     if (!level) {
@@ -209,7 +194,6 @@ ghost::ProjectionSession* activeSession() { return ghost::ProjectionManager::get
     return found;
 }
 
-// 把 CustomForm 的结果投递回主线程再处理。
 void runOnServer(
     std::string                                              name,
     ::ll::form::CustomFormResult                             result,
@@ -227,7 +211,7 @@ void runOnServer(
     );
 }
 
-// 确保某个会话是当前选中：unload / material / rotate / place 都只作用于 active。
+// 这些操作使用全局选中的会话，执行前须选中目标。
 bool makeActive(::CommandOutput& output, std::uint32_t id) {
     auto& manager = ghost::ProjectionManager::getInstance();
     if (auto* session = manager.active(); session != nullptr && session->id() == id) {
@@ -236,9 +220,7 @@ bool makeActive(::CommandOutput& output, std::uint32_t id) {
     return manager.select(output, id);
 }
 
-// ───────────────────────────────── 表单骨架 ─────────────────────────────────
 
-// 未落地的 `MenuForm`：攒内容行 + 攒按钮回调，最后一次性发出去。
 struct MenuForm {
     ::ll::form::SimpleForm form;
     std::vector<ActionFn>  actions;
@@ -263,7 +245,6 @@ struct MenuForm {
 
 void deliver(::Player& player, std::string const& name, Page page, MenuForm& menu);
 
-// 页标题 = 上一级里打开它的那个选项名（主菜单用它自己的名字）。
 char const* pageTitle(Page page) {
     switch (page) {
     case Page::Main:
@@ -294,7 +275,6 @@ char const* pageTitle(Page page) {
     return "LitematicaBE 控制面板";
 }
 
-// 保存方式对应的按钮文案。
 std::string saveFormatTitle(core::save::Format format) {
     switch (format) {
     case core::save::Format::Litematic:
@@ -307,7 +287,6 @@ std::string saveFormatTitle(core::save::Format format) {
     return "保存设置";
 }
 
-// 执行一个动作、收下它的回显、然后打开指定页。
 template <class Fn>
 void runAction(::Player& player, std::string const& name, Page after, Fn&& body) {
     ActionSink sink(&player);
@@ -326,7 +305,6 @@ void runAction(::Player& player, std::string const& name, Page after, Fn&& body)
     showPage(player, after);
 }
 
-// 动作反馈：直接接在正文末尾，不额外起「上次结果」区块。
 void appendFeedback(MenuForm& menu, PlayerUiState const& state) {
     if (state.lastResult.empty()) {
         return;
@@ -335,7 +313,6 @@ void appendFeedback(MenuForm& menu, PlayerUiState const& state) {
     menu.line(state.lastResult);
 }
 
-// 页尾「返回」。
 void appendBack(MenuForm& menu, Page back) {
     menu.blank();
     menu.button("返回", [back](::Player& p) { showPage(p, back); });
@@ -346,7 +323,6 @@ void appendCancel(MenuForm& menu, Page back) {
     menu.button("取消", [back](::Player& p) { showPage(p, back); });
 }
 
-// ─────────────────────────────────  主菜单 ─────────────────────────────────
 
 void buildMain(MenuForm& menu) {
     menu.line("LitematicaBE " + std::string(kVersion));
@@ -360,7 +336,6 @@ void buildMain(MenuForm& menu) {
     menu.button("关于投影", [](::Player& p) { showPage(p, Page::About); });
 }
 
-// ─────────────────────────────────  投影管理 ─────────────────────────────────
 
 void buildProjects(MenuForm& menu, PlayerUiState& state) {
     menu.line(activeLine());
@@ -398,7 +373,6 @@ void buildProjectOps(MenuForm& menu, std::string const& name, PlayerUiState& sta
         return;
     }
 
-    // 标题已经是「#id 名称」，正文只补统计，不重复。
     menu.line(
         thousandsOf(session->blockCount()) + " 格，归属："
         + (session->owner().empty() ? std::string("控制台") : session->owner())
@@ -407,7 +381,7 @@ void buildProjectOps(MenuForm& menu, std::string const& name, PlayerUiState& sta
 
     auto const id = session->id();
 
-    // 卸载：收回客户端上的假方块，会话还在（还能重新加载显示）。
+    // 卸载只收回虚影，保留会话。
     menu.button("卸载投影", [name, id](::Player& p) {
         runAction(p, name, Page::ProjectOps, [&p, id](::CommandOutput& out) {
             if (!makeActive(out, id)) {
@@ -417,7 +391,6 @@ void buildProjectOps(MenuForm& menu, std::string const& name, PlayerUiState& sta
         });
     });
 
-    // 移除：连同会话一起删掉。
     menu.button("移除投影", [name, id](::Player& p) {
         runAction(p, name, Page::Projects, [&p, id](::CommandOutput& out) {
             auto& manager = ghost::ProjectionManager::getInstance();
@@ -489,7 +462,6 @@ void buildLoadNew(MenuForm& menu, std::string const& name, PlayerUiState& state)
     appendCancel(menu, Page::Projects);
 }
 
-// ─────────────────────────────────  辅助功能 ─────────────────────────────────
 
 void buildAux(MenuForm& menu, std::string const& name, PlayerUiState& state) {
     menu.line("轻松放置状态：" + onOff(easyplace::enabledFor(name)));
@@ -551,7 +523,6 @@ void buildAux(MenuForm& menu, std::string const& name, PlayerUiState& state) {
     appendBack(menu, Page::Main);
 }
 
-// ─────────────────────────────────  选区保存 ─────────────────────────────────
 
 void buildSave(MenuForm& menu, std::string const& name, PlayerUiState& state) {
     auto const& store = selection::SelectionStore::getInstance();
@@ -592,7 +563,6 @@ void buildSave(MenuForm& menu, std::string const& name, PlayerUiState& state) {
     appendBack(menu, Page::Main);
 }
 
-// 「保存设置」三级菜单：填名字 → 保存 / 取消。
 void showSaveNameForm(::Player& player, std::string const& name) {
     auto& state = MenuState::getInstance().get(name);
     state.page  = Page::SaveName;
@@ -734,7 +704,6 @@ void buildSaveAt(MenuForm& menu, std::string const& name, PlayerUiState& state) 
     appendCancel(menu, Page::Save);
 }
 
-// ─────────────────────────────────  外观显示 ─────────────────────────────────
 
 void buildDisplay(MenuForm& menu, std::string const& name, PlayerUiState& state) {
     menu.line("投影分享：" + onOff(ghost::share::sharedFor(name)));
@@ -779,12 +748,11 @@ void buildDisplay(MenuForm& menu, std::string const& name, PlayerUiState& state)
     appendBack(menu, Page::Main);
 }
 
-// ─────────────────────────────────  分层显示 ─────────────────────────────────
 
 void buildLayer(MenuForm& menu, std::string const& name, PlayerUiState& state) {
     auto* session = ghost::ProjectionManager::getInstance().active();
     if (session == nullptr) {
-        menu.line("§c没有活动投影：请前往「投影管理」加载。§r");
+        menu.line("§c没有活动投影：请前往[投影管理]加载。§r");
         appendBack(menu, Page::Display);
         return;
     }
@@ -798,7 +766,6 @@ void buildLayer(MenuForm& menu, std::string const& name, PlayerUiState& state) {
     );
     menu.blank();
 
-    // 上一层 / 下一层：以当前显示的起始层为基准，单层移动。
     menu.button("切换上一层", [name, shown, bounds](::Player& p) {
         int const target = shown.from + 1;
         if (target > bounds.to) {
@@ -839,7 +806,6 @@ void buildLayer(MenuForm& menu, std::string const& name, PlayerUiState& state) {
     appendBack(menu, Page::Display);
 }
 
-// 「显示特定层」：填起始层 / 终点层 → 确认。
 void showLayerRangeForm(::Player& player, std::string const& name) {
     {
         auto& st   = MenuState::getInstance().get(name);
@@ -899,13 +865,12 @@ void showLayerRangeForm(::Player& player, std::string const& name) {
     );
 }
 
-// ─────────────────────────────────  关于投影 ─────────────────────────────────
 
 void buildAbout(MenuForm& menu) {
     menu.line("LitematicaBE " + std::string(kVersion));
-    menu.line("重构正式版");
-    menu.line("项目地址：https://github.com/copper-lamp/LitematicaBE");
-    menu.line("开发仓库：https://github.com/Shisizhou0706/LitematicaBE");
+    menu.line("基岩版最好的服务端一站式投影集成插件");
+    menu.line("维护仓库：https://github.com/Shisizhou0706/LitematicaBE");
+    menu.line("原团队仓库：https://github.com/copper-lamp/LitematicaBE");
     menu.line("QQ 群：861900673");
     menu.line("本项目为 AGPL v3.0 开源，欢迎参与贡献");
     menu.line("更多内容正在开发完善中，当前不代表最终品质");
@@ -913,7 +878,6 @@ void buildAbout(MenuForm& menu) {
     menu.button("返回", [](::Player& p) { showPage(p, Page::Main); });
 }
 
-// ───────────────────────────────── 分发 ─────────────────────────────────
 
 void deliver(::Player& player, std::string const& name, Page page, MenuForm& menu) {
     menu.form.setContent(menu.content);
@@ -932,7 +896,7 @@ void deliver(::Player& player, std::string const& name, Page page, MenuForm& men
             return;
         }
 
-        // 表单回调来自网络线程，而相关状态都只在主线程维护，直接执行会跨线程改共享状态并写坏 MenuState 链表，因此统一投递回主线程并按名字重新查玩家（不能跨线程持有 Player&）。
+        // 表单回调来自网络线程，必须投递到主线程处理。
         auto fn = (*actions)[static_cast<std::size_t>(index)];
         if (!fn) {
             return;
@@ -944,18 +908,16 @@ void deliver(::Player& player, std::string const& name, Page page, MenuForm& men
         });
     };
 
-    // 一律 sendTo：新表单必须重新打开，`sendUpdate` 只对仍然开着的表单有效
+    // 客户端点击后关闭表单，下一页必须重新发送。
     menu.form.sendTo(player, callback);
 }
 
 } // namespace
 
-// ───────────────────────────────── 对外接口 ─────────────────────────────────
 
 void summon(::Player& player) {
     auto const name  = player.getRealName();
     auto&      state = MenuState::getInstance().get(name);
-    // 每次唤醒都从主菜单开始，并把上一条反馈清掉。
     state.lastResult.clear();
     state.lastResultError = false;
     showPage(player, Page::Main);
@@ -965,8 +927,6 @@ void showPage(::Player& player, Page page) {
     auto const name  = player.getRealName();
     auto&      state = MenuState::getInstance().get(name);
 
-    // 标题为上一级里打开本页的选项名。
-    // 「投影操作」和「保存设置」是动态的。
     std::string title = pageTitle(page);
     if (page == Page::ProjectOps) {
         if (auto* session = ghost::ProjectionManager::getInstance().find(state.targetSessionId)) {

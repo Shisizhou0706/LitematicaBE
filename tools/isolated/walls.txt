@@ -1,0 +1,8 @@
+﻿tickingarea add 0 100 0 33 102 0 wallcheck true
+# wait 5
+fill 0 100 0 33 102 0 air
+lit load walls.litematic 0 101 0
+lit place
+# wait 8
+lit saveat both walls-out 0 101 0 33 101 0
+# wait 3

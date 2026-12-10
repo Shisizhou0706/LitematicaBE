@@ -23,8 +23,7 @@ namespace {
 
 namespace util = litematicabe::util;
 
-// XML 文本转义：`&` 必须最先换，否则会把后面造出来的实体再转一次。
-// 另外丢掉 XML 1.0 不允许的控制字符（0x00–0x1F，TAB/LF/CR 除外）：方块的旧版名字里偶尔带残余字节，留着会让 Excel 报「文件已损坏」。
+// 丢弃 XML 1.0 禁止的控制字符，避免 Excel 无法读取。
 std::string xmlEscape(std::string_view text) {
     std::string out;
     out.reserve(text.size() + 16);
@@ -69,7 +68,7 @@ std::string columnName(std::size_t index) {
     return name;
 }
 
-// 定点小数（不走 locale：BDS 进程的 locale 不受本插件控制，`,` 小数点会写坏 xlsx）。
+// 定点小数（不走 locale：BDS 进程的 locale 不受本插件控制，, 小数点会写坏 xlsx）。
 std::string formatFixed(double value, int decimals) {
     bool negative = value < 0;
     if (negative) {
@@ -88,7 +87,7 @@ std::string formatFixed(double value, int decimals) {
     return negative ? "-" + digits : digits;
 }
 
-// 单元格 → 样式表里的 xf 索引（与 `styles.xml` 的 `cellXfs` 一一对应）。
+// 单元格 → 样式表里的 xf 索引（与 styles.xml 的 cellXfs 一一对应）。
 std::size_t styleOf(Cell const& cell) {
     if (cell.kind == Cell::Kind::Number) {
         switch (cell.format) {
@@ -240,7 +239,7 @@ std::string sheetXml(Sheet const& sheet, std::string const& name) {
     return out;
 }
 
-// `2026-11-24T02:07:28Z`（docProps 里要求 W3CDTF，必须 UTC）。
+// 2026-11-24T02:07:28Z（docProps 里要求 W3CDTF，必须 UTC）。
 std::string isoNow() {
     auto const now    = std::chrono::system_clock::now();
     auto const time   = std::chrono::system_clock::to_time_t(now);

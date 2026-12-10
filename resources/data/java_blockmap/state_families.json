@@ -1,0 +1,1243 @@
+{
+ "version": 1,
+ "families": {
+  "stairs": {
+   "match": [
+    "*_stairs"
+   ],
+   "java": {
+    "facing": {
+     "to": "weirdo_direction",
+     "type": "int",
+     "map": {
+      "east": 0,
+      "west": 1,
+      "south": 2,
+      "north": 3
+     }
+    },
+    "half": {
+     "to": "upside_down_bit",
+     "type": "bool",
+     "map": {
+      "bottom": 0,
+      "top": 1
+     }
+    },
+    "shape": {
+     "to": "minecraft:corner",
+     "map": {
+      "straight": "none",
+      "inner_left": "inner_left",
+      "inner_right": "inner_right",
+      "outer_left": "outer_left",
+      "outer_right": "outer_right"
+     }
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   },
+   "schema": {
+    "minecraft:corner": {
+     "domain": [
+      "none",
+      "inner_left",
+      "inner_right",
+      "outer_left",
+      "outer_right"
+     ]
+    }
+   }
+  },
+  "slab": {
+   "match": [
+    "*_slab"
+   ],
+   "java": {
+    "type": {
+     "to": "minecraft:vertical_half",
+     "map": {
+      "bottom": "bottom",
+      "top": "top"
+     }
+    },
+    "half": {
+     "to": "minecraft:vertical_half",
+     "map": {
+      "bottom": "bottom",
+      "top": "top"
+     }
+    },
+    "waterlogged": {
+     "drop": true
+    },
+    "variant": {
+     "drop": true
+    }
+   },
+   "doubleName": {
+    "from": "type",
+    "is": "double",
+    "clearStates": true
+   }
+  },
+  "wall": {
+   "match": [
+    "*_wall"
+   ],
+   "java": {
+    "east": {
+     "to": "wall_connection_type_east",
+     "map": {
+      "none": "none",
+      "low": "short",
+      "tall": "tall"
+     }
+    },
+    "north": {
+     "to": "wall_connection_type_north",
+     "map": {
+      "none": "none",
+      "low": "short",
+      "tall": "tall"
+     }
+    },
+    "south": {
+     "to": "wall_connection_type_south",
+     "map": {
+      "none": "none",
+      "low": "short",
+      "tall": "tall"
+     }
+    },
+    "west": {
+     "to": "wall_connection_type_west",
+     "map": {
+      "none": "none",
+      "low": "short",
+      "tall": "tall"
+     }
+    },
+    "up": {
+     "to": "wall_post_bit",
+     "type": "bool",
+     "map": {
+      "true": 1,
+      "false": 0
+     }
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   }
+  },
+  "fence": {
+   "match": [
+    "*_fence",
+    "*_fence_gate_post"
+   ],
+   "java": {
+    "east": {
+     "to": "minecraft:connection_east",
+     "type": "bool",
+     "map": {
+      "true": 1,
+      "false": 0
+     }
+    },
+    "north": {
+     "to": "minecraft:connection_north",
+     "type": "bool",
+     "map": {
+      "true": 1,
+      "false": 0
+     }
+    },
+    "south": {
+     "to": "minecraft:connection_south",
+     "type": "bool",
+     "map": {
+      "true": 1,
+      "false": 0
+     }
+    },
+    "west": {
+     "to": "minecraft:connection_west",
+     "type": "bool",
+     "map": {
+      "true": 1,
+      "false": 0
+     }
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   }
+  },
+  "pane": {
+   "match": [
+    "*_pane",
+    "*_pane_*"
+   ],
+   "java": {
+    "east": {
+     "to": "minecraft:connection_east",
+     "type": "bool",
+     "map": {
+      "true": 1,
+      "false": 0
+     }
+    },
+    "north": {
+     "to": "minecraft:connection_north",
+     "type": "bool",
+     "map": {
+      "true": 1,
+      "false": 0
+     }
+    },
+    "south": {
+     "to": "minecraft:connection_south",
+     "type": "bool",
+     "map": {
+      "true": 1,
+      "false": 0
+     }
+    },
+    "west": {
+     "to": "minecraft:connection_west",
+     "type": "bool",
+     "map": {
+      "true": 1,
+      "false": 0
+     }
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   }
+  },
+  "bars": {
+   "match": [
+    "iron_bars",
+    "*_bars"
+   ],
+   "java": {
+    "east": {
+     "to": "minecraft:connection_east",
+     "type": "bool",
+     "map": {
+      "true": 1,
+      "false": 0
+     }
+    },
+    "north": {
+     "to": "minecraft:connection_north",
+     "type": "bool",
+     "map": {
+      "true": 1,
+      "false": 0
+     }
+    },
+    "south": {
+     "to": "minecraft:connection_south",
+     "type": "bool",
+     "map": {
+      "true": 1,
+      "false": 0
+     }
+    },
+    "west": {
+     "to": "minecraft:connection_west",
+     "type": "bool",
+     "map": {
+      "true": 1,
+      "false": 0
+     }
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   }
+  },
+  "door": {
+   "match": [
+    "*_door"
+   ],
+   "java": {
+    "facing": {
+     "to": "minecraft:cardinal_direction",
+     "map": {
+      "north": "north",
+      "south": "south",
+      "east": "east",
+      "west": "west"
+     }
+    },
+    "half": {
+     "to": "upper_block_bit",
+     "type": "bool",
+     "map": {
+      "lower": 0,
+      "upper": 1
+     }
+    },
+    "hinge": {
+     "to": "door_hinge_bit",
+     "type": "bool",
+     "map": {
+      "left": 0,
+      "right": 1
+     }
+    },
+    "open": {
+     "to": "open_bit",
+     "type": "bool",
+     "map": {
+      "false": 0,
+      "true": 1
+     }
+    },
+    "powered": {
+     "drop": true
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   }
+  },
+  "trapdoor": {
+   "match": [
+    "*_trapdoor",
+    "trapdoor"
+   ],
+   "java": {
+    "facing": {
+     "to": "direction",
+     "map": {
+      "east": 0,
+      "west": 1,
+      "south": 2,
+      "north": 3
+     }
+    },
+    "half": {
+     "to": "upside_down_bit",
+     "type": "bool",
+     "map": {
+      "bottom": 0,
+      "top": 1
+     }
+    },
+    "open": {
+     "to": "open_bit",
+     "type": "bool",
+     "map": {
+      "false": 0,
+      "true": 1
+     }
+    },
+    "powered": {
+     "drop": true
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   }
+  },
+  "fence_gate": {
+   "match": [
+    "*_fence_gate",
+    "fence_gate"
+   ],
+   "java": {
+    "facing": {
+     "to": "minecraft:cardinal_direction",
+     "map": {
+      "north": "north",
+      "south": "south",
+      "east": "east",
+      "west": "west"
+     }
+    },
+    "in_wall": {
+     "to": "in_wall_bit",
+     "type": "bool",
+     "map": {
+      "false": 0,
+      "true": 1
+     }
+    },
+    "open": {
+     "to": "open_bit",
+     "type": "bool",
+     "map": {
+      "false": 0,
+      "true": 1
+     }
+    },
+    "powered": {
+     "drop": true
+    }
+   }
+  },
+  "log": {
+   "match": [
+    "*_log",
+    "*_wood",
+    "*_stem",
+    "*_hyphae",
+    "stripped_*",
+    "*_pillar",
+    "deepslate",
+    "basalt",
+    "polished_basalt",
+    "bone_block",
+    "muddy_mangrove_roots",
+    "hay_block"
+   ],
+   "java": {
+    "axis": {
+     "to": "pillar_axis",
+     "map": {
+      "x": "x",
+      "y": "y",
+      "z": "z"
+     }
+    }
+   }
+  },
+  "leaves": {
+   "match": [
+    "*_leaves"
+   ],
+   "java": {
+    "persistent": {
+     "to": "persistent_bit",
+     "type": "bool",
+     "map": {
+      "false": 0,
+      "true": 1
+     }
+    },
+    "distance": {
+     "drop": true
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   }
+  },
+  "chest": {
+   "match": [
+    "chest",
+    "trapped_chest",
+    "*_chest"
+   ],
+   "java": {
+    "facing": {
+     "to": "minecraft:cardinal_direction",
+     "map": {
+      "north": "north",
+      "south": "south",
+      "east": "east",
+      "west": "west"
+     }
+    },
+    "type": {
+     "drop": true
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   }
+  },
+  "barrel": {
+   "match": [
+    "barrel"
+   ],
+   "java": {
+    "facing": {
+     "to": "facing_direction",
+     "type": "int",
+     "map": {
+      "down": 0,
+      "up": 1,
+      "north": 2,
+      "south": 3,
+      "west": 4,
+      "east": 5
+     }
+    },
+    "open": {
+     "to": "open_bit",
+     "type": "bool",
+     "map": {
+      "false": 0,
+      "true": 1
+     }
+    }
+   }
+  },
+  "bed": {
+   "match": [
+    "*_bed",
+    "bed"
+   ],
+   "java": {
+    "facing": {
+     "to": "direction",
+     "type": "int",
+     "map": {
+      "south": 0,
+      "west": 1,
+      "north": 2,
+      "east": 3
+     }
+    },
+    "part": {
+     "to": "head_piece_bit",
+     "type": "bool",
+     "map": {
+      "foot": 0,
+      "head": 1
+     }
+    },
+    "occupied": {
+     "to": "occupied_bit",
+     "type": "bool",
+     "map": {
+      "false": 0,
+      "true": 1
+     }
+    }
+   }
+  },
+  "torch": {
+   "match": [
+    "torch"
+   ],
+   "java": {}
+  },
+  "wall_torch": {
+   "match": [
+    "wall_torch"
+   ],
+   "java": {
+    "facing": {
+     "to": "torch_facing_direction",
+     "map": {
+      "north": "north",
+      "south": "south",
+      "east": "east",
+      "west": "west"
+     }
+    }
+   }
+  },
+  "lantern": {
+   "match": [
+    "lantern",
+    "soul_lantern",
+    "*_lantern"
+   ],
+   "java": {
+    "hanging": {
+     "to": "hanging",
+     "type": "bool",
+     "map": {
+      "false": 0,
+      "true": 1
+     }
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   }
+  },
+  "candle": {
+   "match": [
+    "candle",
+    "*_candle"
+   ],
+   "java": {
+    "candles": {
+     "to": "candles"
+    },
+    "lit": {
+     "to": "lit",
+     "type": "bool",
+     "map": {
+      "false": 0,
+      "true": 1
+     }
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   }
+  },
+  "snow_layer": {
+   "match": [
+    "snow_layer",
+    "snow"
+   ],
+   "java": {
+    "layers": {
+     "to": "height",
+     "type": "int",
+     "map": {
+      "1": 0,
+      "2": 1,
+      "3": 2,
+      "4": 3,
+      "5": 4,
+      "6": 5,
+      "7": 6,
+      "8": 7
+     }
+    },
+    "covered": {
+     "to": "covered_bit",
+     "type": "bool"
+    }
+   }
+  },
+  "redstone_wire": {
+   "match": [
+    "redstone_wire"
+   ],
+   "java": {
+    "east": {
+     "to": "redstone_east",
+     "map": {
+      "none": "none",
+      "side": "side",
+      "up": "up"
+     }
+    },
+    "north": {
+     "to": "redstone_north",
+     "map": {
+      "none": "none",
+      "side": "side",
+      "up": "up"
+     }
+    },
+    "south": {
+     "to": "redstone_south",
+     "map": {
+      "none": "none",
+      "side": "side",
+      "up": "up"
+     }
+    },
+    "west": {
+     "to": "redstone_west",
+     "map": {
+      "none": "none",
+      "side": "side",
+      "up": "up"
+     }
+    },
+    "power": {
+     "to": "redstone_signal"
+    },
+    "attached": {
+     "drop": true
+    }
+   }
+  },
+  "crop": {
+   "match": [
+    "wheat",
+    "carrots",
+    "potatoes",
+    "beetroots",
+    "nether_wart",
+    "torchflower_crop",
+    "pitcher_crop"
+   ],
+   "java": {
+    "age": {
+     "to": "age"
+    }
+   }
+  },
+  "sweet_berry_bush": {
+   "match": [
+    "sweet_berry_bush"
+   ],
+   "java": {
+    "age": {
+     "to": "growth"
+    }
+   }
+  },
+  "fluid": {
+   "match": [
+    "water",
+    "lava",
+    "flowing_water",
+    "flowing_lava"
+   ],
+   "java": {
+    "level": {
+     "to": "liquid_depth"
+    }
+   }
+  },
+  "grass_block": {
+   "match": [
+    "grass_block",
+    "podzol",
+    "mycelium",
+    "dirt_path"
+   ],
+   "java": {
+    "snowy": {
+     "drop": true
+    }
+   }
+  },
+  "ladder": {
+   "match": [
+    "ladder"
+   ],
+   "java": {
+    "facing": {
+     "to": "facing_direction",
+     "type": "int",
+     "map": {
+      "down": 0,
+      "up": 1,
+      "north": 2,
+      "south": 3,
+      "west": 4,
+      "east": 5
+     }
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   }
+  },
+  "double_plant": {
+   "match": [
+    "sunflower",
+    "lilac",
+    "rose_bush",
+    "peony",
+    "large_fern",
+    "tall_grass",
+    "double_plant"
+   ],
+   "java": {
+    "half": {
+     "to": "upper_block_bit",
+     "type": "bool",
+     "map": {
+      "lower": 0,
+      "upper": 1
+     }
+    }
+   }
+  },
+  "copper_bulb": {
+   "match": [
+    "*_copper_bulb"
+   ],
+   "java": {
+    "lit": {
+     "to": "lit",
+     "type": "bool",
+     "map": {
+      "false": 0,
+      "true": 1
+     }
+    },
+    "powered": {
+     "to": "powered_bit",
+     "type": "bool",
+     "map": {
+      "false": 0,
+      "true": 1
+     }
+    }
+   }
+  },
+  "glazed_terracotta": {
+   "match": [
+    "*_glazed_terracotta"
+   ],
+   "java": {
+    "facing": {
+     "to": "facing_direction",
+     "type": "int",
+     "map": {
+      "north": 2,
+      "south": 3,
+      "west": 4,
+      "east": 5
+     }
+    }
+   }
+  },
+  "pumpkin": {
+   "match": [
+    "pumpkin",
+    "carved_pumpkin",
+    "jack_o_lantern"
+   ],
+   "java": {
+    "facing": {
+     "to": "minecraft:cardinal_direction",
+     "map": {
+      "north": "north",
+      "south": "south",
+      "east": "east",
+      "west": "west"
+     }
+    }
+   }
+  },
+  "attached_stem": {
+   "match": [
+    "attached_melon_stem",
+    "attached_pumpkin_stem"
+   ],
+   "java": {
+    "facing": {
+     "to": "facing_direction",
+     "type": "int",
+     "map": {
+      "north": 2,
+      "south": 3,
+      "west": 4,
+      "east": 5
+     }
+    }
+   },
+   "add": {
+    "age": "7"
+   }
+  },
+  "piston": {
+   "match": [
+    "piston",
+    "sticky_piston",
+    "piston_head"
+   ],
+   "java": {
+    "facing": {
+     "to": "facing_direction",
+     "type": "int",
+     "map": {
+      "down": 0,
+      "up": 1,
+      "south": 2,
+      "north": 3,
+      "east": 4,
+      "west": 5
+     }
+    },
+    "extended": {
+     "drop": true
+    },
+    "short": {
+     "drop": true
+    },
+    "type": {
+     "drop": true
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   }
+  },
+  "wall_sign": {
+   "match": [
+    "*_wall_sign"
+   ],
+   "java": {
+    "facing": {
+     "to": "facing_direction",
+     "type": "int",
+     "map": {
+      "north": 2,
+      "south": 3,
+      "west": 4,
+      "east": 5
+     }
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   }
+  },
+  "rail": {
+   "match": [
+    "rail"
+   ],
+   "java": {
+    "shape": {
+     "to": "rail_direction",
+     "map": {
+      "north_south": 0,
+      "east_west": 1,
+      "ascending_east": 2,
+      "ascending_west": 3,
+      "ascending_north": 4,
+      "ascending_south": 5,
+      "south_east": 6,
+      "south_west": 7,
+      "north_west": 8,
+      "north_east": 9
+     }
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   }
+  },
+  "signal_rail": {
+   "match": [
+    "powered_rail",
+    "detector_rail",
+    "activator_rail"
+   ],
+   "java": {
+    "shape": {
+     "to": "rail_direction",
+     "map": {
+      "north_south": 0,
+      "east_west": 1,
+      "ascending_east": 2,
+      "ascending_west": 3,
+      "ascending_north": 4,
+      "ascending_south": 5
+     }
+    },
+    "powered": {
+     "to": "rail_data_bit",
+     "map": {
+      "false": 0,
+      "true": 1
+     }
+    },
+    "waterlogged": {
+     "drop": true
+    }
+   }
+  },
+  "hopper": {
+   "match": [
+    "hopper"
+   ],
+   "java": {
+    "facing": {
+     "to": "facing_direction",
+     "map": {
+      "down": 0,
+      "north": 2,
+      "south": 3,
+      "west": 4,
+      "east": 5
+     }
+    },
+    "enabled": {
+     "to": "toggle_bit",
+     "map": {
+      "true": 0,
+      "false": 1
+     }
+    }
+   }
+  },
+  "furnace": {
+   "match": [
+    "furnace",
+    "blast_furnace",
+    "smoker"
+   ],
+   "java": {
+    "facing": {
+     "to": "minecraft:cardinal_direction"
+    },
+    "lit": {
+     "drop": true
+    }
+   }
+  }
+ },
+ "global": {
+  "age": {
+   "to": "age"
+  },
+  "attached": {
+   "drop": true
+  },
+  "attachment": {
+   "to": "attachment",
+   "map": {
+    "floor": "standing",
+    "ceiling": "hanging",
+    "single_wall": "side",
+    "double_wall": "multiple"
+   }
+  },
+  "axis": {
+   "to": "pillar_axis"
+  },
+  "berries": {
+   "drop": true
+  },
+  "bites": {
+   "to": "bite_counter",
+   "type": "int"
+  },
+  "bloom": {
+   "to": "bloom",
+   "type": "bool"
+  },
+  "bottom": {
+   "drop": true
+  },
+  "can_summon": {
+   "to": "can_summon",
+   "type": "bool"
+  },
+  "candles": {
+   "to": "candles"
+  },
+  "charges": {
+   "to": "respawn_anchor_charge",
+   "type": "int"
+  },
+  "conditional": {
+   "to": "conditional_bit",
+   "type": "bool"
+  },
+  "crafting": {
+   "drop": true
+  },
+  "creaking_heart_state": {
+   "drop": true
+  },
+  "delay": {
+   "to": "repeater_delay",
+   "type": "int",
+   "map": {
+    "1": 0,
+    "2": 1,
+    "3": 2,
+    "4": 3
+   }
+  },
+  "distance": {
+   "drop": true
+  },
+  "down": {
+   "drop": true
+  },
+  "dusted": {
+   "to": "brushed_progress",
+   "type": "int"
+  },
+  "eggs": {
+   "to": "turtle_egg_count",
+   "map": {
+    "1": "one_egg",
+    "2": "two_egg",
+    "3": "three_egg",
+    "4": "four_egg"
+   }
+  },
+  "extended": {
+   "drop": true
+  },
+  "eye": {
+   "to": "end_portal_eye_bit",
+   "type": "bool"
+  },
+  "face": {
+   "drop": true
+  },
+  "flower_amount": {
+   "to": "growth",
+   "type": "int",
+   "map": {
+    "1": 0,
+    "2": 1,
+    "3": 2,
+    "4": 3
+   }
+  },
+  "hanging": {
+   "to": "hanging"
+  },
+  "has_bottle_0": {
+   "to": "brewing_stand_slot_a_bit",
+   "type": "bool"
+  },
+  "has_bottle_1": {
+   "to": "brewing_stand_slot_b_bit",
+   "type": "bool"
+  },
+  "has_bottle_2": {
+   "to": "brewing_stand_slot_c_bit",
+   "type": "bool"
+  },
+  "hatch": {
+   "to": "cracked_state",
+   "map": {
+    "0": "no_cracks",
+    "1": "cracked",
+    "2": "max_cracked"
+   }
+  },
+  "honey_level": {
+   "to": "honey_level",
+   "type": "int"
+  },
+  "hydration": {
+   "drop": true
+  },
+  "inverted": {
+   "drop": true
+  },
+  "leaves": {
+   "to": "bamboo_leaf_size",
+   "map": {
+    "none": "no_leaves",
+    "small": "small_leaves",
+    "large": "large_leaves"
+   }
+  },
+  "lit": {
+   "to": "lit"
+  },
+  "locked": {
+   "drop": true
+  },
+  "map": {
+   "drop": true
+  },
+  "mode": {
+   "drop": true
+  },
+  "moisture": {
+   "to": "moisture"
+  },
+  "ominous": {
+   "to": "ominous",
+   "type": "bool"
+  },
+  "orientation": {
+   "drop": true
+  },
+  "persistent": {
+   "to": "persistent_bit"
+  },
+  "pickles": {
+   "to": "cluster_count",
+   "type": "int",
+   "map": {
+    "1": 0,
+    "2": 1,
+    "3": 2,
+    "4": 3
+   }
+  },
+  "powered": {
+   "drop": true
+  },
+  "sculk_sensor_phase": {
+   "to": "sculk_sensor_phase",
+   "map": {
+    "inactive": 0,
+    "active": 1,
+    "cooldown": 2
+   }
+  },
+  "segment_amount": {
+   "drop": true
+  },
+  "short": {
+   "drop": true
+  },
+  "side_chain": {
+   "drop": true
+  },
+  "slot_0_occupied": {
+   "drop": true
+  },
+  "slot_1_occupied": {
+   "drop": true
+  },
+  "slot_2_occupied": {
+   "drop": true
+  },
+  "slot_3_occupied": {
+   "drop": true
+  },
+  "slot_4_occupied": {
+   "drop": true
+  },
+  "slot_5_occupied": {
+   "drop": true
+  },
+  "snowy": {
+   "drop": true
+  },
+  "stage": {
+   "drop": true
+  },
+  "thickness": {
+   "to": "dripstone_thickness",
+   "map": {
+    "base": "base",
+    "frustum": "frustum",
+    "middle": "middle",
+    "tip": "tip",
+    "tip_merge": "merge"
+   }
+  },
+  "tilt": {
+   "to": "big_dripleaf_tilt",
+   "map": {
+    "none": "none",
+    "unstable": "unstable",
+    "partial": "partial_tilt",
+    "full": "full_tilt"
+   }
+  },
+  "tip": {
+   "drop": true
+  },
+  "trial_spawner_state": {
+   "drop": true
+  },
+  "triggered": {
+   "drop": true
+  },
+  "vault_state": {
+   "to": "vault_state"
+  },
+  "waterlogged": {
+   "drop": true
+  }
+ },
+ "nameOverrides": {
+  "minecraft:oak_slab": {
+   "name": "minecraft:oak_double_slab"
+  },
+  "minecraft:stone_slab": {
+   "name": "minecraft:double_stone_slab"
+  },
+  "minecraft:purpur_slab": {
+   "name": "minecraft:purpur_double_slab"
+  }
+ }
+}

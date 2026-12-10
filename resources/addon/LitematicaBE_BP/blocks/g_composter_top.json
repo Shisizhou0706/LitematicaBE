@@ -7,16 +7,32 @@
         "category": "none"
       },
       "states": {
-        "lit:level": {
-          "values": {
-            "min": 0,
-            "max": 8
-          }
-        }
+        "lit:level": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "geometry.lit_composter",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_fixed_composter",
+        "bone_visibility": {
+          "fill_1": "q.block_state('lit:level') == 1",
+          "fill_2": "q.block_state('lit:level') == 2",
+          "fill_3": "q.block_state('lit:level') == 3",
+          "fill_4": "q.block_state('lit:level') == 4",
+          "fill_5": "q.block_state('lit:level') == 5",
+          "fill_6": "q.block_state('lit:level') == 6",
+          "fill_max": "q.block_state('lit:level') >= 7"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
           "texture": "ghost_composter_side",
@@ -24,8 +40,8 @@
           "face_dimming": false,
           "ambient_occlusion": false
         },
-        "side": {
-          "texture": "ghost_composter_side",
+        "rim": {
+          "texture": "ghost_fixed_composter_top",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
@@ -36,7 +52,7 @@
           "face_dimming": false,
           "ambient_occlusion": false
         },
-        "compost": {
+        "contents": {
           "texture": "ghost_compost",
           "render_method": "blend",
           "face_dimming": false,
@@ -49,72 +65,38 @@
       "minecraft:destructible_by_explosion": false,
       "minecraft:replaceable": {},
       "minecraft:light_dampening": 0,
-      "minecraft:map_color": "#888888",
-      "minecraft:transformation": {
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ],
-        "translation": [
-          0,
-          0,
-          0
-        ]
-      }
+      "minecraft:map_color": "#888888"
     },
     "permutations": [
       {
-        "condition": "q.block_state('lit:level') == 1",
-        "components": {
-          "minecraft:geometry": "geometry.lit_composter_l1"
-        }
-      },
-      {
-        "condition": "q.block_state('lit:level') == 2",
-        "components": {
-          "minecraft:geometry": "geometry.lit_composter_l2"
-        }
-      },
-      {
-        "condition": "q.block_state('lit:level') == 3",
-        "components": {
-          "minecraft:geometry": "geometry.lit_composter_l3"
-        }
-      },
-      {
-        "condition": "q.block_state('lit:level') == 4",
-        "components": {
-          "minecraft:geometry": "geometry.lit_composter_l4"
-        }
-      },
-      {
-        "condition": "q.block_state('lit:level') == 5",
-        "components": {
-          "minecraft:geometry": "geometry.lit_composter_l5"
-        }
-      },
-      {
-        "condition": "q.block_state('lit:level') == 6",
-        "components": {
-          "minecraft:geometry": "geometry.lit_composter_l6"
-        }
-      },
-      {
-        "condition": "q.block_state('lit:level') == 7",
-        "components": {
-          "minecraft:geometry": "geometry.lit_composter_l7"
-        }
-      },
-      {
         "condition": "q.block_state('lit:level') == 8",
         "components": {
-          "minecraft:geometry": "geometry.lit_composter_l8"
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_composter_side",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "rim": {
+              "texture": "ghost_fixed_composter_top",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "bottom": {
+              "texture": "ghost_composter_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "contents": {
+              "texture": "ghost_compost_ready",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
         }
       }
     ]

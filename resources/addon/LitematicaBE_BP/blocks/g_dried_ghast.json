@@ -1,0 +1,355 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lit:g_dried_ghast",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "lit:hydration": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "lit:dir": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.lit_missing_dried_ghast",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ghost_dried_ghast_state_1_back",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "north": {
+          "texture": "ghost_dried_ghast_state_1_back",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "south": {
+          "texture": "ghost_dried_ghast_state_1_front",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "east": {
+          "texture": "ghost_dried_ghast_state_1_left",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "west": {
+          "texture": "ghost_dried_ghast_state_1_right",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "up": {
+          "texture": "ghost_dried_ghast_state_1_top",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "down": {
+          "texture": "ghost_dried_ghast_state_1_bottom",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tentacles": {
+          "texture": "ghost_dried_ghast_state_1_tentacles",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:replaceable": {},
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#888888"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:dir') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:hydration') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_dried_ghast_state_1_back",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_dried_ghast_state_1_back",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_dried_ghast_state_1_front",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_dried_ghast_state_1_left",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_dried_ghast_state_1_right",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_dried_ghast_state_1_top",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_dried_ghast_state_1_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "tentacles": {
+              "texture": "ghost_dried_ghast_state_1_tentacles",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:hydration') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_dried_ghast_state_2_back",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_dried_ghast_state_2_back",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_dried_ghast_state_2_front",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_dried_ghast_state_2_left",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_dried_ghast_state_2_right",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_dried_ghast_state_2_top",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_dried_ghast_state_2_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "tentacles": {
+              "texture": "ghost_dried_ghast_state_2_tentacles",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:hydration') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_dried_ghast_state_3_back",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_dried_ghast_state_3_back",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_dried_ghast_state_3_front",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_dried_ghast_state_3_left",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_dried_ghast_state_3_right",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_dried_ghast_state_3_top",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_dried_ghast_state_3_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "tentacles": {
+              "texture": "ghost_dried_ghast_state_3_tentacles",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:hydration') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_dried_ghast_state_4_back",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_dried_ghast_state_4_back",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_dried_ghast_state_4_front",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_dried_ghast_state_4_left",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_dried_ghast_state_4_right",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_dried_ghast_state_4_top",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_dried_ghast_state_4_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "tentacles": {
+              "texture": "ghost_dried_ghast_state_4_tentacles",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -5,13 +5,56 @@
       "identifier": "lit:g_sculk_sensor_top",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:phase": [
+          0,
+          1,
+          2
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_fixed_sculk_sensor",
+        "bone_visibility": {
+          "idle": "q.block_state('lit:phase') == 0",
+          "active": "q.block_state('lit:phase') > 0"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
+          "texture": "ghost_sculk_sensor_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_0": {
+          "texture": "ghost_sculk_sensor_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_1": {
           "texture": "ghost_sculk_sensor_top",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_2": {
+          "texture": "ghost_sculk_sensor_bottom",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_3": {
+          "texture": "ghost_sculk_sensor_tendril_inactive",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_4": {
+          "texture": "ghost_sculk_sensor_tendril_active",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

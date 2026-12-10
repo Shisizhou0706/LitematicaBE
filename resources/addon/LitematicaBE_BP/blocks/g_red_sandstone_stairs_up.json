@@ -12,15 +12,58 @@
             "min": 0,
             "max": 3
           }
-        }
+        },
+        "lit:corner": [
+          "none",
+          "inner_left",
+          "inner_right",
+          "outer_left",
+          "outer_right"
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "geometry.lit_stairs_up",
+      "minecraft:geometry": "geometry.lit_fixed_sandstone_stairs_up",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_red_sandstone",
-          "render_method": "alpha_test",
+          "texture": "ghost_red_sandstone_normal",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "north": {
+          "texture": "ghost_red_sandstone_normal",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "south": {
+          "texture": "ghost_red_sandstone_normal",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "east": {
+          "texture": "ghost_red_sandstone_normal",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "west": {
+          "texture": "ghost_red_sandstone_normal",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "up": {
+          "texture": "ghost_fixed_red_sandstone_top",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "down": {
+          "texture": "ghost_fixed_red_sandstone_bottom",
+          "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
         }
@@ -101,7 +144,7 @@
           "minecraft:transformation": {
             "rotation": [
               0,
-              270,
+              90,
               0
             ],
             "scale": [
@@ -123,7 +166,7 @@
           "minecraft:transformation": {
             "rotation": [
               0,
-              90,
+              270,
               0
             ],
             "scale": [
@@ -137,6 +180,30 @@
               0
             ]
           }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:corner') == 'inner_left'",
+        "components": {
+          "minecraft:geometry": "geometry.lit_fixed_sandstone_stairs_inner_left_up"
+        }
+      },
+      {
+        "condition": "q.block_state('lit:corner') == 'inner_right'",
+        "components": {
+          "minecraft:geometry": "geometry.lit_fixed_sandstone_stairs_inner_right_up"
+        }
+      },
+      {
+        "condition": "q.block_state('lit:corner') == 'outer_left'",
+        "components": {
+          "minecraft:geometry": "geometry.lit_fixed_sandstone_stairs_outer_left_up"
+        }
+      },
+      {
+        "condition": "q.block_state('lit:corner') == 'outer_right'",
+        "components": {
+          "minecraft:geometry": "geometry.lit_fixed_sandstone_stairs_outer_right_up"
         }
       }
     ]

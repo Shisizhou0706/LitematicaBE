@@ -1,16 +1,4 @@
-"""生成用于解析器回归的最小 ``.litematic`` 测例（不依赖 Minecraft 或 Litematica）。
-
-为什么要自己造：
-
-* 解析器（NBT + 位解包）最容易错在「跨 long 边界」和「小端」两处，
-  这两处一旦错了，之后每个功能都会带着错位数据跑，很难从日志反推；
-* 仓库里不适合放大体积的投影文件，所以测例是脚本合成的，
-  同时输出 ``.expected.json``（期望的方块列表），供 C++ 侧对拍。
-
-用法::
-
-    python -m lit_tools fixture          # 写入 tests/fixtures/
-"""
+"""生成蓝图解析测例及预期方块，用于验证位解包和字节序。"""
 
 from __future__ import annotations
 

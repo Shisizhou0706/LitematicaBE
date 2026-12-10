@@ -11,19 +11,19 @@
       "minecraft:geometry": "geometry.lit_slab_top",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_end_stone_bricks",
+          "texture": "ghost_end_bricks",
           "render_method": "alpha_test",
           "face_dimming": false,
           "ambient_occlusion": false
         },
         "up": {
-          "texture": "ghost_end_stone_bricks",
+          "texture": "ghost_end_bricks",
           "render_method": "alpha_test",
           "face_dimming": false,
           "ambient_occlusion": false
         },
         "down": {
-          "texture": "ghost_end_stone_bricks",
+          "texture": "ghost_end_bricks",
           "render_method": "alpha_test",
           "face_dimming": false,
           "ambient_occlusion": false

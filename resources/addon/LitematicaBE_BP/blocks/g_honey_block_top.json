@@ -8,10 +8,28 @@
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.lit_fixed_honey_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_honey_block_top",
+          "texture": "ghost_honey_bottom",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_0": {
+          "texture": "ghost_honey_bottom",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_1": {
+          "texture": "ghost_honey_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tex_2": {
+          "texture": "ghost_honey_top",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

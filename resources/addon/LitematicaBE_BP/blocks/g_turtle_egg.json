@@ -5,13 +5,33 @@
       "identifier": "lit:g_turtle_egg",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:count": [
+          "one_egg",
+          "two_egg",
+          "three_egg",
+          "four_egg"
+        ],
+        "lit:cracks": [
+          "no_cracks",
+          "cracked",
+          "max_cracked"
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_round2_turtle_egg",
+        "bone_visibility": {
+          "egg_1": "q.block_state('lit:count') != 'one_egg'",
+          "egg_2": "q.block_state('lit:count') == 'three_egg' || q.block_state('lit:count') == 'four_egg'",
+          "egg_3": "q.block_state('lit:count') == 'four_egg'"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_turtle_egg",
+          "texture": "ghost_turtle_egg_not_cracked",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
@@ -24,6 +44,34 @@
       "minecraft:replaceable": {},
       "minecraft:light_dampening": 0,
       "minecraft:map_color": "#888888"
-    }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:cracks') == 'cracked'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_turtle_egg_slightly_cracked",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:cracks') == 'max_cracked'",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_turtle_egg_very_cracked",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      }
+    ]
   }
 }

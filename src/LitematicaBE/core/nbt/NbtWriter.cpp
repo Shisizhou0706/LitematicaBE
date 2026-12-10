@@ -12,7 +12,6 @@ namespace litematicabe::core::nbt {
 
 namespace {
 
-// 一层 NBT 写入器：只做「按字节序追加」，结构在 `writePayload` 里递归。
 class Writer {
 public:
     explicit Writer(Endian endian) : mBig(endian == Endian::Big) {}
@@ -46,7 +45,7 @@ public:
         }
     }
 
-    // NBT 的字符串是「u16 字节长度 + UTF-8 字节」。
+    // NBT 字符串使用 16 位无符号字节长度。
     void str(std::string const& value) {
         auto const length = static_cast<std::uint16_t>(value.size() > 0xFFFF ? 0xFFFF : value.size());
         u16(length);
@@ -131,7 +130,7 @@ private:
             u32(static_cast<std::uint32_t>(tag.list.size()));
             for (auto const& child : tag.list) {
                 if (!child) {
-                    // 空元素在 NBT 里没有表示法：当成写坏，别产出半截文件。
+                    // NBT 没有空元素，遇到时停止写入。
                     mOk = false;
                     return;
                 }
@@ -187,7 +186,7 @@ std::vector<std::uint8_t> gzipCompress(std::uint8_t const* data, std::size_t siz
     }
 
     mz_stream stream{};
-    // raw deflate（-15）：gzip 头与 trailer 由本函数自己拼，与解压侧的跳头逻辑对称。
+    // 与读取端跳过 gzip 头的做法对应。
     if (mz_deflateInit2(
             &stream,
             MZ_BEST_COMPRESSION,
@@ -289,7 +288,6 @@ bool writeFile(std::filesystem::path const& file, std::vector<std::uint8_t> cons
     return true;
 }
 
-// ───────────────────────────── 构造助手 ─────────────────────────────
 
 TagPtr makeCompound() {
     auto tag   = std::make_shared<Tag>();
@@ -365,7 +363,7 @@ TagPtr makeIntArray(std::vector<std::int32_t> values) {
     tag->type     = TagType::IntArray;
     tag->longArray.reserve(values.size());
     for (auto const value : values) {
-        // IntArray 与 LongArray 共用 `longArray` 存储（无符号存放，写端按类型截断/扩展）。
+        // IntArray 与 LongArray 共用 longArray 存储（无符号存放，写端按类型截断/扩展）。
         tag->longArray.push_back(static_cast<std::uint32_t>(value));
     }
     return tag;

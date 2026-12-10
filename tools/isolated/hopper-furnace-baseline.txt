@@ -1,0 +1,8 @@
+﻿tickingarea add 0 100 0 69 101 0 abfixtures true
+# wait 5
+fill 0 100 0 69 101 0 air
+lit load hopper-furnace.litematic 0 101 0
+lit place
+# wait 8
+lit saveat both hopper-furnace-baseline 0 101 0 69 101 0
+# wait 10

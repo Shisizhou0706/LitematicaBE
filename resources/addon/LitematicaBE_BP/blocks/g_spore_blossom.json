@@ -8,10 +8,22 @@
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.lit_round2_spore_blossom",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_spore_blossom",
+          "texture": "ghost_spore_blossom_base",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "spore_blossom_base": {
+          "texture": "ghost_spore_blossom_base",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "spore_blossom": {
+          "texture": "ghost_round2_spore_blossom",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

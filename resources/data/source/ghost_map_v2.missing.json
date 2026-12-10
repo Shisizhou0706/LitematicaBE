@@ -1,0 +1,1883 @@
+{
+ "schema": 2,
+ "target": "mcstructure",
+ "note": "补这些 ghost 之后无需改表：族规则已经写好目标 id 与需要声明的状态键。observed.combos/cells 是 33 个实测样本里的触发量，可用来排优先级。",
+ "byFamily": {
+  "": [
+   "lit:g_bamboo",
+   "lit:g_bamboo_mosaic",
+   "lit:g_bamboo_sapling",
+   "lit:g_beetroot",
+   "lit:g_bubble_column",
+   "lit:g_chiseled_cinnabar",
+   "lit:g_chiseled_resin_bricks",
+   "lit:g_chiseled_sulfur",
+   "lit:g_cinnabar",
+   "lit:g_cinnabar_bricks",
+   "lit:g_frosted_ice",
+   "lit:g_infested_deepslate",
+   "lit:g_light_block_0",
+   "lit:g_light_block_1",
+   "lit:g_light_block_10",
+   "lit:g_light_block_13",
+   "lit:g_light_block_15",
+   "lit:g_light_block_9",
+   "lit:g_lit_deepslate_redstone_ore",
+   "lit:g_lit_redstone_lamp",
+   "lit:g_lit_redstone_ore",
+   "lit:g_nether_brick",
+   "lit:g_orange_poplar_leaves",
+   "lit:g_pitcher_plant",
+   "lit:g_polished_cinnabar",
+   "lit:g_poplar_planks",
+   "lit:g_potent_sulfur",
+   "lit:g_red_shrub",
+   "lit:g_resin_block",
+   "lit:g_resin_bricks",
+   "lit:g_resin_clump",
+   "lit:g_shelf_mushroom",
+   "lit:g_silver_glazed_terracotta",
+   "lit:g_slime",
+   "lit:g_sniffer_egg",
+   "lit:g_snow_layer",
+   "lit:g_sulfur",
+   "lit:g_sulfur_spike",
+   "lit:g_waterlily",
+   "lit:g_yellow_poplar_leaves"
+  ],
+  "bed": [
+   "lit:g_black_bed",
+   "lit:g_blue_bed",
+   "lit:g_brown_bed",
+   "lit:g_cyan_bed",
+   "lit:g_gray_bed",
+   "lit:g_green_bed",
+   "lit:g_light_blue_bed",
+   "lit:g_light_gray_bed",
+   "lit:g_lime_bed",
+   "lit:g_magenta_bed",
+   "lit:g_orange_bed",
+   "lit:g_pink_bed",
+   "lit:g_purple_bed",
+   "lit:g_red_bed",
+   "lit:g_straw_bed",
+   "lit:g_white_bed",
+   "lit:g_yellow_bed"
+  ],
+  "crop": [
+   "lit:g_beetroots_stage0",
+   "lit:g_beetroots_stage1",
+   "lit:g_beetroots_stage2",
+   "lit:g_beetroots_stage4",
+   "lit:g_beetroots_stage5",
+   "lit:g_beetroots_stage6",
+   "lit:g_beetroots_stage7",
+   "lit:g_beetroots",
+   "lit:g_pitcher_crop_stage0",
+   "lit:g_pitcher_crop_stage1",
+   "lit:g_pitcher_crop_stage2",
+   "lit:g_pitcher_crop_stage3",
+   "lit:g_pitcher_crop_stage4",
+   "lit:g_pitcher_crop_stage5",
+   "lit:g_pitcher_crop_stage6",
+   "lit:g_pitcher_crop_stage7",
+   "lit:g_pitcher_crop",
+   "lit:g_torchflower_crop_stage0",
+   "lit:g_torchflower_crop_stage2",
+   "lit:g_torchflower_crop_stage3",
+   "lit:g_torchflower_crop_stage4",
+   "lit:g_torchflower_crop_stage5",
+   "lit:g_torchflower_crop_stage6",
+   "lit:g_torchflower_crop_stage7",
+   "lit:g_torchflower_crop"
+  ],
+  "double_plant": [
+   "lit:g_large_fern",
+   "lit:g_lilac",
+   "lit:g_peony",
+   "lit:g_rose_bush",
+   "lit:g_sunflower",
+   "lit:g_tall_grass"
+  ],
+  "fence_gate": [
+   "lit:g_fence_gate"
+  ],
+  "slab": [
+   "lit:g_double_stone_slab_top",
+   "lit:g_double_stone_slab",
+   "lit:g_double_wooden_slab_top",
+   "lit:g_double_wooden_slab"
+  ],
+  "trapdoor": [
+   "lit:g_trapdoor_open_top",
+   "lit:g_acacia_trapdoor_open_top",
+   "lit:g_bamboo_trapdoor_open_top",
+   "lit:g_birch_trapdoor_open_top",
+   "lit:g_cherry_trapdoor_open_top",
+   "lit:g_copper_trapdoor_open_top",
+   "lit:g_crimson_trapdoor_open_top",
+   "lit:g_dark_oak_trapdoor_open_top",
+   "lit:g_exposed_copper_trapdoor_open_top",
+   "lit:g_iron_trapdoor_open_top",
+   "lit:g_jungle_trapdoor_open_top",
+   "lit:g_mangrove_trapdoor_open_top",
+   "lit:g_oxidized_copper_trapdoor_open_top",
+   "lit:g_pale_oak_trapdoor_open_top",
+   "lit:g_poplar_trapdoor_open_top",
+   "lit:g_spruce_trapdoor_open_top",
+   "lit:g_waxed_copper_trapdoor_open_top",
+   "lit:g_waxed_exposed_copper_trapdoor_open_top",
+   "lit:g_waxed_oxidized_copper_trapdoor_open_top",
+   "lit:g_waxed_weathered_copper_trapdoor_open_top",
+   "lit:g_weathered_copper_trapdoor_open_top"
+  ]
+ },
+ "needsGhost": [
+  {
+   "ghost": "lit:g_rose_bush",
+   "family": "double_plant",
+   "states": [],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 26827
+   },
+   "sources": [
+    "minecraft:rose_bush"
+   ]
+  },
+  {
+   "ghost": "lit:g_light_block_15",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 2017
+   },
+   "sources": [
+    "minecraft:light_block_15"
+   ]
+  },
+  {
+   "ghost": "lit:g_slime",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1025
+   },
+   "sources": [
+    "minecraft:slime"
+   ]
+  },
+  {
+   "ghost": "lit:g_sulfur",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 986
+   },
+   "sources": [
+    "minecraft:sulfur"
+   ]
+  },
+  {
+   "ghost": "lit:g_cinnabar",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 842
+   },
+   "sources": [
+    "minecraft:cinnabar"
+   ]
+  },
+  {
+   "ghost": "lit:g_sulfur_spike",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 2,
+    "cells": 161
+   },
+   "sources": [
+    "minecraft:sulfur_spike"
+   ]
+  },
+  {
+   "ghost": "lit:g_resin_clump",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 60,
+    "cells": 120
+   },
+   "sources": [
+    "minecraft:resin_clump"
+   ]
+  },
+  {
+   "ghost": "lit:g_light_block_0",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 60
+   },
+   "sources": [
+    "minecraft:light_block_0"
+   ]
+  },
+  {
+   "ghost": "lit:g_frosted_ice",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 4,
+    "cells": 38
+   },
+   "sources": [
+    "minecraft:frosted_ice"
+   ]
+  },
+  {
+   "ghost": "lit:g_yellow_poplar_leaves",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 2,
+    "cells": 28
+   },
+   "sources": [
+    "minecraft:yellow_poplar_leaves"
+   ]
+  },
+  {
+   "ghost": "lit:g_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 4,
+    "cells": 17
+   },
+   "sources": [
+    "minecraft:trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_straw_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 16,
+    "cells": 16
+   },
+   "sources": [
+    "minecraft:straw_bed"
+   ]
+  },
+  {
+   "ghost": "lit:g_potent_sulfur",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 5,
+    "cells": 16
+   },
+   "sources": [
+    "minecraft:potent_sulfur"
+   ]
+  },
+  {
+   "ghost": "lit:g_copper_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 4,
+    "cells": 16
+   },
+   "sources": [
+    "minecraft:copper_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_dark_oak_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 4,
+    "cells": 16
+   },
+   "sources": [
+    "minecraft:dark_oak_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_jungle_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 4,
+    "cells": 16
+   },
+   "sources": [
+    "minecraft:jungle_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_oxidized_copper_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 4,
+    "cells": 16
+   },
+   "sources": [
+    "minecraft:oxidized_copper_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_poplar_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 4,
+    "cells": 16
+   },
+   "sources": [
+    "minecraft:poplar_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_waxed_exposed_copper_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 4,
+    "cells": 16
+   },
+   "sources": [
+    "minecraft:waxed_exposed_copper_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_waxed_weathered_copper_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 4,
+    "cells": 16
+   },
+   "sources": [
+    "minecraft:waxed_weathered_copper_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_weathered_copper_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 4,
+    "cells": 16
+   },
+   "sources": [
+    "minecraft:weathered_copper_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_bamboo",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 6,
+    "cells": 12
+   },
+   "sources": [
+    "minecraft:bamboo"
+   ]
+  },
+  {
+   "ghost": "lit:g_cherry_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 3,
+    "cells": 12
+   },
+   "sources": [
+    "minecraft:cherry_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_mangrove_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 3,
+    "cells": 12
+   },
+   "sources": [
+    "minecraft:mangrove_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_tall_grass",
+   "family": "double_plant",
+   "states": [],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 12
+   },
+   "sources": [
+    "minecraft:tall_grass"
+   ]
+  },
+  {
+   "ghost": "lit:g_birch_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 3,
+    "cells": 10
+   },
+   "sources": [
+    "minecraft:birch_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_shelf_mushroom",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 8,
+    "cells": 8
+   },
+   "sources": [
+    "minecraft:shelf_mushroom"
+   ]
+  },
+  {
+   "ghost": "lit:g_snow_layer",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 8,
+    "cells": 8
+   },
+   "sources": [
+    "minecraft:snow_layer"
+   ]
+  },
+  {
+   "ghost": "lit:g_iron_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 2,
+    "cells": 8
+   },
+   "sources": [
+    "minecraft:iron_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_spruce_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 2,
+    "cells": 8
+   },
+   "sources": [
+    "minecraft:spruce_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_acacia_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 2,
+    "cells": 6
+   },
+   "sources": [
+    "minecraft:acacia_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_orange_poplar_leaves",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 2,
+    "cells": 5
+   },
+   "sources": [
+    "minecraft:orange_poplar_leaves"
+   ]
+  },
+  {
+   "ghost": "lit:g_pitcher_crop_stage3",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "3"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 2,
+    "cells": 5
+   },
+   "sources": [
+    "minecraft:pitcher_crop"
+   ]
+  },
+  {
+   "ghost": "lit:g_beetroot",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 4,
+    "cells": 4
+   },
+   "sources": [
+    "minecraft:beetroot"
+   ]
+  },
+  {
+   "ghost": "lit:g_silver_glazed_terracotta",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 4,
+    "cells": 4
+   },
+   "sources": [
+    "minecraft:silver_glazed_terracotta"
+   ]
+  },
+  {
+   "ghost": "lit:g_light_block_1",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 4
+   },
+   "sources": [
+    "minecraft:light_block_1"
+   ]
+  },
+  {
+   "ghost": "lit:g_light_block_9",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 4
+   },
+   "sources": [
+    "minecraft:light_block_9"
+   ]
+  },
+  {
+   "ghost": "lit:g_bamboo_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 4
+   },
+   "sources": [
+    "minecraft:bamboo_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_crimson_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 4
+   },
+   "sources": [
+    "minecraft:crimson_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_pale_oak_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 4
+   },
+   "sources": [
+    "minecraft:pale_oak_trapdoor"
+   ]
+  },
+  {
+   "ghost": "lit:g_infested_deepslate",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 3,
+    "cells": 3
+   },
+   "sources": [
+    "minecraft:infested_deepslate"
+   ]
+  },
+  {
+   "ghost": "lit:g_sniffer_egg",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 3,
+    "cells": 3
+   },
+   "sources": [
+    "minecraft:sniffer_egg"
+   ]
+  },
+  {
+   "ghost": "lit:g_pitcher_plant",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 2,
+    "cells": 3
+   },
+   "sources": [
+    "minecraft:pitcher_plant"
+   ]
+  },
+  {
+   "ghost": "lit:g_bubble_column",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 2,
+    "cells": 2
+   },
+   "sources": [
+    "minecraft:bubble_column"
+   ]
+  },
+  {
+   "ghost": "lit:g_pitcher_crop_stage0",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "0"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 2,
+    "cells": 2
+   },
+   "sources": [
+    "minecraft:pitcher_crop"
+   ]
+  },
+  {
+   "ghost": "lit:g_pitcher_crop_stage1",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 2,
+    "cells": 2
+   },
+   "sources": [
+    "minecraft:pitcher_crop"
+   ]
+  },
+  {
+   "ghost": "lit:g_pitcher_crop_stage2",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "2"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 2,
+    "cells": 2
+   },
+   "sources": [
+    "minecraft:pitcher_crop"
+   ]
+  },
+  {
+   "ghost": "lit:g_pitcher_crop_stage4",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "4"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 2,
+    "cells": 2
+   },
+   "sources": [
+    "minecraft:pitcher_crop"
+   ]
+  },
+  {
+   "ghost": "lit:g_bamboo_mosaic",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:bamboo_mosaic"
+   ]
+  },
+  {
+   "ghost": "lit:g_bamboo_sapling",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:bamboo_sapling"
+   ]
+  },
+  {
+   "ghost": "lit:g_chiseled_cinnabar",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:chiseled_cinnabar"
+   ]
+  },
+  {
+   "ghost": "lit:g_chiseled_resin_bricks",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:chiseled_resin_bricks"
+   ]
+  },
+  {
+   "ghost": "lit:g_chiseled_sulfur",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:chiseled_sulfur"
+   ]
+  },
+  {
+   "ghost": "lit:g_cinnabar_bricks",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:cinnabar_bricks"
+   ]
+  },
+  {
+   "ghost": "lit:g_light_block_10",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:light_block_10"
+   ]
+  },
+  {
+   "ghost": "lit:g_light_block_13",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:light_block_13"
+   ]
+  },
+  {
+   "ghost": "lit:g_lit_deepslate_redstone_ore",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:lit_deepslate_redstone_ore"
+   ]
+  },
+  {
+   "ghost": "lit:g_lit_redstone_lamp",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:lit_redstone_lamp"
+   ]
+  },
+  {
+   "ghost": "lit:g_lit_redstone_ore",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:lit_redstone_ore"
+   ]
+  },
+  {
+   "ghost": "lit:g_nether_brick",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:nether_brick"
+   ]
+  },
+  {
+   "ghost": "lit:g_polished_cinnabar",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:polished_cinnabar"
+   ]
+  },
+  {
+   "ghost": "lit:g_poplar_planks",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:poplar_planks"
+   ]
+  },
+  {
+   "ghost": "lit:g_red_shrub",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:red_shrub"
+   ]
+  },
+  {
+   "ghost": "lit:g_resin_block",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:resin_block"
+   ]
+  },
+  {
+   "ghost": "lit:g_resin_bricks",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:resin_bricks"
+   ]
+  },
+  {
+   "ghost": "lit:g_waterlily",
+   "family": "",
+   "states": [],
+   "variantWhen": {},
+   "reason": "name-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:waterlily"
+   ]
+  },
+  {
+   "ghost": "lit:g_torchflower_crop_stage0",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "0"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 1,
+    "cells": 1
+   },
+   "sources": [
+    "minecraft:torchflower_crop"
+   ]
+  },
+  {
+   "ghost": "lit:g_black_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_blue_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_brown_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_cyan_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_gray_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_green_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_light_blue_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_light_gray_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_lime_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_magenta_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_orange_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_pink_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_purple_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_red_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_white_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_yellow_bed",
+   "family": "bed",
+   "states": [
+    "lit:dir",
+    "lit:head"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_beetroots",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_beetroots_stage0",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "0"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_beetroots_stage1",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_beetroots_stage2",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "2"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_beetroots_stage4",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "4"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_beetroots_stage5",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "5"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_beetroots_stage6",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "6"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_beetroots_stage7",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "7"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_pitcher_crop",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_pitcher_crop_stage5",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "5"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_pitcher_crop_stage6",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "6"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_pitcher_crop_stage7",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "7"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_torchflower_crop",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_torchflower_crop_stage2",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "2"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_torchflower_crop_stage3",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "3"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_torchflower_crop_stage4",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "4"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_torchflower_crop_stage5",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "5"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_torchflower_crop_stage6",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "6"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_torchflower_crop_stage7",
+   "family": "crop",
+   "states": [],
+   "variantWhen": {
+    "growth": "7"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_large_fern",
+   "family": "double_plant",
+   "states": [],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_lilac",
+   "family": "double_plant",
+   "states": [],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_peony",
+   "family": "double_plant",
+   "states": [],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_sunflower",
+   "family": "double_plant",
+   "states": [],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_fence_gate",
+   "family": "fence_gate",
+   "states": [
+    "lit:dir",
+    "lit:open"
+   ],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_double_stone_slab",
+   "family": "slab",
+   "states": [],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_double_stone_slab_top",
+   "family": "slab",
+   "states": [],
+   "variantWhen": {
+    "minecraft:vertical_half": "top"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_double_wooden_slab",
+   "family": "slab",
+   "states": [],
+   "variantWhen": {},
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_double_wooden_slab_top",
+   "family": "slab",
+   "states": [],
+   "variantWhen": {
+    "minecraft:vertical_half": "top"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_exposed_copper_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_waxed_copper_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  },
+  {
+   "ghost": "lit:g_waxed_oxidized_copper_trapdoor_open_top",
+   "family": "trapdoor",
+   "states": [
+    "lit:dir"
+   ],
+   "variantWhen": {
+    "open_bit": "1",
+    "upside_down_bit": "1"
+   },
+   "reason": "family-ghost-missing",
+   "observed": {
+    "combos": 0,
+    "cells": 0
+   },
+   "sources": []
+  }
+ ],
+ "needsFeature": [
+  {
+   "key": "upside_down_bit",
+   "family": "",
+   "visual": true,
+   "observations": 120,
+   "samples": [
+    "minecraft:acacia_stairs",
+    "minecraft:acacia_trapdoor",
+    "minecraft:andesite_stairs"
+   ],
+   "reason": "ghost 侧没有对应状态键，已 drop"
+  },
+  {
+   "key": "multi_face_direction_bits",
+   "family": "",
+   "visual": true,
+   "observations": 3,
+   "samples": [
+    "minecraft:glow_lichen",
+    "minecraft:resin_clump",
+    "minecraft:sculk_vein"
+   ],
+   "reason": "ghost 侧没有对应状态键，已 drop"
+  },
+  {
+   "key": "height",
+   "family": "",
+   "visual": true,
+   "observations": 2,
+   "samples": [
+    "minecraft:snow",
+    "minecraft:snow_layer"
+   ],
+   "reason": "ghost 侧没有对应状态键，已 drop"
+  }
+ ]
+}

@@ -5,13 +5,25 @@
       "identifier": "lit:g_nether_portal",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:axis": [
+          "x",
+          "z"
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_round2_portal",
+        "bone_visibility": {
+          "axis_x": "q.block_state('lit:axis') == 'x'",
+          "axis_z": "q.block_state('lit:axis') == 'z'"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_nether_portal",
+          "texture": "ghost_portal",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

@@ -1,13 +1,4 @@
-"""BP/RP 校验。
-
-校验的不是「格式合法」，而是三者是否还互相对得上：
-  1. BP / RP 的 manifest 版本一致；
-  2. `blocks/*.json` 的 identifier 唯一且都在 `lit:` 命名空间下；
-  3. BP 里引用的贴图名都能在 RP 的 `terrain_texture.json` 里找到。
-
-这三件事任一漂移，运行期表现都是「假方块显示成错块或紫黑格」，很难从日志反推，
-所以必须在离线阶段拦住。
-"""
+"""检查行为包与资源包的版本、方块标识和贴图引用。"""
 
 from __future__ import annotations
 
@@ -82,6 +73,7 @@ def check() -> AddonReport:
     textures = _rp_texture_names(rp)
 
     seen: dict[str, str] = {}
+    used_textures: set[str] = set()
     for json_path in sorted((bp / "blocks").glob("*.json")):
         report.bp_blocks += 1
         try:
@@ -104,32 +96,20 @@ def check() -> AddonReport:
             )
         seen[identifier] = json_path.name
 
-        instances = (block.get("components") or {}).get("minecraft:material_instances") or {}
-        for face, cfg in instances.items():
-            texture = (cfg or {}).get("texture")
-            if texture and texture not in textures:
-                report.errors.append(
-                    f"{json_path.name}：material_instances[{face}] 引用的贴图 `{texture}` 不在 terrain_texture.json"
-                )
+        for entry in [block, *(block.get("permutations") or [])]:
+            instances = (entry.get("components") or {}).get("minecraft:material_instances") or {}
+            for face, cfg in instances.items():
+                texture = (cfg or {}).get("texture")
+                if not texture:
+                    continue
+                used_textures.add(texture)
+                if texture not in textures:
+                    report.errors.append(
+                        f"{json_path.name}：material_instances[{face}] 引用的贴图 `{texture}` 不在 terrain_texture.json"
+                    )
 
-    unused = sorted(textures - _referenced_textures(bp))
+    unused = sorted(textures - used_textures)
     if unused:
         report.warnings.append(f"RP 里有 {len(unused)} 个贴图没有被任何方块引用（例：{unused[:3]}）")
 
     return report
-
-
-def _referenced_textures(bp: Path) -> set[str]:
-    used: set[str] = set()
-    for json_path in (bp / "blocks").glob("*.json"):
-        try:
-            doc = _load_json(json_path)
-        except json.JSONDecodeError:
-            continue
-        block = doc.get("minecraft:block") or {}
-        instances = (block.get("components") or {}).get("minecraft:material_instances") or {}
-        for cfg in instances.values():
-            texture = (cfg or {}).get("texture")
-            if texture:
-                used.add(texture)
-    return used

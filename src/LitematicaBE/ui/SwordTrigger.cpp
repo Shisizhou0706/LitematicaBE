@@ -28,17 +28,14 @@ namespace litematicabe::ui {
 
 namespace {
 
-// 唯一触发物（与 `selection/SwordTool` 的选点工具同一把木剑）。
 constexpr char const* kSwordName = "minecraft:wooden_sword";
 
-// 连续挥动的最小间隔。两条链路共用它去重。
+// 挥手和右键两条路径共用冷却，避免重复打开。
 constexpr std::int64_t kSummonCooldownMs = 400;
 
-// 下线清理轮询间隔。
 constexpr std::int64_t kPruneIntervalMs = 5000;
 
-// 动作延迟（毫秒）。`$handle(AnimatePacket)` 在网络包处理栈上，
-// 直接在里面发 ghost 包 / 弹表单等于在收包路径里再发包，重入风险不值得冒。
+// 延迟到主线程执行，避免在收包期间重入发包。
 constexpr std::int64_t kDeferMs = 50;
 
 bool gAnimatePath{};
@@ -57,10 +54,7 @@ bool holdingSword(::Player const& player) {
     return item.getTypeName() == kSwordName;
 }
 
-// **必须在主线程调用。**
-//
-// 两条链路最终都汇到这里：判定手持木剑 → 冷却 → 唤出面板。
-// 所有 `MenuState` 访问都收敛在主线程，避免与表单回调（网络线程）并发改同一张表。
+// 只在主线程访问 MenuState。
 void onSwingMainThread(::Player& player) {
     if (!holdingSword(player)) {
         return;
@@ -76,7 +70,6 @@ void onSwingMainThread(::Player& player) {
     state.lastSummonMs = now;
     ++gSwordSwings;
 
-    // 第一次真正触发时留一条日志：这是判断「hook 到底通没通」最直接的证据。
     if (!gLoggedFirstTrigger.exchange(true)) {
         if (auto mod = ::ll::mod::NativeMod::current()) {
             mod->getLogger().info("wooden sword gesture fired (player {})", name);
@@ -86,15 +79,7 @@ void onSwingMainThread(::Player& player) {
     summon(player);
 }
 
-// ── 主链路：AnimatePacket(Swing) ──
-//
-// 客户端"挥一下"（左键：挥空气 / 挥方块 / 打实体）会发 `AnimatePacket`，
-// 服务端在 `ServerNetworkHandler::$handle(AnimatePacket)` 里处理。
-// 这是**唯一**能在服务端观测到左键的锚点：
-//   * `Actor::swing` 是虚函数且 `MCFOLD`（COMDAT 折叠），地址不可信，hook 即崩（实测过）；
-//   * `PlayerSwingEvent` 在 LL 1.9.9 服务端没有 emitter。
-//
-// `$handle` 有 75 个重载，必须显式转成确定类型再交给 hook 宏。
+// 服务端未提供 PlayerSwingEvent，Actor::swing 也不能稳定挂钩，因此监听挥手包。
 using HandleAnimateFn =
     void (::ServerNetworkHandler::*)(::NetworkIdentifier const&, ::AnimatePacket const&);
 
@@ -111,16 +96,13 @@ LL_TYPE_INSTANCE_HOOK(
 ) {
     origin(source, packet);
 
-    // 只认 Swing：WakeUp / CriticalHit 之类与手势无关。
     if (static_cast<::AnimatePacketPayload::Action>(packet.mAction)
         != ::AnimatePacketPayload::Action::Swing) {
         return;
     }
     ++gAnimateSwings;
 
-    // **本 hook 跑在网络线程**：这里只许读包字段（值拷贝），
-    // 不碰世界、不碰玩家对象、不碰 MenuState —— 连 player->getRealName() 都不做。
-    // 把 runtimeId 带到主线程再解析实体，是唯一安全的做法。
+    // 网络线程只复制包字段，在主线程用运行时 ID 查找玩家。
     auto const runtimeId = packet.mRuntimeId;
 
     ::ll::thread::ServerThreadExecutor::getDefault().executeAfter(
@@ -141,12 +123,7 @@ LL_TYPE_INSTANCE_HOOK(
 
 ll::memory::HookRegistrar<AnimateSwingHook> gAnimateHook;
 
-// ── 备用链路：Player::useItem 的只读观察者 ──
-//
-// `$handle(AnimatePacket)` 挂不上（LL 不回报失败）或客户端不发这个包时，
-// 「手持木剑 + 右键空气」仍然能开面板。`Player::useItem` 已经被轻松放置占用，
-// 所以走 easyplace 的注册点，不新增 hook。
-// 这个观察者本来就在主线程，直接处理即可。
+// 右键空气作为备用入口，复用轻松放置的观察回调。
 void onUseItem(::Player& player, ::ItemStackBase& item) {
     if (item.isNull() || item.getTypeName() != kSwordName) {
         return;
@@ -181,8 +158,7 @@ bool install() {
         return true;
     }
 
-    // 链路 1：AnimatePacket。LL 的 hook() 失败时不抛也不回报，
-    // 所以这里不把「没抛异常」当成成功 —— 真正的证据是 triggerStats()。
+    // 安装过程不一定报告失败，用挥手计数确认钩子是否生效。
     try {
         gAnimateHook.hook();
         gAnimatePath = true;
@@ -190,7 +166,6 @@ bool install() {
         gAnimatePath = false;
     }
 
-    // 链路 2：右键空气兜底。与链路 1 并存，靠冷却去重。
     if (easyplace::installed()) {
         easyplace::setUseItemObserver(&onUseItem);
         gUseItemPath = true;
