@@ -11,7 +11,7 @@
       "minecraft:geometry": "geometry.lit_slab",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_blackstone",
+          "texture": "ghost_blackstone_model_outline",
           "render_method": "alpha_test",
           "face_dimming": false,
           "ambient_occlusion": false

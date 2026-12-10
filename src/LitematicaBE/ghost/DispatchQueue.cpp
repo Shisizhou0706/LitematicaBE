@@ -1,7 +1,5 @@
 #include "LitematicaBE/ghost/DispatchQueue.h"
 
-#include "LitematicaBE/ghost/PacketSender.h"
-
 #include "ll/api/service/Bedrock.h"
 
 #include "mc/world/actor/player/Player.h"
@@ -49,20 +47,19 @@ void DispatchQueue::pump() {
 }
 
 std::size_t DispatchQueue::enqueue(
-    std::uint32_t              session,
-    std::int32_t               dimension,
-    std::string const&         playerName,
-    std::vector<EncodedPacket> packets,
-    OnComplete                 onComplete
+    std::uint32_t      session,
+    std::int32_t       dimension,
+    std::string const& playerName,
+    std::size_t        batchCount,
+    SendBatch          sendBatch
 ) {
     dropViewer(session, playerName);
-    if (!mRunning || packets.empty()) {
+    if (!mRunning || batchCount == 0) {
         return 0;
     }
-    auto const count = packets.size();
-    mQueued += count;
-    mJobs.push_back(Job{session, dimension, playerName, std::move(packets), 0, std::move(onComplete)});
-    return count;
+    mQueued += batchCount;
+    mJobs.push_back(Job{session, dimension, playerName, batchCount, 0, std::move(sendBatch)});
+    return batchCount;
 }
 
 template <typename Predicate>
@@ -71,7 +68,7 @@ void DispatchQueue::dropMatching(Predicate predicate) {
         if (!predicate(job)) {
             return false;
         }
-        mDropped += job.packets.size() - job.next;
+        mDropped += job.batchCount - job.next;
         return true;
     });
 }
@@ -97,7 +94,6 @@ void DispatchQueue::drain(std::size_t budget) {
     if (mJobs.empty() || !level) {
         return;
     }
-    auto& sender = PacketSender::getInstance();
     ++mTicks;
     while (budget > 0 && !mJobs.empty()) {
         auto& job = mJobs.front();
@@ -111,30 +107,23 @@ void DispatchQueue::drain(std::size_t budget) {
             return true;
         });
         if (recipient == nullptr) {
-            mDropped += job.packets.size() - job.next;
+            mDropped += job.batchCount - job.next;
             mJobs.pop_front();
             continue;
         }
-        bool failed = false;
-        while (budget > 0 && job.next < job.packets.size()) {
-            auto const& packet = job.packets[job.next];
+        while (budget > 0 && job.next < job.batchCount) {
             --budget;
-            if (!sender.send(*recipient, packet.packetId, packet.body)) {
-                mDropped += job.packets.size() - job.next;
-                failed = true;
+            auto const result = job.sendBatch(*recipient, job.next);
+            if (result == BatchResult::Failed) {
+                mDropped += job.batchCount - job.next;
+                job.next = job.batchCount;
                 break;
             }
             ++job.next;
-            ++mSent;
+            mSent += result == BatchResult::Sent;
         }
-        if (failed) {
+        if (job.next == job.batchCount) {
             mJobs.pop_front();
-        } else if (job.next == job.packets.size()) {
-            auto complete = std::move(job.onComplete);
-            mJobs.pop_front();
-            if (complete) {
-                complete(*recipient);
-            }
         }
     }
 }
@@ -142,7 +131,7 @@ void DispatchQueue::drain(std::size_t budget) {
 DispatchQueue::Stats DispatchQueue::stats() const {
     Stats stats{mTicks, mQueued, mSent, mDropped, mJobs.size(), 0};
     for (auto const& job : mJobs) {
-        stats.pendingPackets += job.packets.size() - job.next;
+        stats.pendingPackets += job.batchCount - job.next;
     }
     return stats;
 }

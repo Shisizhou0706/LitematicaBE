@@ -170,10 +170,10 @@ void ProjectionManager::list(::CommandOutput& output) const {
         auto const& stats  = session->stats();
         auto const  shown  = session->shown();
         char        shownText[64]{};
-        if (mirror.cachedPackets == 0) {
+        if (mirror.displayBatches == 0) {
             std::snprintf(shownText, sizeof(shownText), "未显示");
         } else {
-            std::snprintf(shownText, sizeof(shownText), "层 %d~%d（%zu 包）", shown.from, shown.to, mirror.cachedPackets);
+            std::snprintf(shownText, sizeof(shownText), "层 %d~%d（%zu 批）", shown.from, shown.to, mirror.displayBatches);
         }
 
         output.success(

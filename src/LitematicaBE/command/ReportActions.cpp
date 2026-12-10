@@ -18,7 +18,9 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <format>
 #include <string>
+#include <string_view>
 #include <system_error>
 #include <unordered_map>
 #include <utility>
@@ -139,6 +141,10 @@ std::string localizedMaterialName(
     std::string const&         descriptionId,
     rep::MaterialCount const& item
 ) {
+    if (item.name == "water") return "水源";
+    if (item.name == "lava") return "岩浆源";
+    if (item.name == "cauldron") return "炼药锅";
+
     auto translation = names.find(descriptionId);
     if (translation == names.end() && !descriptionId.empty() && !descriptionId.ends_with(".name")) {
         translation = names.find(descriptionId + ".name");
@@ -213,7 +219,10 @@ rep::Sheet buildInfoSheet(ghost::ProjectionSession const& session, rep::Material
     }
     lines.emplace_back("导出时间", localTimestamp());
     lines.emplace_back("插件版本", std::string{kVersion});
-    lines.emplace_back("统计口径", "按调色板状态聚合；同种方块合并，朝向/开关不区分；空气不计入");
+    lines.emplace_back(
+        "统计口径",
+        "按调色板状态聚合；同种方块合并，朝向/开关不区分；空气不计入。水和岩浆只计独立源头，方块含水及锅内流体不计入"
+    );
 
     sheet.rows.push_back({rep::Cell::str("项目", true), rep::Cell::str("值", true)});
     for (auto const& [key, value] : lines) {
@@ -248,6 +257,46 @@ std::string describeTop(rep::MaterialReport const& materials) {
 
 } // namespace
 
+std::vector<std::string> materialRows(ghost::ProjectionSession const& session) {
+    auto const materials = session.materials();
+    if (materials.items.empty()) {
+        return {};
+    }
+
+    constexpr std::uint64_t kBlocksPerStack = 64;
+    constexpr std::uint64_t kStacksPerBox   = 27;
+    constexpr std::uint64_t kBlocksPerBox   = kBlocksPerStack * kStacksPerBox;
+
+    // ui/server_form.json 按 UTF-8 字节切分：9 字节标记、32 字节数量、2 字节间隔。
+    // 数量字段的宽度可容纳 uint64_t 最大值换算成盒、组、个的结果。
+    constexpr std::size_t kQuantityBytes = 32;
+    constexpr char        kRowMarker[]   = "§r§l§r";
+    constexpr std::string_view kReset    = "§r";
+
+    auto const               names = loadMaterialNames();
+    std::vector<std::string> rows;
+    rows.reserve(materials.items.size());
+    for (auto const& item : materials.items) {
+        auto const quantity = std::format(
+            "{}盒 {}组 {}个",
+            item.count / kBlocksPerBox,
+            item.count % kBlocksPerBox / kBlocksPerStack,
+            item.count % kBlocksPerStack
+        );
+        auto const padding = kQuantityBytes - quantity.size();
+        std::string row = kRowMarker;
+        for (std::size_t i = 0; i < padding / kReset.size(); ++i) {
+            row += kReset;
+        }
+        row.append(padding % kReset.size(), ' ');
+        row += quantity;
+        row += "  ";
+        row += localizedMaterialName(names, session.materialDescriptionId(item), item);
+        rows.push_back(std::move(row));
+    }
+    return rows;
+}
+
 void exportMaterials(::CommandOutput& output) {
     auto& manager = ghost::ProjectionManager::getInstance();
     auto* session = manager.active();
@@ -255,10 +304,13 @@ void exportMaterials(::CommandOutput& output) {
         output.error("没有选中的投影：先 /lit load <file>（多份投影用 /lit projects + /lit select <id> 切换）");
         return;
     }
+    exportMaterials(output, *session);
+}
 
-    auto const materials = session->materials();
+void exportMaterials(::CommandOutput& output, ghost::ProjectionSession const& session) {
+    auto const materials = session.materials();
     if (materials.items.empty() || materials.totalBlocks == 0) {
-        output.error("§b[材料清单]§r 这份投影没有统计到方块（会话 #{}）", session->id());
+        output.error("§b[材料清单]§r 这份投影没有统计到方块（会话 #{}）", session.id());
         return;
     }
 
@@ -272,16 +324,16 @@ void exportMaterials(::CommandOutput& output) {
     std::error_code ec;
     std::filesystem::create_directories(exportsDir, ec);
 
-    auto const baseName = sanitizeFileName(stripExtension(session->file()));
+    auto const baseName = sanitizeFileName(stripExtension(session.file()));
     auto const fileName = "材料清单_" + baseName + ".xlsx";
     auto const filePath = exportsDir / util::fromUtf8(fileName);
 
     rep::Workbook book;
-    book.title   = "材料清单 - " + session->label();
+    book.title   = "材料清单 - " + session.label();
     book.subject = "LitematicaBE 投影材料统计";
     book.creator = "LitematicaBE " + std::string{kVersion};
-    book.sheets.push_back(buildMaterialSheet(*session, materials));
-    book.sheets.push_back(buildInfoSheet(*session, materials));
+    book.sheets.push_back(buildMaterialSheet(session, materials));
+    book.sheets.push_back(buildInfoSheet(session, materials));
 
     bool const existed = std::filesystem::exists(filePath, ec);
 
@@ -314,7 +366,7 @@ void exportMaterials(::CommandOutput& output) {
 
     output.success(
         "§b[材料清单]§r {}：§a{}§r 种材料 / {} 格（{} 个状态）",
-        session->label(),
+        session.label(),
         materials.items.size(),
         materials.totalBlocks,
         materials.distinctStates

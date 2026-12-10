@@ -53,7 +53,11 @@ std::vector<EncodedPacket> ProjectionSession::encodeRestoration(::Player& player
     changes.reserve(mShownIndices.size());
     for (auto const index : mShownIndices) {
         auto const& entry = mBlocks[index];
-        auto const& block = source.getBlock(::BlockPos{entry.x, entry.y, entry.z});
+        ::BlockPos const pos{entry.x, entry.y, entry.z};
+        if (!source.getChunkAt(pos)) {
+            continue;
+        }
+        auto const& block = source.getBlock(pos);
         changes.push_back({entry.x, entry.y, entry.z, static_cast<std::uint32_t>(block.mNetworkId),
                            BatchEncoder::kUpdateFlags, 0, 0});
     }
@@ -114,90 +118,111 @@ std::size_t ProjectionSession::clear(::CommandOutput& output, ::Player* player) 
     mStats.clearedBlocks += cleared;
     mStats.sentPackets += packets.size();
     mShownIndices.clear();
-    mShownPackets.clear();
+    mShownBatchEnds.clear();
     mViewers.clear();
     mShown = LayerRange{0, -1};
     output.success("已收回 {} 格（{} 包）", cleared, packets.size());
     return packets.size();
 }
 
-bool ProjectionSession::encodeLayers(
-    ::CommandOutput& output,
-    LayerRange range,
-    std::vector<std::size_t>& indices,
-    std::vector<EncodedPacket>& packets
-) const {
+bool ProjectionSession::setDisplayLayers(::CommandOutput& output, ::Player* player, LayerRange range) {
+    if (!mActive) {
+        output.error("没有活动会话：先 /lit load <file> [x y z]");
+        return false;
+    }
     if (range.to < mBounds.from || range.from > mBounds.to) {
         output.error("层 {}~{} 超出投影范围 {}~{}", range.from, range.to, mBounds.from, mBounds.to);
         return false;
     }
-    std::vector<HoloBlockChange> changes;
-    for (std::size_t i = 0; i < mBlocks.size(); ++i) {
-        auto const& entry = mBlocks[i];
-        if (entry.hidden || entry.y < range.from || entry.y > range.to) {
-            continue;
+    std::vector<std::uint32_t> indices;
+    std::vector<std::size_t> batchEnds;
+    for (auto const& [key, cells] : mSubchunkCells) {
+        auto batchStart = indices.size();
+        for (auto const index : cells) {
+            auto const& entry = mBlocks[index];
+            if (entry.hidden || entry.y < range.from || entry.y > range.to) {
+                continue;
+            }
+            indices.push_back(index);
+            if (indices.size() - batchStart == BatchEncoder::kMaxChangesPerPacket) {
+                batchEnds.push_back(indices.size());
+                batchStart = indices.size();
+            }
         }
-        indices.push_back(i);
-        changes.push_back({entry.x, entry.y, entry.z, entry.runtimeId, BatchEncoder::kUpdateFlags, 0, 0});
+        if (indices.size() != batchStart) {
+            batchEnds.push_back(indices.size());
+        }
     }
-    if (changes.empty()) {
+    if (indices.empty()) {
         output.success("层 {}~{} 没有方块", range.from, range.to);
         return false;
     }
-    if (BatchEncoder::getInstance().encode(changes, packets) == 0) {
+    if (BatchEncoder::getInstance().packetId() == 0) {
         output.error("编码失败：批量通道不可用");
         return false;
     }
+    if (!mShownIndices.empty()) {
+        clear(output, player);
+    } else {
+        invalidateDisplay();
+    }
+    mShownIndices = std::move(indices);
+    mShownBatchEnds = std::move(batchEnds);
+    mShown = range;
+    mWireframeHidden = false;
+    refreshWireframe();
     return true;
 }
 
-void ProjectionSession::recordViewer(std::string const& name) {
-    auto& keys = mViewers[name];
-    keys.clear();
-    keys.reserve(mShownIndices.size());
-    for (auto const index : mShownIndices) {
-        auto const& entry = mBlocks[index];
-        keys.insert(packKey(entry.x, entry.y, entry.z));
-    }
-}
-
-std::size_t ProjectionSession::publishLayers(std::vector<EncodedPacket> const& packets, std::size_t& players) {
-    auto level = ::ll::service::getLevel();
-    if (!level || packets.empty()) {
+std::size_t ProjectionSession::sendLayersTo(::Player& player) {
+    if (mShownBatchEnds.empty() || !acceptsViewer(player)) {
         return 0;
     }
-    auto& sender = PacketSender::getInstance();
+    auto const name = player.getRealName();
+    mViewers.insert(name);
     auto& queue = DispatchQueue::getInstance();
-    std::size_t sent = 0;
-    level->forEachPlayer([&](::Player& player) {
-        if (!acceptsViewer(player)) {
-            return true;
+    queue.dropViewer(mId, name);
+    using BatchResult = DispatchQueue::BatchResult;
+    auto sendBatch = [id = mId, generation = mDisplayGeneration](::Player& recipient, std::size_t batch) {
+        auto* session = ProjectionManager::getInstance().find(id);
+        if (session == nullptr || session->mDisplayGeneration != generation || !session->acceptsViewer(recipient)) {
+            return BatchResult::Failed;
         }
-        ++players;
-        auto const name = player.getRealName();
-        recordViewer(name);
-        // 首包立即显示，余包排队；补偿在最后一个包发出后做，避免又被旧缓存盖住。
-        auto const& first = packets.front();
-        if (sender.send(player, first.packetId, first.body)) {
-            ++sent;
+        auto const start = batch == 0 ? 0 : session->mShownBatchEnds[batch - 1];
+        auto const count = session->mShownBatchEnds[batch] - start;
+        auto const changes = session->ghostChanges(recipient.getDimensionBlockSource(),
+                                                   std::span(session->mShownIndices).subspan(start, count));
+        if (changes.empty()) {
+            return BatchResult::Skipped;
         }
-        if (packets.size() > 1 && queue.enqueue(
-                mId,
-                mDimension,
-                name,
-                std::vector<EncodedPacket>(packets.begin() + 1, packets.end()),
-                [id = mId, generation = mDisplayGeneration](::Player& recipient) {
-                    auto* session = ProjectionManager::getInstance().find(id);
-                    if (session != nullptr && session->mDisplayGeneration == generation) {
-                        session->afterGhostPush(recipient);
-                    }
-                }
-            ) != 0) {
-            return true;
+        auto& encoder = BatchEncoder::getInstance();
+        std::vector<EncodedPacket> packets;
+        if (encoder.encode(changes, packets) == 0) {
+            return BatchResult::Failed;
         }
-        afterGhostPush(player);
-        return true;
-    });
+        auto const& packet = packets.front();
+        if (!PacketSender::getInstance().send(recipient, packet.packetId, packet.body)) {
+            return BatchResult::Failed;
+        }
+        ++session->mStats.sentPackets;
+        return BatchResult::Sent;
+    };
+    auto const first = sendBatch(player, 0);
+    if (first == BatchResult::Failed) {
+        return 0;
+    }
+    std::size_t sent = first == BatchResult::Sent;
+    auto const remaining = mShownBatchEnds.size() - 1;
+    if (remaining != 0 && queue.enqueue(mId, mDimension, name, remaining,
+            [sendBatch](::Player& recipient, std::size_t batch) { return sendBatch(recipient, batch + 1); }) == 0) {
+        for (std::size_t batch = 1; batch < mShownBatchEnds.size(); ++batch) {
+            auto const result = sendBatch(player, batch);
+            if (result == BatchResult::Failed) {
+                break;
+            }
+            sent += result == BatchResult::Sent;
+        }
+    }
     return sent;
 }
 
@@ -207,85 +232,51 @@ std::size_t ProjectionSession::showLayers(
     std::int32_t from,
     std::int32_t to
 ) {
-    if (!mActive) {
-        output.error("没有活动会话：先 /lit load <file> [x y z]");
-        return 0;
-    }
-    LayerRange const range{std::min(from, to), std::max(from, to)};
-    std::vector<std::size_t> indices;
-    std::vector<EncodedPacket> packets;
-    if (!encodeLayers(output, range, indices, packets)) {
-        return 0;
-    }
-    if (!::ll::service::getLevel()) {
+    auto level = ::ll::service::getLevel();
+    if (!level) {
         output.error("当前没有加载的世界");
         return 0;
     }
-    if (!mShownIndices.empty()) {
-        clear(output, player);
-    } else {
-        invalidateDisplay();
+    LayerRange const range{std::min(from, to), std::max(from, to)};
+    if (!setDisplayLayers(output, &player, range)) {
+        return 0;
     }
-    mShownIndices = std::move(indices);
-    mShownPackets = std::move(packets);
-    mShown = range;
-    mWireframeHidden = false;
-    mStats.sentPackets += mShownPackets.size();
-    refreshWireframe();
-
     std::size_t players = 0;
-    auto const sent = publishLayers(mShownPackets, players);
+    std::size_t sent = 0;
+    level->forEachPlayer([&](::Player& viewer) {
+        if (acceptsViewer(viewer)) {
+            ++players;
+            sent += sendLayersTo(viewer);
+        }
+        return true;
+    });
     auto const visibility = privateMode() ? "｜§e私有：只发给你自己§r" : "";
     if (players == 0) {
-        output.success("§b[层就绪]§r 层 {}~{}：{} 格 → {} 包（当前没有可见玩家）{}",
-                       range.from, range.to, mShownIndices.size(), mShownPackets.size(), visibility);
+        output.success("§b[层就绪]§r 层 {}~{}：{} 个投影格，{} 批（当前没有可见玩家）{}",
+                       range.from, range.to, mShownIndices.size(), mShownBatchEnds.size(), visibility);
     } else {
-        output.success("§b[层显示]§r 层 {}~{}：{} 格 → {} 包 × {} 名玩家（已发 {} 包）{}",
-                       range.from, range.to, mShownIndices.size(), mShownPackets.size(), players, sent, visibility);
+        output.success("§b[层显示]§r 层 {}~{}：{} 个投影格，{} 批 × {} 名玩家（本次立即发出 {} 包）{}",
+                       range.from, range.to, mShownIndices.size(), mShownBatchEnds.size(), players, sent, visibility);
     }
-    return mShownPackets.size();
+    return mShownBatchEnds.size();
 }
 
 std::size_t ProjectionSession::prepareLayers(::CommandOutput& output, std::int32_t from, std::int32_t to) {
-    if (!mActive) {
-        output.error("没有活动会话：先 /lit load <file> [x y z]");
-        return 0;
-    }
     LayerRange const range{std::min(from, to), std::max(from, to)};
-    std::vector<std::size_t> indices;
-    std::vector<EncodedPacket> packets;
-    if (!encodeLayers(output, range, indices, packets)) {
+    if (!setDisplayLayers(output, nullptr, range)) {
         return 0;
     }
-    if (!mShownIndices.empty()) {
-        clear(output, nullptr);
-    } else {
-        invalidateDisplay();
-    }
-    mShownIndices = std::move(indices);
-    mShownPackets = std::move(packets);
-    mShown = range;
-    mWireframeHidden = false;
-    refreshWireframe();
-    output.success("§b[层就绪]§r 层 {}~{}：{} 格 → {} 包（已缓存）",
-                   range.from, range.to, mShownIndices.size(), mShownPackets.size());
-    return mShownPackets.size();
+    output.success("§b[层就绪]§r 层 {}~{}：{} 个投影格，{} 批（待发送）",
+                   range.from, range.to, mShownIndices.size(), mShownBatchEnds.size());
+    return mShownBatchEnds.size();
 }
 
 void ProjectionSession::sendCachedTo(::Player& player) {
-    if (mShownPackets.empty() || !acceptsViewer(player)) {
+    if (mShownBatchEnds.empty() || !acceptsViewer(player)) {
         return;
     }
-    auto const name = player.getRealName();
-    DispatchQueue::getInstance().dropViewer(mId, name);
-    auto& sender = PacketSender::getInstance();
-    for (auto const& packet : mShownPackets) {
-        sender.send(player, packet.packetId, packet.body);
-    }
-    recordViewer(name);
-    mStats.sentPackets += mShownPackets.size();
+    sendLayersTo(player);
     ++mStats.resyncs;
-    afterGhostPush(player);
 }
 
 void ProjectionSession::refreshWireframe() {
@@ -318,7 +309,7 @@ void ProjectionSession::refreshWireframe() {
 }
 
 ProjectionSession::MirrorInfo ProjectionSession::mirror() const {
-    return {mViewers.size(), mShownIndices.size(), mShownPackets.size()};
+    return {mViewers.size(), mShownIndices.size(), mShownBatchEnds.size()};
 }
 
 } // namespace litematicabe::ghost

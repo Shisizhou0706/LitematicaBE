@@ -31,7 +31,7 @@
       },
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_cherry_planks",
+          "texture": "ghost_cherry_planks_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

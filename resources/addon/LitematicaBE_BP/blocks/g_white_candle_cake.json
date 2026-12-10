@@ -28,7 +28,7 @@
           "ambient_occlusion": false
         },
         "side": {
-          "texture": "ghost_cake_side",
+          "texture": "ghost_cake_side_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
@@ -40,7 +40,7 @@
           "ambient_occlusion": false
         },
         "*": {
-          "texture": "ghost_cake_side",
+          "texture": "ghost_cake_side_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
@@ -84,7 +84,7 @@
               "ambient_occlusion": false
             },
             "side": {
-              "texture": "ghost_cake_side",
+              "texture": "ghost_cake_side_model_outline",
               "render_method": "blend",
               "face_dimming": false,
               "ambient_occlusion": false
@@ -96,7 +96,7 @@
               "ambient_occlusion": false
             },
             "*": {
-              "texture": "ghost_cake_side",
+              "texture": "ghost_cake_side_model_outline",
               "render_method": "blend",
               "face_dimming": false,
               "ambient_occlusion": false

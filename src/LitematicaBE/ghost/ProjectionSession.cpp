@@ -90,9 +90,22 @@ ProjectionSession::findCell(std::int32_t x, std::int32_t y, std::int32_t z) cons
 
 bool ProjectionSession::targetCell(std::int32_t x, std::int32_t y, std::int32_t z, ::Block const*& out) const {
     auto const* entry = findCell(x, y, z);
-    auto const& palette = placementPalette();
-    out = entry && entry->paletteId < palette.size() ? palette[entry->paletteId].block : nullptr;
+    out = entry ? assistTargetBlock(*entry) : nullptr;
     return entry != nullptr;
+}
+
+::Block const* ProjectionSession::assistTargetBlock(Entry const& entry) const {
+    auto const& palette = placementPalette();
+    if (entry.paletteId >= palette.size()) return nullptr;
+
+    // 含液体的炼药锅可能在严格解析时失败，因此按原始方块名取空锅。
+    auto name = mapping::stateNameOf(mPalette[entry.paletteId]);
+    if (name.starts_with("minecraft:")) name.remove_prefix(std::string_view{"minecraft:"}.size());
+    if (name == "cauldron" || name == "water_cauldron" || name == "lava_cauldron" || name == "powder_snow_cauldron") {
+        return mapping::PlaceResolve::getInstance()
+            .resolve("minecraft:cauldron[cauldron_liquid=water,fill_level=0]", true).block;
+    }
+    return palette[entry.paletteId].block;
 }
 
 std::size_t ProjectionSession::rotate(::CommandOutput& output, ::Player* player) {

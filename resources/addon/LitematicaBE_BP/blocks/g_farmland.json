@@ -23,7 +23,7 @@
       "minecraft:geometry": "geometry.lit_fixed_farmland",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_dirt",
+          "texture": "ghost_dirt_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
@@ -49,7 +49,7 @@
         "components": {
           "minecraft:material_instances": {
             "*": {
-              "texture": "ghost_dirt",
+              "texture": "ghost_dirt_model_outline",
               "render_method": "blend",
               "face_dimming": false,
               "ambient_occlusion": false

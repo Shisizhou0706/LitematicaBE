@@ -121,12 +121,12 @@ void printState(::CommandOutput& output) {
     if (auto* session = manager.active()) {
         auto const mirror = session->mirror();
         output.success(
-            "当前投影 #{} / 共 {} 份；镜像 {} 名玩家 / 每名 {} 格 / 缓存 {} 包；重发 {} 次",
+            "当前投影 #{} / 共 {} 份；镜像 {} 名玩家 / {} 个投影格 / {} 批；重发 {} 次",
             session->id(),
             mgrStats.sessions,
             mirror.viewers,
             mirror.blocksPerViewer,
-            mirror.cachedPackets,
+            mirror.displayBatches,
             session->stats().resyncs
         );
     } else {

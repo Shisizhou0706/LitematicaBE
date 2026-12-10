@@ -29,7 +29,7 @@
       "minecraft:geometry": "geometry.lit_fence_gate",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_poplar_planks",
+          "texture": "ghost_poplar_planks_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

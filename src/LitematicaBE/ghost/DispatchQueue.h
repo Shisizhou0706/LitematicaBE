@@ -1,7 +1,5 @@
 #pragma once
 
-#include "LitematicaBE/ghost/BatchEncoder.h"
-
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -9,13 +7,12 @@
 #include <functional>
 #include <string>
 #include <string_view>
-#include <vector>
 
 class Player;
 
 namespace litematicabe::ghost {
 
-// 服务端线程上的假方块发包队列；管理器每 50ms 调用 pump()。
+// 服务端线程上的假方块发包队列。每个待发批次消耗一个预算，即使检查后无包可发。
 // 只有同一会话、同一玩家的任务会互相替换。
 class DispatchQueue {
 public:
@@ -26,19 +23,20 @@ public:
     void pump();
     [[nodiscard]] bool running() const noexcept { return mRunning; }
 
-    using OnComplete = std::function<void(::Player&)>;
+    enum class BatchResult { Skipped, Sent, Failed };
+    using SendBatch = std::function<BatchResult(::Player&, std::size_t)>;
     std::size_t enqueue(
-        std::uint32_t              session,
-        std::int32_t               dimension,
-        std::string const&         playerName,
-        std::vector<EncodedPacket> packets,
-        OnComplete                 onComplete = {}
+        std::uint32_t      session,
+        std::int32_t       dimension,
+        std::string const& playerName,
+        std::size_t        batchCount,
+        SendBatch          sendBatch
     );
 
     void setPacketsPerTick(std::size_t count) noexcept { mBudgetPerTick = count == 0 ? 1 : count; }
     [[nodiscard]] std::size_t packetsPerTick() const noexcept { return mBudgetPerTick; }
 
-    // 收回 ghost 前先取消相应的待发包。取消/发送失败不触发完成回调。
+    // 收回 ghost 前先取消相应的待发批次。
     void clear();
     void dropSession(std::uint32_t session);
     void dropViewer(std::uint32_t session, std::string_view playerName);
@@ -63,9 +61,9 @@ private:
         std::uint32_t              session{};
         std::int32_t               dimension{};
         std::string                playerName;
-        std::vector<EncodedPacket> packets;
+        std::size_t                batchCount{};
         std::size_t                next{};
-        OnComplete                 onComplete;
+        SendBatch                  sendBatch;
     };
 
     void drain(std::size_t budget);

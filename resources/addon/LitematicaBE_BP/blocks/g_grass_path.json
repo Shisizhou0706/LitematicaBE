@@ -29,7 +29,7 @@
           "ambient_occlusion": false
         },
         "dirt": {
-          "texture": "ghost_dirt",
+          "texture": "ghost_dirt_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

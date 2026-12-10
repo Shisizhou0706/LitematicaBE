@@ -24,13 +24,13 @@
       "minecraft:geometry": "geometry.lit_round2_grindstone",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_log_big_oak",
+          "texture": "ghost_log_big_oak_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
         },
         "grindstone_leg": {
-          "texture": "ghost_log_big_oak",
+          "texture": "ghost_log_big_oak_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

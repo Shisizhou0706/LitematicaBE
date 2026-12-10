@@ -1,7 +1,10 @@
 #pragma once
 
+#include <optional>
 #include <string>
 #include <string_view>
+#include <unordered_map>
+#include <vector>
 
 class Block;
 class BlockType;
@@ -10,25 +13,21 @@ class ItemStackBase;
 
 namespace litematicabe::core::place {
 
-// BlockType 是注册表单例，风险判定按指针缓存。
-struct RiskBits {
-    bool multiblock{};  // 一次放置会写两格（门 / 床 / 双高植物），逐格改写会拼出残肢
-    bool fluid{};       // 流体（水 / 流动水 / 岩浆）
+struct PairPart {
+    bool secondary{};
+    int dx{}, dy{}, dz{}; // 从下半格或床尾指向另一半
+
+    bool operator==(PairPart const&) const = default;
 };
 
-struct RiskFilter {
-    bool multiblock{true};
-    bool fluid{true};
-};
-
-[[nodiscard]] RiskBits const& riskBitsOf(::BlockType const& type);
-
-[[nodiscard]] bool isRiskyType(::BlockType const& type, RiskFilter filter);
+[[nodiscard]] std::optional<PairPart> pairPart(::Block const& block);
 
 [[nodiscard]] bool stackIsBlockType(::ItemStackBase const& stack, ::BlockType const& type);
 
 // 优先检查 preferSlot。未找到时返回 -1。
 [[nodiscard]] int findBlockItemSlot(::Inventory& inv, ::BlockType const& type, int preferSlot = -1);
+
+[[nodiscard]] bool hasBlockItem(::Inventory& inv, ::BlockType const& type, int skipSlot = -1);
 
 // 统计包含潜影盒，skipSlot 可排除指定槽。
 [[nodiscard]] int countBlockItem(::Inventory& inv, ::BlockType const& type, int skipSlot = -1);
@@ -40,6 +39,28 @@ struct RiskFilter {
 
 // 潜影盒内容会变化，每次读取当前 NBT。
 [[nodiscard]] int countInContainer(::ItemStackBase const& stack, ::BlockType const& type);
+
+class ShulkerMaterialIndex {
+public:
+    explicit ShulkerMaterialIndex(::Inventory& inventory) : mInventory(inventory) {}
+
+    [[nodiscard]] int findSlot(::BlockType const& type);
+    [[nodiscard]] bool takeOne(::BlockType const& type, int slot);
+    void invalidate();
+
+private:
+    struct Slot {
+        int index;
+        int remaining;
+    };
+
+    void build();
+    [[nodiscard]] Slot* firstSlot(::BlockType const& type);
+
+    ::Inventory& mInventory;
+    std::unordered_map<std::string, std::vector<Slot>> mSlots;
+    bool mBuilt{};
+};
 
 [[nodiscard]] bool isFluidType(::BlockType const& type);
 

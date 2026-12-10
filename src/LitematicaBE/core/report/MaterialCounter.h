@@ -33,6 +33,7 @@ MaterialReport countMaterials(
 struct ParsedState {
     std::string name;    // 去 minecraft: 前缀后的方块名
     std::string variant; // 变体中文标签（无则空）
+    bool countsAsMaterial{true};
 };
 
 ParsedState parseStateText(std::string const& stateText);

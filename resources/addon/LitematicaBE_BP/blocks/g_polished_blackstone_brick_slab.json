@@ -11,19 +11,19 @@
       "minecraft:geometry": "geometry.lit_slab",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_polished_blackstone_bricks",
+          "texture": "ghost_polished_blackstone_bricks_model_outline",
           "render_method": "alpha_test",
           "face_dimming": false,
           "ambient_occlusion": false
         },
         "up": {
-          "texture": "ghost_polished_blackstone_bricks",
+          "texture": "ghost_polished_blackstone_bricks_model_outline",
           "render_method": "alpha_test",
           "face_dimming": false,
           "ambient_occlusion": false
         },
         "down": {
-          "texture": "ghost_polished_blackstone_bricks",
+          "texture": "ghost_polished_blackstone_bricks_model_outline",
           "render_method": "alpha_test",
           "face_dimming": false,
           "ambient_occlusion": false

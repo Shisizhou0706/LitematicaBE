@@ -11,7 +11,7 @@
       "minecraft:geometry": "geometry.lit_cross",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_dead_bush",
+          "texture": "ghost_dead_bush_plant_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

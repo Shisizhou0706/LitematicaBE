@@ -3,14 +3,15 @@
 #include "LitematicaBE/ghost/BlockHook.h"
 #include "LitematicaBE/ghost/ProjectionManager.h"
 
+#include "ll/api/base/ScopedValue.h"
 #include "ll/api/memory/Hook.h"
-#include "ll/api/service/Bedrock.h"
-#include "ll/api/thread/ServerThreadExecutor.h"
 
 #include "mc/world/actor/Actor.h"
 #include "mc/world/actor/player/Inventory.h"
 #include "mc/world/actor/player/Player.h"
 #include "mc/world/gamemode/InteractionResult.h"
+#include "mc/world/inventory/transaction/InventoryTransactionError.h"
+#include "mc/world/inventory/transaction/ItemUseInventoryTransaction.h"
 #include "mc/world/item/Item.h"
 #include "mc/world/item/ItemStack.h"
 #include "mc/world/item/ItemUseMethod.h"
@@ -19,14 +20,13 @@
 #include "mc/world/level/BlockPos.h"
 #include "mc/world/level/BlockSource.h"
 #include "mc/world/level/GameType.h"
-#include "mc/world/level/Level.h"
 #include "mc/world/level/block/Block.h"
 #include "mc/world/level/block/BlockType.h"
 
 #include <algorithm>
-#include <atomic>
 #include <chrono>
 #include <cstdio>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -45,41 +45,36 @@ std::unordered_set<std::string> gEnabled;
 
 Stats sStats{};
 
-// 方块类型闸门
-
-// “不该动的方块类型” 判定已提取到 core/place/PlaceGuard（投影打印机共用同一套）。
-// 这里只留一个薄包装，让调用点保持可读。
-bool typeBlocked(::BlockType const& type) { return place::isRiskyType(type, place::RiskFilter{}); }
-
 // 放置上下文
 
 // 一次 Item::useOn / Player::useItem 内的统计（同一次放置可能写多格）。
+struct PlacedPair {
+    ::BlockPos anchor;
+    ::BlockPos other;
+    ::Block const* anchorTarget;
+    ::Block const* otherTarget;
+};
+
 struct Context {
-    ::Player*          player{};
-    int                slot{};
-    ::Item const*      carriedItem{}; // 放置前的物品
-    int                carriedAux{};
-    int                swaps{};       // 需要从背包扣料替换的格数
-    ::BlockType const* targetType{};
+    ::Player* player{};
+    int       slot{};
+    bool      mainHand{};
     // 本次真正落下了真方块的格。
     std::vector<::BlockPos> filled;
+    std::optional<PlacedPair> pair;
 };
 
 thread_local Context tCtx{};
 
-// 物品会计
-
-struct Pending {
-    std::string        playerName;
-    int                slot{};
-    ::Item const*      carriedItem{};
-    int                carriedAux{};
-    ::BlockType const* targetType{};
-    int                amount{};
+// 生命周期和原版物品使用事务一致，离开 handle 前完成净额修正。
+struct PlacementTransaction {
+    ::Player& player;
+    int slot;
+    std::optional<::ItemStack> handBefore;
+    std::unordered_map<::BlockType const*, int> materials;
 };
 
-std::vector<Pending>                          gPending;
-std::atomic<bool>                             gFlushScheduled{false};
+thread_local PlacementTransaction* tPlacement = nullptr;
 std::unordered_map<std::string, std::int64_t> gLastNoticeMs;
 
 std::int64_t nowMs() {
@@ -99,145 +94,66 @@ void notifyMissing(::Player& player, ::BlockType const& target) {
     player.sendMessage("§e[投影] 背包和潜影盒里都没有 §f" + target.getTypeName() + "§e，已阻止这次放置§r");
 }
 
-// 物品判定/计数也移到了 PlaceGuard（投影打印机复用同一套「方块 ↔ 物品」判定）。
-using place::stackIsBlockType;
+// 放置成功后立即按当前库存扣料。手持槽只补回原版实际扣除的数量。
+void settlePlacement(PlacementTransaction& transaction) {
+    if (transaction.materials.empty()) return;
 
-// 背包里有没有（除手持槽外）目标物品。
-int countItemFor(::Player& player, ::BlockType const& type, int skipSlot) {
-    return place::countBlockItem(player.getInventory(), type, skipSlot);
-}
-
-void runAccounting();
-
-void scheduleAccounting() {
-    if (gFlushScheduled.exchange(true)) {
-        return;
+    auto& player = transaction.player;
+    auto& inv = player.getInventory();
+    int consumed = 0;
+    bool complete = true;
+    for (auto const& [type, amount] : transaction.materials) {
+        int const taken = place::takeBlockItem(inv, *type, amount, transaction.slot);
+        consumed += taken;
+        complete &= taken == amount;
     }
-    // 等一个 tick 再结算：引擎扣减手持物品的时机在 useOn 之后，这里让引擎先落完账，再按净额修正。
-    ::ll::thread::ServerThreadExecutor::getDefault().executeAfter(
-        []() {
-            gFlushScheduled.store(false);
-            runAccounting();
-        },
-        std::chrono::milliseconds(60)
-    );
-}
 
-// 一个玩家的一次结算：先把错物品补回，再扣掉同等数量的目标方块物品。
-void settlePlayer(::Player& player, std::vector<Pending> const& items) {
-    auto& inv     = player.getInventory();
-    int   size    = inv.getContainerSize();
-    bool  changed = false;
-
-    for (auto const& p : items) {
-        int need = p.amount;
-        if (need <= 0 || p.targetType == nullptr) {
-            continue;
-        }
-
-        // 目标物品当前可用数量（不含手持槽：那格装的是错物品）
-        int available = countItemFor(player, *p.targetType, p.slot);
-        if (available <= 0) {
-            ++sStats.accountMissing;
-            continue;
-        }
-
-        // 1) 先退错物品：失败/部分成功就只按实际退到的数量扣料
-        int const   wantRefund = std::min(need, available);
-        ::ItemStack refund{};
-        refund.reinit(*p.carriedItem, wantRefund, p.carriedAux);
-        (void)inv.addItem(refund);
-        int const refunded = wantRefund - (refund.isNull() ? 0 : static_cast<int>(refund.mCount));
-        if (refunded <= 0) {
-            ++sStats.accountMissing;
-            continue;
-        }
-        changed = true;
-
-        // 2) 再扣目标物品：先扣背包槽位，不够再从潜影盒里掏
-        int const taken  = place::takeBlockItem(inv, *p.targetType, refunded, p.slot);
-        int       remaining = refunded - taken;
-
-        // 3) 没扣够（背包在两次遍历之间变了）：把多退的那部分收回去，保持守恒
-        if (remaining > 0) {
-            ::ItemStack undo{};
-            undo.reinit(*p.carriedItem, remaining, p.carriedAux);
-            for (int i = 0; i < size && !undo.isNull() && undo.mCount > 0; ++i) {
-                auto const& stack = inv.getItem(i);
-                if (stack.isNull() || stack.mItem.get() != p.carriedItem) {
-                    continue;
-                }
-                int const have = static_cast<int>(stack.mCount);
-                int const take = std::min<int>(undo.mCount, have);
-                if (take >= have) {
-                    inv.removeItem(i, take);
-                } else {
-                    const_cast<::ItemStack&>(stack).mCount = static_cast<uchar>(have - take);
-                }
-                undo.mCount = static_cast<uchar>(undo.mCount - take);
+    auto& original = *transaction.handBefore;
+    if (transaction.slot < inv.getContainerSize()) {
+        auto const& current = inv.getItem(transaction.slot);
+        if (current.isNull() || (current.matchesItem(original) && current.hasSameUserData(original))) {
+            int const currentCount = current.isNull() ? 0 : static_cast<int>(current.mCount);
+            int const refund = std::min(consumed, static_cast<int>(original.mCount) - currentCount);
+            if (refund > 0) {
+                original.set(currentCount + refund);
+                inv.setItem(transaction.slot, original);
             }
-            ++sStats.accountMissing;
         }
-
-        ++sStats.accounted;
     }
 
-    if (changed) {
-        // 一次批量同步，而不是每格一包。
-        player.sendInventory(false);
-    }
+    if (complete) ++sStats.accounted;
+    else ++sStats.accountMissing;
+    player.sendInventory(false);
 }
 
-void runAccounting() {
-    if (gPending.empty()) {
-        return;
-    }
-    auto pending = std::move(gPending);
-    gPending.clear();
-
-    auto level = ::ll::service::getLevel();
-    if (!level) {
-        sStats.accountDropped += pending.size();
+void replacementApplied(::BlockPos const& pos, ::Block const& incoming, ::Block const& target) {
+    auto& context = tCtx;
+    auto* transaction = tPlacement;
+    if (!transaction || context.player != &transaction->player || !context.mainHand
+        || !transaction->handBefore || context.slot != transaction->slot
+        || context.player->getPlayerGameType() == ::GameType::Creative
+        || &incoming.getBlockType() == &target.getBlockType()) {
         return;
     }
 
-    std::unordered_map<std::string, std::vector<Pending>> byPlayer;
-    byPlayer.reserve(pending.size());
-    for (auto& p : pending) {
-        byPlayer[p.playerName].push_back(std::move(p));
-    }
-
-    level->forEachPlayer([&](::Player& player) {
-        if (auto const it = byPlayer.find(player.getRealName()); it != byPlayer.end()) {
-            settlePlayer(player, it->second);
-            byPlayer.erase(it);
-        }
-        return true;
-    });
-
-    sStats.accountDropped += byPlayer.size();
+    ++transaction->materials[&target.getBlockType()];
+    context.filled.push_back(pos);
+    ++sStats.replacedSwap;
 }
 
-// 一次放置结束时：登记这些格已经有真方块，并把需要换料的记账入队。
 void flushContext() {
-    // 先登记已填充格，ghost 层要据此停止覆盖它们。
     if (tCtx.player != nullptr) {
+        if (auto const& pair = tCtx.pair) {
+            auto& source = tCtx.player->getDimensionBlockSource();
+            if (source.getBlock(pair->anchor) == *pair->anchorTarget
+                && source.getBlock(pair->other) == *pair->otherTarget) {
+                tCtx.filled.push_back(pair->anchor);
+                tCtx.filled.push_back(pair->other);
+            }
+        }
         for (auto const& cell : tCtx.filled) {
             ghost::ProjectionManager::getInstance().onCellFilled(cell.x, cell.y, cell.z, *tCtx.player);
         }
-    }
-    if (tCtx.swaps > 0 && tCtx.player != nullptr && tCtx.carriedItem != nullptr) {
-        gPending.push_back(
-            Pending{
-                tCtx.player->getRealName(),
-                tCtx.slot,
-                tCtx.carriedItem,
-                tCtx.carriedAux,
-                tCtx.targetType,
-                tCtx.swaps,
-            }
-        );
-        scheduleAccounting();
     }
     tCtx = Context{};
 }
@@ -267,6 +183,34 @@ filterSetBlock(::BlockSource& source, ::BlockPos const& pos, ::Block const& inco
         ++sStats.notReplaceable;
         return ghost::SetBlockVerdict::Pass;
     }
+    auto const part = place::pairPart(*target);
+    auto const incomingPart = place::pairPart(incoming);
+    if (part || incomingPart) {
+        // 原版物品负责生成两格并扣一份材料。只改写占用同样两格的同类物品。
+        if (part != incomingPart || &incoming.getBlockType() != &target->getBlockType()) {
+            return ghost::SetBlockVerdict::Pass;
+        }
+        int const sign = part->secondary ? -1 : 1;
+        ::BlockPos const partnerPos{pos.x + sign * part->dx, pos.y + sign * part->dy, pos.z + sign * part->dz};
+        ::Block const* partner = nullptr;
+        auto expected = *part;
+        expected.secondary = !part->secondary;
+        if (!ghost::ProjectionManager::getInstance().targetBlockAt(partnerPos.x, partnerPos.y, partnerPos.z, partner)
+            || !partner || &partner->getBlockType() != &target->getBlockType() || place::pairPart(*partner) != expected) {
+            return ghost::SetBlockVerdict::Pass;
+        }
+        ctx.pair = part->secondary ? PlacedPair{partnerPos, pos, partner, target}
+                                   : PlacedPair{pos, partnerPos, target, partner};
+        if (target->mSerializationIdHash == incoming.mSerializationIdHash) {
+            ++sStats.alreadyRight;
+            return ghost::SetBlockVerdict::Pass;
+        }
+        if (!enabledFor(ctx.player->getRealName())) return ghost::SetBlockVerdict::Pass;
+        ++sStats.candidates;
+        ++sStats.replacedSameItem;
+        out = target;
+        return ghost::SetBlockVerdict::Replace;
+    }
     if (target->mSerializationIdHash == incoming.mSerializationIdHash) {
         ++sStats.alreadyRight;
         // 玩家自己放对了：这一格从此是真方块，ghost 不该再盖它。
@@ -284,8 +228,7 @@ filterSetBlock(::BlockSource& source, ::BlockPos const& pos, ::Block const& inco
         return ghost::SetBlockVerdict::Pass;
     }
 
-    // 保留多格方块和流体的放置限制。
-    if (typeBlocked(*incomingType) || typeBlocked(*targetType)) {
+    if (place::isFluidType(*incomingType) || place::isFluidType(*targetType)) {
         ++sStats.riskySkipped;
         // 放行意味着这一格会变成玩家放的方块，服务端已经有真方块了，同样不能再拿 ghost 盖。
         ctx.filled.push_back(pos);
@@ -312,22 +255,53 @@ filterSetBlock(::BlockSource& source, ::BlockPos const& pos, ::Block const& inco
         return ghost::SetBlockVerdict::Replace;
     }
 
-    // 不同物品：必须背包里有目标物品可扣，否则拒绝这次放置（不扣任何物品）。
-    if (countItemFor(player, *targetType, ctx.slot) <= 0) {
+    // 换料需要原版物品事务提供明确的结算边界。
+    auto* transaction = tPlacement;
+    auto& inv = player.getInventory();
+    if (!transaction || &transaction->player != &player || !ctx.mainHand || ctx.slot != transaction->slot
+        || ctx.slot < 0 || ctx.slot >= inv.getContainerSize() || inv.getItem(ctx.slot).isNull()) {
+        ctx.filled.push_back(pos);
+        return ghost::SetBlockVerdict::Pass;
+    }
+    auto const used = transaction->materials.find(targetType);
+    bool const available = used == transaction->materials.end()
+        ? place::hasBlockItem(inv, *targetType, ctx.slot)
+        : place::countBlockItem(inv, *targetType, ctx.slot) > used->second;
+    if (!available) {
         notifyMissing(player, *targetType);
         ++sStats.denied;
         return ghost::SetBlockVerdict::Deny;
     }
 
-    out            = target;
-    ctx.targetType = targetType;
-    ++ctx.swaps;
-    ctx.filled.push_back(pos);
-    ++sStats.replacedSwap;
+    if (!transaction->handBefore) transaction->handBefore.emplace(inv.getItem(ctx.slot));
+    out = target;
     return ghost::SetBlockVerdict::Replace;
 }
 
 namespace {
+
+LL_TYPE_INSTANCE_HOOK(
+    ItemUseTransactionHook,
+    ll::memory::HookPriority::Highest,
+    ::ItemUseInventoryTransaction,
+    &::ItemUseInventoryTransaction::$handle,
+    ::InventoryTransactionError,
+    ::Player& player,
+    bool isSenderAuthority
+) {
+    if (this->mActionType != ::ItemUseInventoryTransaction::ActionType::Place || !enabledFor(player.getRealName())) {
+        return origin(player, isSenderAuthority);
+    }
+
+    PlacementTransaction transaction{player, this->mSlot};
+    auto const result = [&] {
+        ll::ScopedValue active{tPlacement, &transaction};
+        return origin(player, isSenderAuthority);
+    }();
+    ll::ScopedValue inactive{tPlacement, nullptr};
+    settlePlacement(transaction);
+    return result;
+}
 
 // “使用物品”的观察回调（木剑开面板）。只读，不参与任何拦截判定。
 // 定义必须早于 PlayerUseItemHook（宏展开后函数体直接引用它）。
@@ -351,21 +325,7 @@ LL_TYPE_INSTANCE_HOOK(
 
     auto* player = thisFor<::Player>();
     tCtx         = Context{};
-    if (player != nullptr) {
-        tCtx.player = player;
-        tCtx.slot   = player->getSelectedItemSlot();
-        // instance 在某些服务端调用链里可能是空栈（或不是手上的那一栈），那种情况下用 getCarriedItem() 兜底，否则物品会计会拿不到“被扣的是哪个物品”。
-        if (!instance.isNull()) {
-            tCtx.carriedItem = instance.mItem.get();
-            tCtx.carriedAux  = instance.mAuxValue;
-        } else {
-            auto const& carried = player->getCarriedItem();
-            if (!carried.isNull()) {
-                tCtx.carriedItem = carried.mItem.get();
-                tCtx.carriedAux  = carried.mAuxValue;
-            }
-        }
-    }
+    tCtx.player = player;
 
     origin(instance, method, consume);
 
@@ -422,16 +382,7 @@ LL_TYPE_INSTANCE_HOOK(
     if (player != nullptr) {
         tCtx.player = player;
         tCtx.slot   = player->getSelectedItemSlot();
-        if (!item.isNull()) {
-            tCtx.carriedItem = item.mItem.get();
-            tCtx.carriedAux  = item.mAuxValue;
-        } else {
-            auto const& carried = player->getCarriedItem();
-            if (!carried.isNull()) {
-                tCtx.carriedItem = carried.mItem.get();
-                tCtx.carriedAux  = carried.mAuxValue;
-            }
-        }
+        tCtx.mainHand = handSlot == ::HandSlot::Mainhand;
     }
 
     auto const result = origin(item, entity, pos, face, handSlot, clickPos, ctx);
@@ -444,6 +395,7 @@ LL_TYPE_INSTANCE_HOOK(
 ll::memory::HookRegistrar<ItemUseOnHook> gUseOnHook;
 
 bool gInstalled{false};
+bool gTransactionInstalled{false};
 
 } // namespace
 
@@ -466,7 +418,11 @@ bool install() {
     if (!ok) {
         return false;
     }
-    ghost::setBlockFilter(&filterSetBlock);
+    try {
+        gTransactionInstalled = ItemUseTransactionHook::hook() == 0;
+    } catch (...) {
+    }
+    ghost::setBlockFilter(&filterSetBlock, &replacementApplied);
     gInstalled = true;
     return true;
 }
@@ -477,6 +433,13 @@ void uninstall() {
     gUseItemObserver = nullptr;
     if (!gInstalled) {
         return;
+    }
+    if (gTransactionInstalled) {
+        try {
+            ItemUseTransactionHook::unhook();
+        } catch (...) {
+        }
+        gTransactionInstalled = false;
     }
     try {
         gUseOnHook.unhook();
@@ -523,7 +486,7 @@ std::string describe() {
         buf,
         sizeof(buf),
         "轻松放置：hook %s / 开关 %zu 人 / 放置 %llu / 候选 %llu / 改状态 %llu / 换料 %llu / 拒绝 %llu"
-        " / 会计 %llu（异常 %llu）/ 已填充格 %zu",
+        " / 即时换料 %s / 会计 %llu（异常 %llu）/ 已填充格 %zu",
         gInstalled ? "开" : "关",
         gEnabled.size(),
         static_cast<unsigned long long>(sStats.useOnCalls + sStats.useItemCalls),
@@ -531,6 +494,7 @@ std::string describe() {
         static_cast<unsigned long long>(sStats.replacedSameItem),
         static_cast<unsigned long long>(sStats.replacedSwap),
         static_cast<unsigned long long>(sStats.denied),
+        gTransactionInstalled ? "开" : "关",
         static_cast<unsigned long long>(sStats.accounted),
         static_cast<unsigned long long>(sStats.accountMissing),
         filled

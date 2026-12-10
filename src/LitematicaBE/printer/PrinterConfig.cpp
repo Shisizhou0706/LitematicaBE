@@ -31,7 +31,6 @@ Json toJson(Options const& o) {
         {"consumeInSurvival",     o.consumeInSurvival    },
         {"onlyAir",               o.onlyAir              },
         {"layerLimited",          o.layerLimited         },
-        {"skipMultiblock",        o.skipMultiblock       },
         {"skipFluids",            o.skipFluids           },
         {"skipPlayerCells",       o.skipPlayerCells      },
         {"respectPlayerBreaks",   o.respectPlayerBreaks  },
@@ -90,7 +89,6 @@ bool loadOptionsFile(Options& out, std::string& error) {
         options.consumeInSurvival     = config.value("consumeInSurvival", options.consumeInSurvival);
         options.onlyAir               = config.value("onlyAir", options.onlyAir);
         options.layerLimited          = config.value("layerLimited", options.layerLimited);
-        options.skipMultiblock        = config.value("skipMultiblock", options.skipMultiblock);
         options.skipFluids            = config.value("skipFluids", options.skipFluids);
         options.skipPlayerCells       = config.value("skipPlayerCells", options.skipPlayerCells);
         options.respectPlayerBreaks   = config.value("respectPlayerBreaks", options.respectPlayerBreaks);

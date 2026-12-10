@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <span>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -16,6 +17,7 @@
 class CommandOutput;
 class Player;
 class Block;
+class BlockSource;
 
 namespace litematicabe::printer {
 struct SessionAccess;
@@ -47,7 +49,7 @@ public:
         return showLayers(output, player, layer, layer);
     }
 
-    // 无玩家时只缓存编码结果。
+    // 无玩家时只准备待显示的方块批次。
     std::size_t prepareLayers(::CommandOutput& output, std::int32_t from, std::int32_t to);
 
     std::size_t clear(::CommandOutput& output, ::Player& player) { return clear(output, &player); }
@@ -127,18 +129,10 @@ public:
     [[nodiscard]] bool
     targetCell(std::int32_t x, std::int32_t y, std::int32_t z, ::Block const*& out) const;
 
-    // 已填充的格跳过虚影发送，避免客户端外观与服务端碰撞不一致。
-
+    // 记录放置进度，供打印机和放置后的显示补偿使用。
     void markFilled(std::int32_t x, std::int32_t y, std::int32_t z);
     [[nodiscard]] bool isFilled(std::int32_t x, std::int32_t y, std::int32_t z) const;
     [[nodiscard]] std::size_t filledCount() const noexcept { return mFilledCells.size(); }
-
-    std::size_t correctFilledFor(::Player& player);
-
-    std::size_t repaintSubchunkFor(::Player& player, std::int32_t x, std::int32_t y, std::int32_t z);
-
-    // 预编码包可能盖住已填充的真方块，发完后须恢复真方块并补发相邻虚影。
-    void afterGhostPush(::Player& player);
 
     // 返回零表示坐标未命中或状态解析失败。
     [[nodiscard]] std::uint32_t ghostRuntimeIdAt(std::int32_t x, std::int32_t y, std::int32_t z) const;
@@ -163,7 +157,7 @@ public:
     struct MirrorInfo {
         std::size_t viewers{};
         std::size_t blocksPerViewer{};
-        std::size_t cachedPackets{};
+        std::size_t displayBatches{};
     };
 
     [[nodiscard]] MirrorInfo mirror() const;
@@ -186,12 +180,17 @@ private:
     };
 
     [[nodiscard]] Entry const* findCell(std::int32_t x, std::int32_t y, std::int32_t z) const;
+    [[nodiscard]] ::Block const* assistTargetBlock(Entry const& entry) const;
 
     static std::uint64_t packKey(std::int32_t x, std::int32_t y, std::int32_t z) noexcept;
     static void
     unpackKey(std::uint64_t key, std::int32_t& x, std::int32_t& y, std::int32_t& z) noexcept;
 
+    std::size_t correctFilledFor(::Player& player);
+    void correctAfterPlacement(::Player& player);
     std::size_t repaintSubchunkKeyFor(::Player& player, std::uint64_t subKey);
+    [[nodiscard]] std::vector<HoloBlockChange>
+    ghostChanges(::BlockSource& source, std::span<std::uint32_t const> indices) const;
 
     void repaintOne(std::int32_t x, std::int32_t y, std::int32_t z);
     void sendRepaint(std::int32_t x, std::int32_t y, std::int32_t z);
@@ -200,10 +199,8 @@ private:
     [[nodiscard]] bool acceptsViewer(::Player& player) const;
     [[nodiscard]] bool isShownY(std::int32_t y) const noexcept;
     [[nodiscard]] std::vector<EncodedPacket> encodeRestoration(::Player& player) const;
-    void recordViewer(std::string const& name);
-    std::size_t publishLayers(std::vector<EncodedPacket> const& packets, std::size_t& players);
-    bool encodeLayers(::CommandOutput& output, LayerRange range,
-                      std::vector<std::size_t>& indices, std::vector<EncodedPacket>& packets) const;
+    std::size_t sendLayersTo(::Player& player);
+    bool setDisplayLayers(::CommandOutput& output, ::Player* player, LayerRange range);
 
     std::uint32_t               mId{};
     std::int32_t                mDimension{};
@@ -215,9 +212,10 @@ private:
     std::string                 mFile;
     std::vector<Entry>          mBlocks;
     std::unordered_map<std::uint64_t, std::uint32_t> mIndex;
-    std::vector<std::size_t>    mShownIndices;
-    std::vector<EncodedPacket>  mShownPackets;
-    std::unordered_map<std::string, std::unordered_set<std::uint64_t>> mViewers;
+    std::vector<std::uint32_t>   mShownIndices;
+    // 每个批次属于同一子区块，保存其在 mShownIndices 中的结束下标。
+    std::vector<std::size_t>     mShownBatchEnds;
+    std::unordered_set<std::string> mViewers;
 
     // 保存已填充格在 mBlocks 中的下标。旋转或卸载时清空。
     std::unordered_set<std::uint32_t> mFilledCells;

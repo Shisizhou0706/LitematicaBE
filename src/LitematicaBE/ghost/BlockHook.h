@@ -22,8 +22,11 @@ using SetBlockFilter = SetBlockVerdict (*)(
     ::Block const*&
 );
 
+// 只在替换方块成功写入后回调，参数分别为原请求和替换方块。
+using BlockReplacementObserver = void (*)(::BlockPos const&, ::Block const&, ::Block const&);
+
 // 传入 nullptr 清除过滤器。
-void setBlockFilter(SetBlockFilter fn);
+void setBlockFilter(SetBlockFilter fn, BlockReplacementObserver observer = nullptr);
 [[nodiscard]] SetBlockFilter blockFilter();
 
 // 服务端缺少方块变化事件，改由 BlockSource 钩子接收。

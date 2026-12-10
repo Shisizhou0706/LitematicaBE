@@ -26,31 +26,31 @@
       "minecraft:geometry": "geometry.lit_fixed_sandstone_stairs_up",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_sandstone_normal",
+          "texture": "ghost_sandstone_normal_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
         },
         "north": {
-          "texture": "ghost_sandstone_normal",
+          "texture": "ghost_sandstone_normal_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
         },
         "south": {
-          "texture": "ghost_sandstone_normal",
+          "texture": "ghost_sandstone_normal_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
         },
         "east": {
-          "texture": "ghost_sandstone_normal",
+          "texture": "ghost_sandstone_normal_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
         },
         "west": {
-          "texture": "ghost_sandstone_normal",
+          "texture": "ghost_sandstone_normal_model_outline",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

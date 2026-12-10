@@ -5,7 +5,7 @@
   <p>The best solution for one-stop projection integration of the Minecraft Bedrock Server.</p>
 
   <p>
-    <img src="https://img.shields.io/badge/release-v26.60.1-4c8bf5?style=flat-square" alt="LitematicaBE v26.60.1">
+    <img src="https://img.shields.io/badge/release-v26.60.2-4c8bf5?style=flat-square" alt="LitematicaBE v26.60.2">
     <img src="https://img.shields.io/badge/Minecraft%20Bedrock-1.26.60-62b47a?style=flat-square" alt="Minecraft Bedrock 1.26.60">
     <img src="https://img.shields.io/badge/LeviLamina-26.60-7b68ee?style=flat-square" alt="LeviLamina 26.60">
     <img src="https://img.shields.io/badge/HologramLib-26.60.8-ffb300?style=flat-square" alt="HologramLib 26.60.8">
@@ -52,7 +52,7 @@ LitematicaBE 是一个面向基岩版（BDS + LeviLamina）服务端的投影集
 2. **服务端**：在 BDS 根目录执行：
 
     ```shell
-    lip install github.com/copper-lamp/LitematicaBE
+    lip install github.com/Shisizhou0706/LitematicaBE
     ```
 
     lip 只将插件安装到 `mods/LitematicaBE/`。行为包（BP）和资源包（RP）已内嵌在插件 DLL 中。
@@ -67,10 +67,14 @@ LitematicaBE 是一个面向基岩版（BDS + LeviLamina）服务端的投影集
 指定版本安装（推荐锁定版本）：
 
 ```shell
-lip install github.com/copper-lamp/LitematicaBE@26.60.1
+lip install github.com/Shisizhou0706/LitematicaBE@26.60.2
 ```
 
-升级用 `lip update github.com/copper-lamp/LitematicaBE`。
+已从当前仓库安装的用户可运行 `lip update github.com/Shisizhou0706/LitematicaBE` 升级。
+
+手动下载：在 [v26.60.2 Release](https://github.com/Shisizhou0706/LitematicaBE/releases/tag/v26.60.2) 中选择 Windows x64 服务端附件 `LitematicaBE-26.60.2-server-win-x64.zip`。
+
+> 如果此前使用 lip 从旧团队仓库或 `LitematicaBE-beta` 安装，`lip update` 不会自动切换仓库。请先停服并备份配置和投影文件，再卸载旧包、按上面的命令安装新包。
 
 ## 兼容性
 
@@ -326,8 +330,8 @@ A：检查 HologramLib 是否安装且版本与当前服务端版本匹配；是
 欢迎提交 Issue 与 Pull Request。
 QQ 群：861900673
 GitHub 仓库：
-- <https://github.com/copper-lamp/LitematicaBE> （团队仓库，发布正式版）
-- <https://github.com/Shisizhou0706/LitematicaBE> （开发仓库，呈现最新代码）
+- <https://github.com/Shisizhou0706/LitematicaBE>（当前维护仓库：源码、版本发布与问题反馈）
+- <https://github.com/copper-lamp/LitematicaBE>（原团队仓库，供查阅历史版本）
 
 ## 致谢
 

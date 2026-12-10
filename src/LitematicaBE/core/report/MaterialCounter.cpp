@@ -155,7 +155,16 @@ ParsedState parseStateText(std::string const& stateText) {
     ParsedState parsed;
 
     auto const open = stateText.find('[');
-    parsed.name     = trim(stripNamespace(open == std::string::npos ? stateText : stateText.substr(0, open)));
+    parsed.name     = stripNamespace(trim(stateText.substr(0, open)));
+
+    if (parsed.name == "flowing_water" || parsed.name == "flowing_lava") {
+        // 基岩版的流体更新用 flowing_* ID。只有明确的零深度才归入源头。
+        parsed.name.erase(0, std::string_view{"flowing_"}.size());
+        parsed.countsAsMaterial = false;
+    } else if (parsed.name == "water_cauldron" || parsed.name == "lava_cauldron") {
+        parsed.name = "cauldron";
+    }
+    bool const fluid = parsed.name == "water" || parsed.name == "lava";
 
     if (open == std::string::npos) {
         return parsed;
@@ -179,6 +188,9 @@ ParsedState parseStateText(std::string const& stateText) {
         if (equals != std::string::npos) {
             auto const key   = toLowerAscii(stripNamespace(unquote(trim(pair.substr(0, equals)))));
             auto const value = unquote(trim(pair.substr(equals + 1)));
+            if (fluid && (key == "level" || key == "liquid_depth")) {
+                parsed.countsAsMaterial = value == "0";
+            }
             for (std::size_t i = 0; i < std::size(kKeys); ++i) {
                 if (key == kKeys[i] && found[i].empty()) {
                     found[i] = materialVariantLabel(key, value);
@@ -206,7 +218,8 @@ MaterialReport countMaterials(
     std::vector<std::uint32_t> const& blockPaletteIds,
     std::vector<bool> const*          palettePlaceable
 ) {
-    constexpr std::size_t kNoIndex = static_cast<std::size_t>(-1);
+    constexpr std::size_t kNoIndex      = static_cast<std::size_t>(-1);
+    constexpr std::size_t kIgnoredIndex = kNoIndex - 1;
 
     MaterialReport report;
     report.items.reserve(64);
@@ -227,6 +240,10 @@ MaterialReport countMaterials(
         std::size_t slot = slotOf[id];
         if (slot == kNoIndex) {
             auto const parsed = parseStateText(paletteStates[id]);
+            if (!parsed.countsAsMaterial) {
+                slotOf[id] = kIgnoredIndex;
+                continue;
+            }
 
             std::string key = parsed.name;
             key.push_back('\x1f'); // 分隔符：方块名与变体里都不会出现这个字节
@@ -242,6 +259,9 @@ MaterialReport countMaterials(
             }
             slotOf[id] = slot;
         }
+        if (slot == kIgnoredIndex) {
+            continue;
+        }
 
         auto& item = report.items[slot];
         ++item.count;
@@ -254,7 +274,7 @@ MaterialReport countMaterials(
     }
 
     for (auto const slot : slotOf) {
-        if (slot != kNoIndex) {
+        if (slot != kNoIndex && slot != kIgnoredIndex) {
             ++report.distinctStates;
         }
     }

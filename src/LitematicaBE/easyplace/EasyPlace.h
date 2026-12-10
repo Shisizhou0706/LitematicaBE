@@ -15,7 +15,7 @@ class BlockPos;
 namespace litematicabe::easyplace {
 
 // 轻松放置由 Item::useOn 提供玩家上下文，在 setBlock 前改写目标。
-// 物品扣除差异在下一刻按净额修正。
+// 物品扣除差异在原版物品使用事务返回时按净额修正。
 
 bool install();
 void uninstall();
@@ -59,7 +59,6 @@ struct Stats {
     std::uint64_t denied{};           // 背包没有目标物品，拒绝放置
     std::uint64_t accounted{};        // 完成净额修正的次数
     std::uint64_t accountMissing{};   // 修正时目标物品不足（不守恒，已计数）
-    std::uint64_t accountDropped{};   // 修正时玩家已下线
 };
 
 [[nodiscard]] Stats stats();
