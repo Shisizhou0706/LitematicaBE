@@ -1,7 +1,5 @@
 #include "LitematicaBE/ghost/SurfaceCull.h"
 
-#include "LitematicaBE/core/schematic/OcclusionTable.h"
-
 #include <cstdint>
 #include <unordered_map>
 #include <vector>
@@ -31,7 +29,7 @@ constexpr std::int32_t kOffsets[6][3] = {
 
 } // namespace
 
-CullStats cullInterior(std::vector<PendingBlock>& blocks) {
+CullStats cullInterior(std::vector<PendingBlock>& blocks, bool keepForPlacement) {
     CullStats stats;
     stats.input = blocks.size();
     if (blocks.size() < 7) {
@@ -46,11 +44,10 @@ CullStats cullInterior(std::vector<PendingBlock>& blocks) {
         index.emplace(packKey(blocks[i].x, blocks[i].y, blocks[i].z), i);
     }
 
-    auto& occlusion = core::schematic::OcclusionTable::getInstance();
-
     std::vector<bool> drop(blocks.size(), false);
     for (std::size_t i = 0; i < blocks.size(); ++i) {
         auto const& block = blocks[i];
+        if (block.hidden) continue;
 
         int hiddenFaces = 0;
         for (auto const& offset : kOffsets) {
@@ -59,7 +56,7 @@ CullStats cullInterior(std::vector<PendingBlock>& blocks) {
             if (it == index.end()) {
                 break; // 邻居是空气：这个面一定可见
             }
-            if (!occlusion.occludes(blocks[it->second].javaName)) {
+            if (!blocks[it->second].occludes) {
                 break; // 邻居不遮挡（楼梯/玻璃/半砖…）：面可见
             }
             ++hiddenFaces;
@@ -67,6 +64,16 @@ CullStats cullInterior(std::vector<PendingBlock>& blocks) {
         if (hiddenFaces == 6) {
             drop[i] = true;
         }
+    }
+
+    if (keepForPlacement) {
+        for (std::size_t i = 0; i < blocks.size(); ++i) {
+            if (!drop[i]) continue;
+            blocks[i].hidden = true;
+            ++stats.removed;
+        }
+        stats.kept = stats.input - stats.removed;
+        return stats;
     }
 
     std::size_t write = 0;

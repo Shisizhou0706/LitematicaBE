@@ -20,7 +20,6 @@ constexpr char kEncodeSubchunkBlocks[]   = "holo_core_encode_update_subchunk_blo
 constexpr char kPacketIdSubchunkBlocks[] = "holo_core_packet_id_update_subchunk_blocks";
 constexpr char kHoloFree[]               = "holo_free";
 
-// 尝试从指定模块解析三个符号；成功时填充 api 并返回模块名，否则返回 nullptr。
 char const* tryResolve(HMODULE module, BatchApi& api) {
     if (module == nullptr) {
         return nullptr;
@@ -69,7 +68,6 @@ void HologramFacade::resolveBatchApi() {
     mBatchApi = {};
     mEncoderModule = "none";
 
-    // 1. 前置模块自身的导出表（若 HologramLib 把编码器一并导出）。
     if (::GetModuleHandleW(kHologramLibModule) != nullptr) {
         if (tryResolve(::GetModuleHandleW(kHologramLibModule), mBatchApi) != nullptr) {
             mEncoderModule = "HologramLib.dll";
@@ -77,7 +75,6 @@ void HologramFacade::resolveBatchApi() {
         }
     }
 
-    // 2. 进程内已加载的 holo_core.dll。
     if (auto module = ::GetModuleHandleW(kHoloCoreModule); module != nullptr) {
         if (tryResolve(module, mBatchApi) != nullptr) {
             mEncoderModule = "holo_core.dll";
@@ -85,7 +82,6 @@ void HologramFacade::resolveBatchApi() {
         }
     }
 
-    // 3~5. 按目录顺序尝试加载。
     std::filesystem::path modDir;
     if (auto nativeMod = ::ll::mod::NativeMod::current()) {
         modDir = nativeMod->getModDir();
@@ -108,7 +104,6 @@ void HologramFacade::resolveBatchApi() {
         }
     }
 
-    // 6. 交给系统搜索路径。
     if (auto module = ::LoadLibraryW(kHoloCoreModule); module != nullptr) {
         if (tryResolve(module, mBatchApi) != nullptr) {
             mEncoderModule = "holo_core.dll";
@@ -129,7 +124,7 @@ DisplayPath HologramFacade::probe() {
         return mPath;
     }
 
-    // 前置是独立插件：DLL 不在位时，链接进来的导出无法解析，逐格通道也不可用。
+    // 缺少前置 DLL 时，逐格发送也不可用。
     if (::GetModuleHandleW(kHologramLibModule) == nullptr) {
         mPath = DisplayPath::None;
         return mPath;

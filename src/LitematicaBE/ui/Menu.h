@@ -8,10 +8,7 @@ class Player;
 
 namespace litematicabe::ui {
 
-// 唤出主面板（手持木剑 + 左键）。
-//
-// 每次唤出都重新 `sendTo`：SimpleForm 点按钮后客户端会**立即关闭**表单，
-// 所以「原地刷新」在这套交互里不成立 —— 每一页都是一次新的 `sendTo`。
+// 客户端点击后会关闭表单，每页都要重新发送。
 void summon(::Player& player);
 
 // 打开 / 重绘指定页。

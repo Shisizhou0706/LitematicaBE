@@ -5,10 +5,46 @@
       "identifier": "lit:g_chorus_plant",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:north": [
+          false,
+          true
+        ],
+        "lit:south": [
+          false,
+          true
+        ],
+        "lit:east": [
+          false,
+          true
+        ],
+        "lit:west": [
+          false,
+          true
+        ],
+        "lit:up": [
+          false,
+          true
+        ],
+        "lit:down": [
+          false,
+          true
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_round2_chorus_plant",
+        "bone_visibility": {
+          "north": "q.block_state('lit:north') == true",
+          "south": "q.block_state('lit:south') == true",
+          "east": "q.block_state('lit:east') == true",
+          "west": "q.block_state('lit:west') == true",
+          "up": "q.block_state('lit:up') == true",
+          "down": "q.block_state('lit:down') == true"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
           "texture": "ghost_chorus_plant",

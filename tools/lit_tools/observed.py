@@ -1,0 +1,86 @@
+# -*- coding: utf-8 -*-
+"""把 mcstructure 调色板汇总为映射回归观测集。"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+from . import paths
+
+try:  # .mcstructure 最小解析库在工具链里的正式位置
+    from . import mcstructure_min as mcstructure
+except ImportError:  # 兼容 _mcstructure_probe 下的同名实现
+    mcstructure = None
+
+
+def load_parser():
+    if mcstructure is not None:
+        return mcstructure
+    for extra in (paths.repo_root().parent / "_mcstructure_probe",):
+        if (extra / "mcstructure_min.py").exists():
+            sys.path.insert(0, str(extra))
+            import mcstructure_min as parser  # type: ignore
+
+            return parser
+    raise FileNotFoundError("找不到 mcstructure_min.py（tools/lit_tools 或 _mcstructure_probe）")
+
+
+def collect(root: Path) -> dict:
+    parser = load_parser()
+    files = sorted(root.rglob("*.mcstructure")) if root.is_dir() else [root]
+    combos: Counter = Counter()
+    ok: list[str] = []
+    skipped: list[str] = []
+    for path in files:
+        try:
+            parsed = parser.load(str(path))
+        except Exception as exc:  # 坏文件跳过，不中断
+            skipped.append(f"{path.name}: {exc}")
+            continue
+        ok.append(path.name)
+        palette = parsed["palette"]
+        for layer in parsed["layers"]:
+            for index in layer:
+                if 0 <= index < len(palette):
+                    entry = palette[index]
+                    states = tuple(sorted((k, str(v)) for k, v in entry["states"].items()))
+                    combos[(entry["name"], states)] += 1
+    return {
+        "schema": 1,
+        "files": ok,
+        "skipped": skipped,
+        "combos": [[name, dict(states), count] for (name, states), count in sorted(combos.items())],
+    }
+
+
+def write(root: Path, out: Path | None = None) -> Path:
+    data = collect(root)
+    dest = out or (paths.data_dir() / "source" / "mcstructure_observed.json")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    skipped = data["skipped"]
+    if not skipped:
+        del data["skipped"]
+    dest.write_text(json.dumps(data, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+    print(f"[ok] {dest}")
+    names = {name for name, _, _ in data["combos"]}
+    print(f"     文件 {len(data['files'])}｜唯一名 {len(names)}｜唯一组合 {len(data['combos'])}")
+    for item in skipped[:5]:
+        print(f"[!] 跳过 {item}", file=sys.stderr)
+    return dest
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="lit_tools observed", description="固化 .mcstructure 观测集")
+    parser.add_argument("--dir", required=True, help="样本目录（递归）或单个 .mcstructure")
+    parser.add_argument("--out", default=None, help="输出路径（默认 resources/data/source/mcstructure_observed.json）")
+    args = parser.parse_args(argv)
+    write(Path(args.dir), Path(args.out) if args.out else None)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

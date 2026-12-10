@@ -5,13 +5,47 @@
       "identifier": "lit:g_tripwire",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:suspended": [
+          false,
+          true
+        ],
+        "lit:north": [
+          false,
+          true
+        ],
+        "lit:south": [
+          false,
+          true
+        ],
+        "lit:east": [
+          false,
+          true
+        ],
+        "lit:west": [
+          false,
+          true
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_round2_tripwire",
+        "bone_visibility": {
+          "north_low": "(q.block_state('lit:north') == true || (q.block_state('lit:north') == false && q.block_state('lit:south') == false && q.block_state('lit:east') == false && q.block_state('lit:west') == false)) && q.block_state('lit:suspended') == false",
+          "north_high": "(q.block_state('lit:north') == true || (q.block_state('lit:north') == false && q.block_state('lit:south') == false && q.block_state('lit:east') == false && q.block_state('lit:west') == false)) && q.block_state('lit:suspended') == true",
+          "south_low": "(q.block_state('lit:south') == true || (q.block_state('lit:north') == false && q.block_state('lit:south') == false && q.block_state('lit:east') == false && q.block_state('lit:west') == false)) && q.block_state('lit:suspended') == false",
+          "south_high": "(q.block_state('lit:south') == true || (q.block_state('lit:north') == false && q.block_state('lit:south') == false && q.block_state('lit:east') == false && q.block_state('lit:west') == false)) && q.block_state('lit:suspended') == true",
+          "east_low": "(q.block_state('lit:east') == true) && q.block_state('lit:suspended') == false",
+          "east_high": "(q.block_state('lit:east') == true) && q.block_state('lit:suspended') == true",
+          "west_low": "(q.block_state('lit:west') == true) && q.block_state('lit:suspended') == false",
+          "west_high": "(q.block_state('lit:west') == true) && q.block_state('lit:suspended') == true"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_tripwire",
+          "texture": "ghost_trip_wire",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

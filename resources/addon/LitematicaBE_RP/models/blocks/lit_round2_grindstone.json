@@ -1,0 +1,431 @@
+{
+  "format_version": "1.19.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.lit_round2_grindstone",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                0,
+                -2
+              ],
+              "size": [
+                2,
+                7,
+                4
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    9
+                  ],
+                  "uv_size": [
+                    2,
+                    7
+                  ],
+                  "material_instance": "grindstone_leg"
+                },
+                "south": {
+                  "uv": [
+                    12,
+                    9
+                  ],
+                  "uv_size": [
+                    2,
+                    7
+                  ],
+                  "material_instance": "grindstone_leg"
+                },
+                "east": {
+                  "uv": [
+                    6,
+                    9
+                  ],
+                  "uv_size": [
+                    4,
+                    7
+                  ],
+                  "material_instance": "grindstone_leg"
+                },
+                "west": {
+                  "uv": [
+                    6,
+                    9
+                  ],
+                  "uv_size": [
+                    4,
+                    7
+                  ],
+                  "material_instance": "grindstone_leg"
+                },
+                "up": {
+                  "uv": [
+                    2,
+                    6
+                  ],
+                  "uv_size": [
+                    2,
+                    4
+                  ],
+                  "material_instance": "grindstone_leg"
+                },
+                "down": {
+                  "uv": [
+                    2,
+                    6
+                  ],
+                  "uv_size": [
+                    2,
+                    4
+                  ],
+                  "material_instance": "grindstone_leg"
+                }
+              }
+            },
+            {
+              "origin": [
+                4,
+                0,
+                -2
+              ],
+              "size": [
+                2,
+                7,
+                4
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    12,
+                    9
+                  ],
+                  "uv_size": [
+                    2,
+                    7
+                  ],
+                  "material_instance": "grindstone_leg"
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    9
+                  ],
+                  "uv_size": [
+                    2,
+                    7
+                  ],
+                  "material_instance": "grindstone_leg"
+                },
+                "east": {
+                  "uv": [
+                    6,
+                    9
+                  ],
+                  "uv_size": [
+                    4,
+                    7
+                  ],
+                  "material_instance": "grindstone_leg"
+                },
+                "west": {
+                  "uv": [
+                    6,
+                    9
+                  ],
+                  "uv_size": [
+                    4,
+                    7
+                  ],
+                  "material_instance": "grindstone_leg"
+                },
+                "up": {
+                  "uv": [
+                    12,
+                    6
+                  ],
+                  "uv_size": [
+                    2,
+                    4
+                  ],
+                  "material_instance": "grindstone_leg"
+                },
+                "down": {
+                  "uv": [
+                    12,
+                    6
+                  ],
+                  "uv_size": [
+                    2,
+                    4
+                  ],
+                  "material_instance": "grindstone_leg"
+                }
+              }
+            },
+            {
+              "origin": [
+                -6,
+                7,
+                -3
+              ],
+              "size": [
+                2,
+                6,
+                6
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    6
+                  ],
+                  "material_instance": "grindstone_pivot"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    6
+                  ],
+                  "material_instance": "grindstone_pivot"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "grindstone_pivot"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "grindstone_pivot"
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    6
+                  ],
+                  "material_instance": "grindstone_pivot"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    6
+                  ],
+                  "material_instance": "grindstone_pivot"
+                }
+              }
+            },
+            {
+              "origin": [
+                4,
+                7,
+                -3
+              ],
+              "size": [
+                2,
+                6,
+                6
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    6
+                  ],
+                  "material_instance": "grindstone_pivot"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    6
+                  ],
+                  "material_instance": "grindstone_pivot"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "grindstone_pivot"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    6
+                  ],
+                  "material_instance": "grindstone_pivot"
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    6
+                  ],
+                  "material_instance": "grindstone_pivot"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    2,
+                    6
+                  ],
+                  "material_instance": "grindstone_pivot"
+                }
+              }
+            },
+            {
+              "origin": [
+                -4,
+                4,
+                -6
+              ],
+              "size": [
+                8,
+                12,
+                12
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    12
+                  ],
+                  "material_instance": "grindstone_round"
+                },
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    12
+                  ],
+                  "material_instance": "grindstone_round"
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    12
+                  ],
+                  "material_instance": "grindstone_side"
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    12,
+                    12
+                  ],
+                  "material_instance": "grindstone_side"
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    12
+                  ],
+                  "material_instance": "grindstone_round"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    8,
+                    12
+                  ],
+                  "material_instance": "grindstone_round"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

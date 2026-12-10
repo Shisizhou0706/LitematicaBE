@@ -5,13 +5,37 @@
       "identifier": "lit:g_sea_pickle",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:count": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "lit:dead": [
+          false,
+          true
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_round2_sea_pickle",
+        "bone_visibility": {
+          "layer_0": "q.block_state('lit:count') == 0",
+          "layer_0_tips": "q.block_state('lit:count') == 0 && q.block_state('lit:dead') == false",
+          "layer_1": "q.block_state('lit:count') == 1",
+          "layer_1_tips": "q.block_state('lit:count') == 1 && q.block_state('lit:dead') == false",
+          "layer_2": "q.block_state('lit:count') == 2",
+          "layer_2_tips": "q.block_state('lit:count') == 2 && q.block_state('lit:dead') == false",
+          "layer_3": "q.block_state('lit:count') == 3",
+          "layer_3_tips": "q.block_state('lit:count') == 3 && q.block_state('lit:dead') == false"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_sea_pickle",
+          "texture": "ghost_round2_sea_pickle",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

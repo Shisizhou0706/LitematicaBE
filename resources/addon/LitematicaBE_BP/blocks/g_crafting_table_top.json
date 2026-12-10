@@ -11,7 +11,43 @@
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
+          "texture": "ghost_crafting_table_front",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "north": {
+          "texture": "ghost_crafting_table_front",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "south": {
+          "texture": "ghost_crafting_table_front",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "east": {
+          "texture": "ghost_crafting_table_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "west": {
+          "texture": "ghost_crafting_table_side",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "up": {
           "texture": "ghost_crafting_table_top",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "down": {
+          "texture": "ghost_planks_oak",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

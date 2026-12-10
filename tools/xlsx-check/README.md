@@ -1,7 +1,6 @@
 # xlsx-check — 材料清单导出的离线回归
 
-`core/report/XlsxWriter`（OOXML + zip）与 `core/report/MaterialCounter`（调色板 → 材料聚合）都不依赖
-LeviLamina/BDS 头文件，所以能脱离游戏编成一个小 exe 跑。
+`lit_xlsx_check` 离线运行 `XlsxWriter` 和 `MaterialCounter`。读取真实投影时使用[共享蓝图读取库](../offline-schematic.lua)。
 
 xlsx 的失败方式是「玩家双击说文件已损坏，日志里什么都没有」：zip 结构、`[Content_Types].xml`、
 关系表、`cellXfs` 索引、inlineStr 转义、百分比数字格式，任何一处写错都是这个结果。
@@ -9,11 +8,13 @@ xlsx 的失败方式是「玩家双击说文件已损坏，日志里什么都没
 
 ## 跑法
 
-```bash
+从仓库根目录执行。运行 `check.py` 的 Python 环境需要安装 `openpyxl`。
+
+```powershell
 cd tools/xlsx-check
 xmake f -P . -y -p windows -a x64 -m release
 xmake -P . -y
-python check.py            # 需要 openpyxl
+python -B check.py
 ```
 
 期望输出：
@@ -30,12 +31,12 @@ python check.py            # 需要 openpyxl
 
 还可以喂一份真实投影文件，跑完整链路（文件 → 调色板状态串 → 材料聚合 → xlsx）：
 
-```bash
-./build/windows/x64/release/lit_xlsx_check.exe build/material-sample.xlsx <某个.mcstructure|.litematic>
+```powershell
+./build/windows/x64/release/lit_xlsx_check.exe build/material-sample.xlsx 'C:/fixtures/sample.mcstructure'
 ```
 
 它会把统计结果的前 10 项打到 stdout，并在同目录再写一份 `material-real.xlsx`。
-这一步不经过映射表（不需要 BDS / `ghost_map.json`），验证的是「解析 → 拼状态串 → 聚合」三段。
+这一步验证文件解析、状态串转换和材料聚合。
 
 ## 覆盖什么
 

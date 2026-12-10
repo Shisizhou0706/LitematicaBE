@@ -1,0 +1,87 @@
+{
+  "namespace": "server_form",
+  "dynamic_label@settings_common.option_group_spaced_label": {
+    "$text": "#form_button_text",
+    "$text_bindings": [
+      {
+        "binding_name": "#form_button_text",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      }
+    ],
+    "controls": [
+      {
+        "text@settings_common.option_group_label": {
+          "bindings": [
+            {
+              "binding_name": "#form_button_text",
+              "binding_type": "collection",
+              "binding_collection_name": "form_buttons"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(not (('%.9s' * #form_button_text) = '§r§l§r'))",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "material_row@server_form.litematicabe_material_row": {}
+      }
+    ]
+  },
+  "litematicabe_material_row": {
+    "type": "panel",
+    "size": ["100%", "100%c + 4px"],
+    "bindings": [
+      {
+        "binding_name": "#form_button_text",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "(('%.9s' * #form_button_text) = '§r§l§r')",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "material_name@server_form.litematicabe_material_column": {
+          "$column_text": "(#form_button_text - ('%.43s' * #form_button_text))",
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "text_alignment": "left",
+          "max_size": ["53%", "default"]
+        }
+      },
+      {
+        "material_count@server_form.litematicabe_material_column": {
+          "$column_text": "(('%.41s' * #form_button_text) - '§r§l§r')",
+          "anchor_from": "top_right",
+          "anchor_to": "top_right",
+          "text_alignment": "right",
+          "max_size": ["45%", "default"]
+        }
+      }
+    ]
+  },
+  "litematicabe_material_column": {
+    "type": "label",
+    "color": "$main_header_text_color",
+    "text": "#text",
+    "bindings": [
+      {
+        "binding_name": "#form_button_text",
+        "binding_type": "collection",
+        "binding_collection_name": "form_buttons"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "$column_text",
+        "target_property_name": "#text"
+      }
+    ]
+  }
+}

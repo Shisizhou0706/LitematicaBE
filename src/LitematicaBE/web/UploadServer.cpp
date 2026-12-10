@@ -83,7 +83,7 @@ std::string urlDecode(std::string const& in) {
     return out;
 }
 
-// 从 `/upload?token=xxx` 里取 token。
+// 从 /upload?token=xxx 里取 token。
 std::string queryValue(std::string const& target, std::string const& key) {
     auto const qmark = target.find('?');
     if (qmark == std::string::npos) {
@@ -273,7 +273,7 @@ bool extractMultipart(
         return false;
     }
 
-    // 两种客户端两种写法：curl/浏览器是 filename="x.litematic"，.NET 的 HttpClient 是 filename=x.litematic（可能还带 filename*=utf-8''x.litematic），都要能认。
+    // 兼容带引号和不带引号的 filename 参数。
     auto const headers = body.substr(headerStart, headerEnd - headerStart);
     auto       nameStart = std::string::npos;
     bool       quoted    = false;
@@ -493,12 +493,13 @@ void UploadServer::stop() {
         return;
     }
     mStop = true;
+    // select has a bounded timeout. Join before closing its listening socket.
+    if (mThread.joinable()) {
+        mThread.join();
+    }
     if (mListen != static_cast<std::uintptr_t>(~0ull)) {
         ::closesocket(static_cast<SOCKET>(mListen));
         mListen = static_cast<std::uintptr_t>(~0ull);
-    }
-    if (mThread.joinable()) {
-        mThread.join();
     }
     ::WSACleanup();
 }
@@ -514,7 +515,7 @@ void UploadServer::serve() {
         timeout.tv_usec = 200 * 1000;
 
         auto const ready = ::select(0, &readSet, nullptr, nullptr, &timeout);
-        if (ready <= 0) {
+        if (mStop.load() || ready <= 0) {
             continue;
         }
 
@@ -530,7 +531,7 @@ void UploadServer::serve() {
 void UploadServer::handleClient(std::uintptr_t clientPtr) {
     auto const client = static_cast<SOCKET>(clientPtr);
 
-    // 防御：任何连接（含浏览器预连接、中断的半途上传）都不允许无限期占住服务器线程。设置接收超时后，recv 超时返回错误，走 bad request 收尾，serve() 循环能继续 accept 下一个连接，避免一个坏连接卡死全部上传。
+    // 限制接收等待时间，避免空闲连接阻塞其他上传。
     {
         DWORD const rcvTimeoutMs = 30 * 1000;
         ::setsockopt(

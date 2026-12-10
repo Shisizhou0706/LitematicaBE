@@ -77,7 +77,6 @@ std::string stripKnownExtension(std::string name) {
     return name;
 }
 
-// 没给名字时自动起一个`sel_<yyyyMMdd-HHmmss>`（本地时间，纯 ASCII，不依赖选区坐标）。
 std::string autoSaveName() {
     auto const now = std::chrono::system_clock::now();
     auto const seconds = std::chrono::system_clock::to_time_t(now);
@@ -94,7 +93,6 @@ std::string autoSaveName() {
     return buffer;
 }
 
-// 状态串：`name[k=v,k=v]`（`PlaceResolve` 与 `LitematicFile` 用的是同一套写法）。
 std::string joinStateText(std::string const& name, mb::JavaStatePairs const& properties) {
     mb::StatePairs pairs;
     pairs.reserve(properties.size());
@@ -104,15 +102,9 @@ std::string joinStateText(std::string const& name, mb::JavaStatePairs const& pro
     return mb::buildStateText(name, pairs);
 }
 
-// 回读自检：把刚写出的文件解析回来，逐格和世界的方块比 `mSerializationIdHash`。
-// 这是本功能唯一能自己证明「导出确实对」的手段：状态提取一旦退化（类型丢了、朝向翻了、调色板错位），这一项会立刻掉下来，而不是等玩家在 Litematica 里发现。
-void verifyFile(
-    ::CommandOutput&             output,
-    ::BlockSource&               source,
-    selection::Box const&        box,
-    Format                       format,
-    std::filesystem::path const& file,
-    SaveResult&                  result
+void verifyJavaFile(
+    ::CommandOutput& output, ::BlockSource& source, selection::Box const& box,
+    std::filesystem::path const& file, SaveResult& result
 ) {
     auto& resolver = mb::PlaceResolve::getInstance();
     resolver.ensureLoaded();
@@ -125,7 +117,7 @@ void verifyFile(
 
     auto const compare = [&](std::int32_t wx, std::int32_t wy, std::int32_t wz, std::string const& stateText) {
         ++total;
-        auto const resolved = resolver.resolve(stateText, format == Format::Mcstructure);
+        auto const resolved = resolver.resolve(stateText, false);
         if (resolved.block == nullptr) {
             ++unresolved;
             if (firstBad.empty()) {
@@ -144,52 +136,30 @@ void verifyFile(
         }
     };
 
-    if (format == Format::Mcstructure) {
-        schematic::McstructureFile parsed;
-        auto const                error = schematic::readMcstructure(file, parsed);
-        if (!error.ok()) {
-            output.error("    回读自检：解析失败（{}）", error.message);
-            return;
-        }
-        schematic::forEachBlock(parsed, [&](schematic::BlockRef const& ref) {
-            mb::JavaStatePairs properties;
-            if (ref.properties != nullptr) {
-                properties = *ref.properties;
-            }
-            compare(
-                box.minX + parsed.origin[0] + ref.x,
-                box.minY + parsed.origin[1] + ref.y,
-                box.minZ + parsed.origin[2] + ref.z,
-                joinStateText(std::string{ref.name}, properties)
-            );
-            return true;
-        });
-    } else {
-        schematic::LitematicFile parsed;
-        auto const               error = schematic::readLitematic(file, parsed);
-        if (!error.ok()) {
-            output.error("    回读自检：解析失败（{}）", error.message);
-            return;
-        }
-        if (parsed.regions.empty()) {
-            output.error("    回读自检：文件里没有 Region");
-            return;
-        }
-        auto const& region = parsed.regions.front();
-        schematic::forEachBlock(region, [&](schematic::BlockRef const& ref) {
-            mb::JavaStatePairs properties;
-            if (ref.properties != nullptr) {
-                properties = *ref.properties;
-            }
-            compare(
-                box.minX + region.position[0] + ref.x,
-                box.minY + region.position[1] + ref.y,
-                box.minZ + region.position[2] + ref.z,
-                joinStateText(std::string{ref.name}, properties)
-            );
-            return true;
-        });
+    schematic::LitematicFile parsed;
+    auto const               error = schematic::readLitematic(file, parsed);
+    if (!error.ok()) {
+        output.error("    回读自检：解析失败（{}）", error.message);
+        return;
     }
+    if (parsed.regions.empty()) {
+        output.error("    回读自检：文件里没有 Region");
+        return;
+    }
+    auto const& region = parsed.regions.front();
+    schematic::forEachBlock(region, [&](schematic::BlockRef const& ref) {
+        mb::JavaStatePairs properties;
+        if (ref.properties != nullptr) {
+            properties = *ref.properties;
+        }
+        compare(
+            box.minX + region.position[0] + ref.x,
+            box.minY + region.position[1] + ref.y,
+            box.minZ + region.position[2] + ref.z,
+            joinStateText(std::string{ref.name}, properties)
+        );
+        return true;
+    });
 
     result.verifyChecked = total;
     result.verifyMatched = matched;
@@ -216,14 +186,50 @@ void verifyFile(
     }
 }
 
-// 扫描结果 → Java 口径（`.litematic` 用）。
+void verifyNativeFile(
+    ::CommandOutput& output, std::filesystem::path const& file, RegionScan const& scan,
+    schematic::McstructureWriteOptions const& options, SaveResult& result
+) {
+    schematic::McstructureFile parsed;
+    auto const read = schematic::readMcstructure(file, parsed);
+    auto const error = read.ok() ? schematic::verifyMcstructure(parsed, scan, options) : read.message;
+    result.verifyChecked = scan.grid.size();
+    result.verifyMatched = error.empty() ? result.verifyChecked : 0;
+    result.verifyFailed  = error.empty() ? 0 : 1; // 只报告第一个文件级差异
+    if (!error.empty()) {
+        output.error("    原生回读自检失败：{}", error);
+        return;
+    }
+    output.success("    原生回读自检：{} 格一致（附加层 {} 格，NBT 类型一致）", result.verifyMatched, scan.stats.liquidCells);
+}
+
+bool supportsJavaWaterlogging(std::string_view name) {
+    if (!name.starts_with("minecraft:")) return false;
+    name.remove_prefix(10);
+    static constexpr std::string_view families[]{
+        "_stairs", "_slab", "_trapdoor", "_wall", "_rail", "_fence", "_sign", "_pane",
+        "_fan", "_leaves", "_candle", "_copper_grate", "_coral", "_amethyst_bud",
+    };
+    static constexpr std::string_view blocks[]{
+        "amethyst_cluster", "barrier", "big_dripleaf", "big_dripleaf_stem", "calibrated_sculk_sensor",
+        "campfire", "candle", "chain", "chest", "conduit", "copper_grate", "decorated_pot", "ender_chest",
+        "glow_lichen", "hanging_roots", "heavy_core", "iron_bars", "ladder", "lantern", "light", "lightning_rod",
+        "mangrove_propagule", "mangrove_roots", "pointed_dripstone", "rail", "scaffolding", "sculk_sensor",
+        "sculk_shrieker", "sculk_vein", "sea_pickle", "small_dripleaf", "soul_campfire", "soul_lantern",
+        "trapped_chest",
+    };
+    return std::ranges::find(blocks, name) != std::end(blocks)
+        || std::ranges::any_of(families, [name](auto suffix) { return name.ends_with(suffix); });
+}
+
 schematic::JavaRegion toJavaRegion(RegionScan const& scan) {
     schematic::JavaRegion region;
     region.sizeX       = scan.sizeX;
     region.sizeY       = scan.sizeY;
     region.sizeZ       = scan.sizeZ;
     region.grid        = scan.grid;
-    region.totalBlocks = scan.stats.nonAir;
+    // Java 用 waterlogged 属性表示附加水层。
+    region.totalBlocks = static_cast<std::uint64_t>(std::ranges::count_if(scan.grid, [](auto i) { return i >= 0; }));
 
     auto& converter = mb::BedrockToJava::getInstance();
     converter.resetStats();
@@ -231,8 +237,7 @@ schematic::JavaRegion toJavaRegion(RegionScan const& scan) {
     region.palette.reserve(scan.palette.size());
     for (auto const& slot : scan.palette) {
         std::vector<mb::BedrockState> states;
-        states.reserve(slot.states.size());
-        for (auto const& state : slot.states) {
+        for (auto const& state : stateValues(slot)) {
             states.push_back(mb::BedrockState{state.key, state.value, state.tagType});
         }
         auto const java = converter.convert(slot.name, states);
@@ -241,6 +246,28 @@ schematic::JavaRegion toJavaRegion(RegionScan const& scan) {
         entry.name       = java.name;
         entry.properties = java.properties;
         region.palette.push_back(std::move(entry));
+    }
+    // 同一主层状态的干格和含水格需要不同的 Java 调色板项。
+    std::vector<std::int32_t> wetPalette(region.palette.size(), -1);
+    for (std::size_t i = 0; i < wetPalette.size(); ++i) {
+        auto& entry = region.palette[i];
+        if (!supportsJavaWaterlogging(entry.name)) continue;
+        std::erase_if(entry.properties, [](auto const& state) { return state.first == "waterlogged"; });
+        entry.properties.emplace_back("waterlogged", "false");
+        if (std::ranges::any_of(entry.properties, [](auto const& state) {
+                return state.first == "type" && state.second == "double";
+            })) continue;
+        auto wet = entry;
+        wet.properties.back().second = "true";
+        wetPalette[i] = static_cast<std::int32_t>(region.palette.size());
+        region.palette.push_back(std::move(wet));
+    }
+    for (std::size_t i = 0; i < scan.liquids.size(); ++i) {
+        auto const primary = region.grid[i];
+        auto const extra = scan.liquids[i];
+        if (primary < 0 || extra < 0 || wetPalette[primary] < 0) continue;
+        auto const& name = scan.palette[extra].name;
+        if (name == "minecraft:water" || name == "minecraft:flowing_water") region.grid[i] = wetPalette[primary];
     }
     return region;
 }
@@ -254,7 +281,7 @@ schematic::JavaRegion toJavaRegion(RegionScan const& scan) {
         return nullptr;
     }
 
-    // 控制台执行时借用一名在线玩家：优先挑与选区同维度的那位，没有再退回第一位。
+    // 控制台优先借用选区同维度的玩家。
     ::Player* context = player;
     if (context == nullptr) {
         level->forEachPlayer([&](::Player& candidate) {
@@ -273,31 +300,12 @@ schematic::JavaRegion toJavaRegion(RegionScan const& scan) {
         return &context->getDimensionBlockSource();
     }
 
-    // 控制台：靠 hook `BlockSource::` 捕获到的实例（世界一旦有玩家活动就会有）。
     if (auto* captured = ghost::capturedBlockSource(); captured != nullptr) {
         how = "运行时捕获的 BlockSource";
         return captured;
     }
 
-    // 控制台空服：维度表是唯一还活着的入口（`Level::getDimension` 在本服务端恒返回空，但 `DimensionManager::mDimensions` 是实打实的容器）。
-    {
-        ::Dimension* first    = nullptr;
-        ::Dimension* matching = nullptr;
-        level->getDimensionManager().forEachDimension([&](::Dimension& dimension) {
-            if (first == nullptr) {
-                first = &dimension;
-            }
-            if (static_cast<std::int32_t>(dimension.getDimensionId()) == dimid) {
-                matching = &dimension;
-                return false;
-            }
-            return true;
-        });
-        if (auto* chosen = matching != nullptr ? matching : first; chosen != nullptr) {
-            how = matching != nullptr ? "维度表（目标维度）" : "维度表（默认维度）";
-            return &chosen->getBlockSourceFromMainChunkSource();
-        }
-    }
+    // 空服时使用已加载区域。BDS 26.60 未导出 forEachDimension。
 
     auto& regions = *level->mRegions;
     for (auto* region : regions) {
@@ -345,11 +353,10 @@ std::string sanitizeName(std::string const& raw) {
 }
 
 std::filesystem::path targetPath(std::string const& name, Format format) {
-    auto nativeMod = ::ll::mod::NativeMod::current();
-    if (!nativeMod) {
-        return std::filesystem::path{name + extensionOf(format)};
-    }
-    return nativeMod->getModDir() / "schematics" / (name + extensionOf(format));
+    auto const file = util::fromUtf8(name + extensionOf(format));
+    auto const nativeMod = ::ll::mod::NativeMod::current();
+    if (file.empty() || !nativeMod) return file;
+    return nativeMod->getModDir() / "schematics" / file;
 }
 
 bool saveSelection(
@@ -392,12 +399,11 @@ bool saveSelection(
 
     auto name = sanitizeName(request.name);
     if (name.empty()) {
-        // 命令里没给名字（`/lit save stru`）：自动起名，别让整个操作失败。
         name = autoSaveName();
         output.success("§7没有给文件名，自动命名为 {}§r", name);
     }
 
-    // 选区记的是点选时的维度：玩家换维度后按「当前维度」读会静默导出一片错内容。
+    // 选区按点选时的维度保存，玩家之后可能换维度。
     if (player != nullptr) {
         auto const current = static_cast<std::int32_t>(player->getDimensionId());
         if (current != box.dimid) {
@@ -425,10 +431,14 @@ bool saveSelection(
         break;
     }
 
-    // 先查同名：overwrite=false 时一个都不写，绝不留下一份新一份旧的半成品。
+    // 禁止覆盖时先检查全部目标，避免只写出部分格式。
     std::error_code ec;
     for (auto const format : formats) {
         auto const path = targetPath(name, format);
+        if (path.empty()) {
+            output.error("文件名不是有效的 UTF-8，请换个名字后重试");
+            return false;
+        }
         if (!opts.overwrite && std::filesystem::exists(path, ec)) {
             output.error(
                 "§c同名文件已存在§r：{}　§7换个名字，或把 config/save.json 的 overwrite 改成 true§r",
@@ -450,6 +460,8 @@ bool saveSelection(
     RegionScan  scan;
     ScanOptions scanOptions;
     scanOptions.includeBlockEntities = opts.includeBlockEntities;
+    scanOptions.includeLiquidLayer = std::ranges::find(formats, Format::Litematic) != formats.end()
+                                  || (opts.writeLiquidLayer && std::ranges::find(formats, Format::Mcstructure) != formats.end());
     if (!scanRegion(*source, box, scanOptions, scan)) {
         output.error("§c扫描失败§r：{}", scan.stats.error);
         return false;
@@ -459,7 +471,7 @@ bool saveSelection(
     result.palette       = scan.palette.size();
     result.loadedChunks  = scan.stats.loadedChunks;
     result.failedChunks  = scan.stats.failedChunks;
-    result.stateFallback = scan.stats.stateFallback;
+    result.liquidCells  = scan.stats.liquidCells;
     result.entities      = scan.stats.entities;
 
     auto const scanMs = std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -481,11 +493,8 @@ bool saveSelection(
     if (result.failedChunks > 0) {
         output.success("    §e有 {} 个区块拉不起来，那一带可能是空洞§r", result.failedChunks);
     }
-    if (result.stateFallback > 0) {
-        output.success(
-            "    §e{} 种方块的状态只能按整型写§r（见 /lit savediag；必要时补 BedrockToJava 的族规则）",
-            result.stateFallback
-        );
+    if (result.liquidCells > 0) {
+        output.success("    原生附加层 {} 格已收录", result.liquidCells);
     }
     if (result.entities > 0) {
         output.success("    方块实体 {} 个已收录", result.entities);
@@ -499,11 +508,11 @@ bool saveSelection(
         std::size_t entityOut  = 0;
 
         bool ok = false;
+        schematic::McstructureWriteOptions nativeOptions;
+        nativeOptions.blockVersion     = opts.blockVersion;
+        nativeOptions.writeLiquidLayer = opts.writeLiquidLayer;
         if (format == Format::Mcstructure) {
-            schematic::McstructureWriteOptions writeOptions;
-            writeOptions.blockVersion     = opts.blockVersion;
-            writeOptions.writeLiquidLayer = opts.writeLiquidLayer;
-            ok = schematic::writeMcstructureFile(path, scan, writeOptions, error, &bytes, &paletteOut, &entityOut);
+            ok = schematic::writeMcstructureFile(path, scan, nativeOptions, error, &bytes, &paletteOut, &entityOut);
         } else {
             auto const region = toJavaRegion(scan);
 
@@ -548,7 +557,8 @@ bool saveSelection(
         }
 
         if (request.verify) {
-            verifyFile(output, *source, box, format, path, result);
+            if (format == Format::Mcstructure) verifyNativeFile(output, path, scan, nativeOptions, result);
+            else verifyJavaFile(output, *source, box, path, result);
         }
     }
 
@@ -576,24 +586,13 @@ void diagnoseBlock(::CommandOutput& output, ::Player* player, int x, int y, int 
     }
 
     auto const& block = source->getBlock(::BlockPos{x, y, z});
-    std::string name  = block.getTypeName();
-    if (name.find(':') == std::string::npos) {
-        name = "minecraft:" + name;
+    PaletteSlot slot;
+    if (!captureBlockState(block, slot)) {
+        output.error("无法完整读取 {} 的 mSerializationId", block.getTypeName());
+        return;
     }
-
-    std::vector<StateValue> states;
-    bool                    fallback = false;
-    probeBlockStates(block, states, fallback);
-
-    output.success(
-        "位置 ({}, {}, {})：{}　状态 {} 条{}",
-        x,
-        y,
-        z,
-        name,
-        states.size(),
-        fallback ? "（有类型兜底）" : ""
-    );
+    auto const states = stateValues(slot);
+    output.success("位置 ({}, {}, {})：{}　mSerializationId 状态 {} 条", x, y, z, slot.name, states.size());
     for (auto const& state : states) {
         output.success("    {} = {}  [类型 {}]", state.key, state.value, static_cast<int>(state.tagType));
     }
@@ -603,12 +602,11 @@ void diagnoseBlock(::CommandOutput& output, ::Player* player, int x, int y, int 
     for (auto const& state : states) {
         convertedStates.push_back(mb::BedrockState{state.key, state.value, state.tagType});
     }
-    auto const converted = mb::BedrockToJava::getInstance().convert(name, convertedStates);
+    auto const converted = mb::BedrockToJava::getInstance().convert(slot.name, convertedStates);
     output.success("→ Java：{}", joinStateText(converted.name, converted.properties));
 }
 
 bool runSelfTestFromEnv() {
-    // 用 Win32 读环境变量：`std::getenv` 在 /W4 + MSVC 下是弃用告警（项目把告警当错误看）。
     std::string raw;
     {
         wchar_t buffer[1024]{};
@@ -709,10 +707,9 @@ bool runSelfTestFromEnv() {
         );
     }
 
-    // 延迟 10 秒：世界刚起来时区块还没热，BlockSource 也可能没被 hook 捕获到。
+    // 延迟自检，给区块加载和 BlockSource 捕获留出时间。
     ::ll::thread::ServerThreadExecutor::getDefault().executeAfter(
         [box, request] {
-            // 结果先攒成文本，最后一次性落盘：中途抛异常也能看到走到哪一步。
             std::string log = "=== begin ===\n";
             auto        append = [&log](std::string text) {
                 log += text;
@@ -745,7 +742,7 @@ bool runSelfTestFromEnv() {
             append("palette=" + std::to_string(result.palette));
             append("bytes=" + std::to_string(result.bytes));
             append("entities=" + std::to_string(result.entities));
-            append("stateFallback=" + std::to_string(result.stateFallback));
+            append("liquidCells=" + std::to_string(result.liquidCells));
             append("loadedChunks=" + std::to_string(result.loadedChunks) + " failedChunks="
                    + std::to_string(result.failedChunks));
             append("verify=" + std::to_string(result.verifyMatched) + "/" + std::to_string(result.verifyChecked)

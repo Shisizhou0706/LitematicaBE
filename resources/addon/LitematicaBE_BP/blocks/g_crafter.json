@@ -1,0 +1,333 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lit:g_crafter",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "lit:dir": [
+          "north_up",
+          "east_up",
+          "south_up",
+          "west_up",
+          "up_north",
+          "up_east",
+          "up_south",
+          "up_west",
+          "down_north",
+          "down_east",
+          "down_south",
+          "down_west"
+        ],
+        "lit:triggered": [
+          false,
+          true
+        ],
+        "lit:crafting": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.lit_round2_crafter",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ghost_crafter_north",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "north": {
+          "texture": "ghost_crafter_north",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "south": {
+          "texture": "ghost_crafter_south",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "west": {
+          "texture": "ghost_crafter_west",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "east": {
+          "texture": "ghost_crafter_east",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "up": {
+          "texture": "ghost_crafter_top",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "down": {
+          "texture": "ghost_crafter_bottom",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:replaceable": {},
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#888888"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:dir') == 'north_up'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'east_up'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'south_up'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'west_up'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'up_north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              90,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'up_east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              90,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'up_south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              90,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'up_west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              90,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'down_north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              -90,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'down_east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              -90,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'down_south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              -90,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:dir') == 'down_west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              -90,
+              -90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:triggered') == true && q.block_state('lit:crafting') == false",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_crafter_north",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_crafter_north",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_crafter_south_triggered",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_crafter_west_triggered",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_crafter_east_triggered",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_crafter_top_triggered",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_crafter_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:crafting') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_crafter_north_crafting",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_crafter_north_crafting",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_crafter_south_triggered",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_crafter_west_crafting",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_crafter_east_crafting",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_crafter_top_crafting",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_crafter_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

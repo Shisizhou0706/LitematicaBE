@@ -8,7 +8,7 @@
         xmake f (configure)  ->  xmake -y (build)  ->  deploy.ps1  ->  [verify-stage-a.ps1]
 
     Build output goes to bin/LitematicaBE (mod + manifest + holo_core.dll), then
-    deploy.ps1 backs up and copies it into the server together with the BP/RP.
+    deploy.ps1 backs up and copies it into plugins/; startup installs the embedded BP/RP.
 
     The server MUST be stopped: a loaded DLL cannot be overwritten.
 

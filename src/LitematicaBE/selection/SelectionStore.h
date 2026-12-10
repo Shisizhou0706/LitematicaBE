@@ -36,23 +36,20 @@ struct Box {
 };
 
 enum class PickStatus : int {
-    First            = 0, //< 记下了第一点，等第二点
-    Second           = 1, //< 记下了第二点，选区完成
-    DimensionMismatch = 2, //< 两次点击不在同一维度（保留第一点）
-    Cooling          = 3, //< 冷却中，这一击不处理
+    First            = 0, // 记下了第一点，等第二点
+    Second           = 1, // 记下了第二点，选区完成
+    DimensionMismatch = 2, // 两次点击不在同一维度（保留第一点）
+    Cooling          = 3, // 冷却中，这一击不处理
 };
 
 struct PickResult {
     PickStatus status{PickStatus::First};
-    Box        box{};      //< `Second` 时有效
-    Point      first{};    //< 已记下的第一点（`DimensionMismatch` 时用来回显）
-    bool       complete{}; //< 是否已经有完整选区
+    Box        box{};      // Second 时有效
+    Point      first{};    // 已记下的第一点（DimensionMismatch 时用来回显）
+    bool       complete{}; // 是否已经有完整选区
 };
 
-// 按玩家名保存的选区状态（旧项目 `SelectionTool` 的 C++ 版）。
-//
-// 状态机极简：没有点 → 第一点；有一点 → 第二点（完成）；完成后再次点击 = 重新开始。
-// 冷却 500 ms 与旧项目同值：右键连点两下（双触发）不会把 pos2 记成 pos1。
+// 选完两点后再次点击会重新选区。冷却用于过滤重复触发。
 class SelectionStore {
 public:
     static SelectionStore& getInstance();
@@ -66,10 +63,11 @@ public:
     // 已经点了几个点（0/1/2）。
     [[nodiscard]] int pointCount(std::string const& playerName) const;
 
-    // 第一点（`pointCount >= 1` 时有效）。
+    // 第一点（pointCount >= 1 时有效）。
     [[nodiscard]] bool firstPoint(std::string const& playerName, Point& out) const;
 
-    void clear(std::string const& playerName);
+    // 清掉选点和线框，返回是否有选点被清除。
+    bool clear(std::string const& playerName);
     void clearAll();
 
     // 清掉不在线的玩家，返回被清掉的人数（避免 xuid/名字长期占内存）。
@@ -95,7 +93,8 @@ private:
     std::unordered_map<std::string, Entry> mEntries;
 };
 
-// 选区线框（ShapeDrawer 全局形状）：与选区状态一起维护，清选区时收回。
+// 选区线框只发给选区所有者所在的匹配维度；清选区时销毁。
+// prune 同步当前视图：玩家离线、换维度、返回或选区显示设置变化。
 namespace box {
 void show(std::string const& playerName, Box const& box);
 void hide(std::string const& playerName);

@@ -63,7 +63,7 @@
           "minecraft:transformation": {
             "rotation": [
               0,
-              90,
+              0,
               0
             ],
             "scale": [
@@ -86,7 +86,7 @@
           "minecraft:transformation": {
             "rotation": [
               0,
-              90,
+              0,
               0
             ],
             "scale": [
@@ -108,7 +108,7 @@
           "minecraft:transformation": {
             "rotation": [
               0,
-              0,
+              90,
               0
             ],
             "scale": [
@@ -131,7 +131,7 @@
           "minecraft:transformation": {
             "rotation": [
               0,
-              0,
+              90,
               0
             ],
             "scale": [
@@ -153,7 +153,7 @@
           "minecraft:transformation": {
             "rotation": [
               0,
-              90,
+              180,
               0
             ],
             "scale": [
@@ -176,7 +176,7 @@
           "minecraft:transformation": {
             "rotation": [
               0,
-              90,
+              180,
               0
             ],
             "scale": [
@@ -198,7 +198,7 @@
           "minecraft:transformation": {
             "rotation": [
               0,
-              0,
+              -90,
               0
             ],
             "scale": [
@@ -221,7 +221,7 @@
           "minecraft:transformation": {
             "rotation": [
               0,
-              0,
+              -90,
               0
             ],
             "scale": [

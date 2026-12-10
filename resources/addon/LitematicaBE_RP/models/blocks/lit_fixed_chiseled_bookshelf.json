@@ -1,0 +1,517 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.lit_fixed_chiseled_bookshelf",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 3,
+        "visible_bounds_offset": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                16,
+                16,
+                16
+              ],
+              "uv": {
+                "south": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "east": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "west": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ]
+                },
+                "up": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ],
+                  "material_instance": "up"
+                },
+                "down": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    16,
+                    16
+                  ],
+                  "material_instance": "down"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "slot_0_0",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                8,
+                -8
+              ],
+              "size": [
+                5,
+                8,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    5,
+                    8
+                  ],
+                  "material_instance": "empty"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "slot_0_1",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                8,
+                -8
+              ],
+              "size": [
+                5,
+                8,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    0
+                  ],
+                  "uv_size": [
+                    5,
+                    8
+                  ],
+                  "material_instance": "occupied"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "slot_1_0",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                8,
+                -8
+              ],
+              "size": [
+                6,
+                8,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    8
+                  ],
+                  "material_instance": "empty"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "slot_1_1",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                8,
+                -8
+              ],
+              "size": [
+                6,
+                8,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5,
+                    0
+                  ],
+                  "uv_size": [
+                    6,
+                    8
+                  ],
+                  "material_instance": "occupied"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "slot_2_0",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                3,
+                8,
+                -8
+              ],
+              "size": [
+                5,
+                8,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    11,
+                    0
+                  ],
+                  "uv_size": [
+                    5,
+                    8
+                  ],
+                  "material_instance": "empty"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "slot_2_1",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                3,
+                8,
+                -8
+              ],
+              "size": [
+                5,
+                8,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    11,
+                    0
+                  ],
+                  "uv_size": [
+                    5,
+                    8
+                  ],
+                  "material_instance": "occupied"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "slot_3_0",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                5,
+                8,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    8
+                  ],
+                  "uv_size": [
+                    5,
+                    8
+                  ],
+                  "material_instance": "empty"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "slot_3_1",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                0,
+                -8
+              ],
+              "size": [
+                5,
+                8,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    0,
+                    8
+                  ],
+                  "uv_size": [
+                    5,
+                    8
+                  ],
+                  "material_instance": "occupied"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "slot_4_0",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                0,
+                -8
+              ],
+              "size": [
+                6,
+                8,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5,
+                    8
+                  ],
+                  "uv_size": [
+                    6,
+                    8
+                  ],
+                  "material_instance": "empty"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "slot_4_1",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                0,
+                -8
+              ],
+              "size": [
+                6,
+                8,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5,
+                    8
+                  ],
+                  "uv_size": [
+                    6,
+                    8
+                  ],
+                  "material_instance": "occupied"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "slot_5_0",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                3,
+                0,
+                -8
+              ],
+              "size": [
+                5,
+                8,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    11,
+                    8
+                  ],
+                  "uv_size": [
+                    5,
+                    8
+                  ],
+                  "material_instance": "empty"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "slot_5_1",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                3,
+                0,
+                -8
+              ],
+              "size": [
+                5,
+                8,
+                0
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    11,
+                    8
+                  ],
+                  "uv_size": [
+                    5,
+                    8
+                  ],
+                  "material_instance": "occupied"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

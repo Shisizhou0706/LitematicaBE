@@ -111,11 +111,7 @@ std::vector<std::filesystem::path> interpretationsOf(std::string const& raw) {
         out.push_back(std::move(candidate));
     };
 
-    // 游戏内聊天栏给的是 UTF-8；控制台可能是 GBK，GBK 还可能被双跳成 Latin-1（U+00xx）。
-    // 这里绝不直接 `std::filesystem::path{std::string}` —— 那会按本地代码页转换，
-    // 中文 UTF-8 字节在 GBK 里非法，会抛 std::system_error（ERROR_NO_UNICODE_TRANSLATION）。
-    //
-    // 顺序按命中概率排：每个候选都只用来拼路径，最后由 exists() 决定用哪个。
+    // 命令路径可能是 UTF-8、GBK 或经 Latin-1 转码的 GBK。按候选路径是否存在来判断。
     push(util::fromUtf8(raw));                  // 游戏内：原始 UTF-8
     push(util::fromAcp(restoreLatin1(raw)));    // 控制台：双跳还原成 GBK 字节后按 ACP
     push(util::fromAcp(raw));                   // 控制台：原始 GBK
@@ -208,7 +204,7 @@ std::filesystem::path resolveFile(std::string const& raw) {
 void printInfo(::CommandOutput& output, std::string const& file) {
     auto const path = resolveFile(file);
     if (path.empty()) {
-        output.error("文件名无法识别：{}（用 /lit list 看可用文件）", util::sanitizeUtf8(file));
+        output.error("文件名无法识别：{}", util::sanitizeUtf8(file));
         return;
     }
 
@@ -229,9 +225,10 @@ void printInfo(::CommandOutput& output, std::string const& file) {
 
         output.success("§b[投影信息]§r {}", pathToUtf8(path.filename()));
         output.success(
-            "格式：.mcstructure（基岩结构）格式版本 {} / 方块数据版本 {}",
+            "格式：.mcstructure格式版本 {} / 方块数据版本 {}{}",
             structure.formatVersion,
-            structure.dataVersion
+            structure.dataVersion,
+            structure.container.empty() ? "" : "；容器：非原生（structure 为压缩字节数组，已就地解压）"
         );
         output.success(
             "尺寸：{} × {} × {}（{} 格），调色板 {} 项，方块实体 {}，实体 {}",
@@ -368,13 +365,14 @@ void loadProjection(::CommandOutput& output, ::Player& player, std::string const
     auto const pos  = player.getFeetBlockPos();
     auto const path = resolveFile(file);
     if (path.empty()) {
-        output.error("找不到投影文件：{}（用 /lit list 看可用文件）", util::sanitizeUtf8(file));
+        output.error("找不到投影文件：{}", util::sanitizeUtf8(file));
         return;
     }
 
     // owner = 执行者：可见性按他的 /lit share 开关决定（默认共享）。
     auto* session =
-        ghost::ProjectionManager::getInstance().create(output, path, pos.x, pos.y, pos.z, player.getRealName());
+        ghost::ProjectionManager::getInstance().create(output, path, pos.x, pos.y, pos.z, player.getRealName(),
+                                                       static_cast<std::int32_t>(player.getDimensionId()));
     if (session == nullptr) {
         return;
     }
@@ -384,7 +382,7 @@ void loadProjection(::CommandOutput& output, ::Player& player, std::string const
 void loadProjectionAt(::CommandOutput& output, std::string const& file, int x, int y, int z) {
     auto const path = resolveFile(file);
     if (path.empty()) {
-        output.error("找不到投影文件：{}（用 /lit list 看可用文件）", util::sanitizeUtf8(file));
+        output.error("找不到投影文件：{}", util::sanitizeUtf8(file));
         return;
     }
 
@@ -411,7 +409,7 @@ void loadProjectionAt(::CommandOutput& output, std::string const& file, int x, i
 void switchLayers(::CommandOutput& output, ::Player& player, int from, int to) {
     auto* session = ghost::ProjectionManager::getInstance().active();
     if (session == nullptr) {
-        output.error("没有活动会话：先 /lit load <file> [x y z]");
+        output.error("没有活动会话：先加载一个会话");
         return;
     }
     session->showLayers(output, player, static_cast<std::int32_t>(from), static_cast<std::int32_t>(to));
@@ -419,7 +417,7 @@ void switchLayers(::CommandOutput& output, ::Player& player, int from, int to) {
 void unloadProjection(::CommandOutput& output, ::Player& player) {
     auto* session = ghost::ProjectionManager::getInstance().active();
     if (session == nullptr) {
-        output.error("没有活动会话：先 /lit load <file> [x y z]");
+        output.error("没有活动会话：先加载一个会话");
         return;
     }
     session->clear(output, player);
@@ -428,7 +426,7 @@ void reportSession(::CommandOutput& output) {
     auto& manager = ghost::ProjectionManager::getInstance();
     auto* session = manager.active();
     if (session == nullptr) {
-        output.error("没有活动会话：先 /lit load <file> [x y z]");
+        output.error("没有活动会话：先加载一个会话");
         return;
     }
     auto const bounds = session->bounds();
@@ -443,7 +441,7 @@ void reportSession(::CommandOutput& output) {
         manager.stats().sessions
     );
     if (shown.from > shown.to) {
-        output.success("当前没有显示任何层（进入游戏后 /lit layer <from> [to]）");
+        output.success("当前没有显示任何层");
     } else {
         output.success("当前显示：层 {}~{}", shown.from, shown.to);
     }
@@ -451,7 +449,7 @@ void reportSession(::CommandOutput& output) {
 void rotateProjection(::CommandOutput& output, ::Player* player) {
     auto* session = ghost::ProjectionManager::getInstance().active();
     if (session == nullptr) {
-        output.error("没有活动会话：先 /lit load <file> [x y z]");
+        output.error("没有活动会话：先加载一个会话");
         return;
     }
     session->rotate(output, player);
@@ -459,7 +457,7 @@ void rotateProjection(::CommandOutput& output, ::Player* player) {
 void prepareLayers(::CommandOutput& output, int from, int to) {
     auto* session = ghost::ProjectionManager::getInstance().active();
     if (session == nullptr) {
-        output.error("没有活动会话：先 /lit load <file> [x y z]");
+        output.error("没有活动会话：先加载一个会话");
         return;
     }
     session->prepareLayers(output, from, to);
@@ -467,12 +465,12 @@ void prepareLayers(::CommandOutput& output, int from, int to) {
 void resendAll(::CommandOutput& output) {
     auto* session = ghost::ProjectionManager::getInstance().active();
     if (session == nullptr) {
-        output.error("没有活动会话：先 /lit load <file> [x y z]");
+        output.error("没有活动会话：先加载一个会话");
         return;
     }
     auto const mirror = session->mirror();
-    if (mirror.cachedPackets == 0) {
-        output.error("当前没有显示任何层（先 /lit layer <from> [to]）");
+    if (mirror.displayBatches == 0) {
+        output.error("当前没有显示任何层");
         return;
     }
 
@@ -494,26 +492,25 @@ void resendAll(::CommandOutput& output) {
     });
 
     if (players == 0) {
-        output.success("当前没有在线玩家，未重发（缓冲 {} 包 / {} 格）", mirror.cachedPackets, mirror.blocksPerViewer);
+        output.success("当前没有在线玩家，未重发（{} 批 / {} 个投影格）", mirror.displayBatches, mirror.blocksPerViewer);
         return;
     }
     output.success(
-        "已向 {} 名玩家重发当前层：{} 格 / {} 包{}",
+        "已为 {} 名玩家启动当前层重发：{} 个投影格 / {} 批{}",
         players,
         mirror.blocksPerViewer,
-        mirror.cachedPackets,
-        session->privateMode() ? "（私有：只有主人收到）" : ""
+        mirror.displayBatches,
+        session->privateMode() ? "（私有）" : ""
     );
 }
 void placeProjection(::CommandOutput& output, ::Player* player, int from, int to) {
     auto* session = ghost::ProjectionManager::getInstance().active();
     if (session == nullptr) {
-        output.error("没有活动会话：先 /lit load <file> [x y z]");
+        output.error("没有活动会话：先加载一个会话");
         return;
     }
 
-    // 使用门槛（config/place.json）：默认要求创造模式、不要求管理员。
-    // 控制台没有玩家对象，不受这两条限制。
+    // 玩家一键放置必须是管理员；创造模式限制仍读取配置。
     if (player != nullptr) {
         std::string reason;
         if (!core::place::checkAccess(*player, reason)) {
@@ -522,7 +519,7 @@ void placeProjection(::CommandOutput& output, ::Player* player, int from, int to
         }
     }
 
-    // `/lit place` 就是「覆盖式直接放置」（旧 /lit replace 的语义）：
+    // /lit place 就是「覆盖式直接放置」（旧 /lit replace 的语义）：
     // 目标位置已有非空气方块也照样写。
     ghost::ProjectionSession::PlaceOptions options;
     options.overwrite = true;
@@ -557,15 +554,15 @@ void reloadData(::CommandOutput& output) {
     if (printer::reloadOptions()) {
         output.success("打印机配置已重载（config/printer.json）");
     } else {
-        output.error("打印机配置重载失败（沿用旧值，详情见服务器日志）");
+        output.error("打印机配置重载失败");
     }
 
-    // `/lit place` 的使用门槛同样热重载（config/place.json）。
+    // /lit place 的配置文件同样热重载（config/place.json）。
     std::string placeError;
     if (core::place::reloadOptions(placeError)) {
-        output.success("直接放置门槛已重载（config/place.json）：{}", core::place::describe());
+        output.success("直接放置配置已重载（config/place.json）：{}", core::place::describe());
     } else {
-        output.error("直接放置门槛重载失败（沿用旧值）：{}", util::sanitizeUtf8(placeError));
+        output.error("直接放置配置重载失败：{}", util::sanitizeUtf8(placeError));
     }
 
     // 投影的两处方块数上限（config/projection.json）：加载收集上限 + 单次放置上限。
@@ -573,7 +570,7 @@ void reloadData(::CommandOutput& output) {
     if (ghost::limits::reloadOptions(limitsError)) {
         output.success("投影上限已重载（config/projection.json）：{}", ghost::limits::describe());
     } else {
-        output.error("投影上限重载失败（沿用旧值）：{}", util::sanitizeUtf8(limitsError));
+        output.error("投影上限重载失败：{}", util::sanitizeUtf8(limitsError));
     }
 
     // 投影保存的配置（config/save.json）：默认格式、体积上限、门槛、覆盖策略。
@@ -581,7 +578,7 @@ void reloadData(::CommandOutput& output) {
     if (core::save::reloadOptions(saveError)) {
         output.success("保存配置已重载（config/save.json）：{}", core::save::describe());
     } else {
-        output.error("保存配置重载失败（沿用旧值）：{}", util::sanitizeUtf8(saveError));
+        output.error("保存配置重载失败：{}", util::sanitizeUtf8(saveError));
     }
 }
 
@@ -595,7 +592,7 @@ void listFiles(::CommandOutput& output) {
 
     std::error_code ec;
     if (!std::filesystem::is_directory(dir, ec)) {
-        output.error("目录不存在：{}（把 .litematic 放进这个目录）", pathToUtf8(dir));
+        output.error("目录不存在：{}", pathToUtf8(dir));
         return;
     }
 
@@ -608,9 +605,7 @@ void listFiles(::CommandOutput& output) {
         if (ext != ".litematic" && ext != ".mcstructure") {
             continue;
         }
-        // 文件名用 u8string：Windows 上 string() 是本地编码（GBK），直接输出到 UTF-8 的控制台会乱码。
-        auto const u8 = entry.path().filename().u8string();
-        files.emplace_back(std::string(reinterpret_cast<char const*>(u8.data()), u8.size()), entry.file_size(ec));
+        files.emplace_back(pathToUtf8(entry.path().filename()), entry.file_size(ec));
     }
     std::sort(files.begin(), files.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
 
@@ -622,7 +617,6 @@ void listFiles(::CommandOutput& output) {
     for (auto const& [name, size] : files) {
         output.success("  {} （{} KB）", name, size / 1024);
     }
-    output.success("§7用 /lit info <file> 看统计，/lit load <file> 铺设§r");
 }
 
 } // namespace litematicabe::command::schematic

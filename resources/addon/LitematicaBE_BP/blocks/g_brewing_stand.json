@@ -5,13 +5,49 @@
       "identifier": "lit:g_brewing_stand",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:a": [
+          false,
+          true
+        ],
+        "lit:b": [
+          false,
+          true
+        ],
+        "lit:c": [
+          false,
+          true
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_round2_brewing_stand",
+        "bone_visibility": {
+          "a_0": "q.block_state('lit:a') == false",
+          "a_1": "q.block_state('lit:a') == true",
+          "b_0": "q.block_state('lit:b') == false",
+          "b_1": "q.block_state('lit:b') == true",
+          "c_0": "q.block_state('lit:c') == false",
+          "c_1": "q.block_state('lit:c') == true"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
           "texture": "ghost_brewing_stand",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "brewing_stand": {
+          "texture": "ghost_brewing_stand",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "brewing_stand_base": {
+          "texture": "ghost_brewing_stand_base",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

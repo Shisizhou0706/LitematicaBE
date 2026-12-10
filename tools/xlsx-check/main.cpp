@@ -1,9 +1,4 @@
-// 材料清单 xlsx 导出侧的离线自检：
-//   1) 材料聚合（颜色分开、朝向合并、可放置标记、总数）
-//   2) 生成一份带中文/数字/百分比/加粗表头的 xlsx，交给 check.py 用 openpyxl 打开断言
-//
-// 这些代码路径不碰 BDS，所以能脱离游戏跑：Excel 打不开的报表在生产环境是
-// 「玩家看不到、日志里也没有」的静默失败，必须在这里钉死。
+// 离线验证材料聚合，并生成供 check.py 读取的报表。
 
 #include "LitematicaBE/core/report/MaterialCounter.h"
 #include "LitematicaBE/core/report/XlsxWriter.h"
@@ -105,6 +100,42 @@ void testVariantParsing() {
     expect(quoted.variant == "黄绿色", "带引号的状态键值也能解析");
 }
 
+void testFluidMaterials() {
+    std::vector<std::string> const palette = {
+        "minecraft:water[level=0]",
+        "minecraft:water[level=1]",
+        "minecraft:water[level=8]",
+        "minecraft:lava[level=0]",
+        "minecraft:lava[level=2]",
+        "minecraft:water[liquid_depth=0]",
+        "minecraft:flowing_water[minecraft:liquid_depth=0]",
+        "minecraft:flowing_water[liquid_depth=8]",
+        "minecraft:flowing_lava[liquid_depth=0]",
+        "minecraft:flowing_lava[liquid_depth=10]",
+        "minecraft:oak_stairs[waterlogged=true]",
+        "minecraft:cauldron[cauldron_liquid=water,fill_level=6]",
+        "minecraft:water_cauldron[level=3]",
+        "minecraft:lava_cauldron",
+        "minecraft:cauldron",
+        "minecraft:water",
+        "minecraft:flowing_water",
+    };
+    std::vector<std::uint32_t> const ids = {0, 1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
+    std::vector<bool> placeable(palette.size(), true);
+    placeable[1] = false;
+    placeable[7] = false;
+
+    auto const report = rep::countMaterials(palette, ids, &placeable);
+    expect(report.totalBlocks == 11 && report.distinctStates == 11 && report.unplaceable == 0,
+           "流动和下落的流体不进入合计、状态数或不可放置统计");
+    std::unordered_map<std::string, std::uint64_t> counts;
+    for (auto const& item : report.items) {
+        counts.emplace(item.name, item.count);
+    }
+    expect(counts == decltype(counts){{"water", 4}, {"lava", 2}, {"oak_stairs", 1}, {"cauldron", 4}},
+           "Java 和基岩流体只计源头，含水楼梯及装有流体的炼药锅只计方块本身");
+}
+
 void testWorkbook(std::filesystem::path const& file) {
     rep::Workbook book;
     book.title   = "材料清单 - 自检样例";
@@ -176,7 +207,7 @@ void testWorkbook(std::filesystem::path const& file) {
     std::printf("[info] 输出：%s（%llu 字节）\n", file.string().c_str(), static_cast<unsigned long long>(size));
 }
 
-/// 与 `ProjectionSession::begin` 的拼串口径一致：`name[key=value,...]`。
+// / 与 ProjectionSession::begin 的拼串口径一致：name[key=value,...]。
 std::string stateTextOf(std::string_view name, std::vector<std::pair<std::string, std::string>> const* properties) {
     std::string state{name};
     if (properties != nullptr && !properties->empty()) {
@@ -194,7 +225,7 @@ std::string stateTextOf(std::string_view name, std::vector<std::pair<std::string
     return state;
 }
 
-/// 真实投影文件 → 每格调色板下标 → 材料聚合（不经过映射表，与 `/lit material` 的统计段等价）。
+// / 真实投影文件 → 每格调色板下标 → 材料聚合（不经过映射表，与 /lit material 的统计段等价）。
 rep::MaterialReport countFromProjection(std::filesystem::path const& file, std::string& error) {
     std::vector<std::string>                       palette;
     std::unordered_map<std::string, std::uint32_t> paletteIds;
@@ -226,7 +257,10 @@ rep::MaterialReport countFromProjection(std::filesystem::path const& file, std::
             error = readError.message;
             return {};
         }
-        sch::forEachBlock(structure, push);
+        sch::forEachBlock(structure, [&](sch::BlockRef const& ref) {
+            blockIds.push_back(intern(stateTextOf(structure.palette[ref.paletteIndex].name, ref.properties)));
+            return true;
+        });
     } else {
         sch::LitematicFile litematic;
         if (auto const readError = sch::readLitematic(file, litematic); !readError.ok()) {
@@ -311,6 +345,7 @@ int main(int argc, char** argv) {
     }
 
     testMaterialCounter();
+    testFluidMaterials();
     testVariantParsing();
     testWorkbook(output);
 

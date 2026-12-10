@@ -17,15 +17,6 @@ std::string tagString(Tag const* tag) {
     return tag != nullptr && tag->type == TagType::String ? tag->stringValue : std::string{};
 }
 
-std::string stripNamespace(std::string const& key) {
-    constexpr std::string_view kPrefix = "minecraft:";
-    if (key.size() > kPrefix.size() && key.compare(0, kPrefix.size(), kPrefix) == 0) {
-        return key.substr(kPrefix.size());
-    }
-    return key;
-}
-
-// 状态值统一字符串化（基岩侧可能是 byte/int/string/float）。
 std::string valueToString(Tag const* tag) {
     if (tag == nullptr) {
         return {};
@@ -49,7 +40,6 @@ std::string valueToString(Tag const* tag) {
     }
 }
 
-// 名字归一化：Bedrock 的 "flowing_water" 在映射表里是 "water"。
 std::string normaliseName(std::string const& name) {
     if (name == "minecraft:flowing_water") {
         return "minecraft:water";
@@ -60,7 +50,7 @@ std::string normaliseName(std::string const& name) {
     return name;
 }
 
-// 读 Int 列表（TAG_List<Int> 或 TAG_IntArray 都认）。
+// 兼容 TAG_List<Int> 和 TAG_IntArray。
 std::vector<std::int32_t> readIntList(Tag const* tag) {
     std::vector<std::int32_t> out;
     if (tag == nullptr) {
@@ -82,7 +72,7 @@ std::vector<std::int32_t> readIntList(Tag const* tag) {
     return out;
 }
 
-// palette 有两种形态：新版 `{default: {...}}`，旧版 `[{...}]`。
+// 兼容复合标签和旧版列表形式的调色板。
 Tag const* paletteBody(Tag const* palette) {
     if (palette == nullptr) {
         return nullptr;
@@ -103,8 +93,8 @@ Tag const* paletteBody(Tag const* palette) {
 
 ReadError readMcstructure(std::filesystem::path const& file, McstructureFile& out) {
     ReadError error;
+    out.container.clear();
 
-    // .mcstructure 是小端 NBT；部分工具会 gzip，parseFile 内部已经处理。
     auto parsed = nbt::parseFile(file, nbt::Endian::Little);
     if (!parsed.ok()) {
         error.message = parsed.error;
@@ -135,13 +125,33 @@ ReadError readMcstructure(std::filesystem::path const& file, McstructureFile& ou
         out.origin[2] = origin[2];
     }
 
-    auto const* structure = root->find("structure");
+    // 旧工具可能把 structure 保存为压缩字节数组。
+    nbt::ParseResult inner; // 必须活到函数结束：structure 要指向它持有的 Tag
+    auto const*      structure = root->find("structure");
+    if (structure != nullptr && structure->type == TagType::ByteArray) {
+        std::string plain;
+        if (nbt::inflateAny(structure->byteArray.data(), structure->byteArray.size(), plain)
+            && !plain.empty()) {
+            inner = nbt::parse(
+                reinterpret_cast<std::uint8_t const*>(plain.data()),
+                plain.size(),
+                nbt::Endian::Little
+            );
+            if (inner.ok() && inner.root->isCompound()) {
+                structure = inner.root.get();
+                out.container = "structure=ByteArray";
+            }
+        }
+        if (structure != nullptr && structure->type == TagType::ByteArray) {
+            error.message = "structure 是压缩字节数组但解压/解析失败（文件损坏？）";
+            return error;
+        }
+    }
     if (structure == nullptr || !structure->isCompound()) {
         error.message = "缺少 structure（不是 .mcstructure 文件？）";
         return error;
     }
 
-    // palette（可能挂在 structure 下，也可能在 palette 条目里）
     auto const* body = paletteBody(structure->find("palette"));
     if (body == nullptr) {
         body = structure;
@@ -162,11 +172,13 @@ ReadError readMcstructure(std::filesystem::path const& file, McstructureFile& ou
         entry.name       = tagString(item->find("name"));
         entry.renderName = normaliseName(entry.name);
 
-        if (auto const* states = item->find("states"); states != nullptr && states->isCompound()) {
+        if (auto const it = item->compound.find("states"); it != item->compound.end() && it->second
+            && it->second->isCompound()) {
+            entry.typedStates = it->second;
+            auto const* states = entry.typedStates.get();
             entry.states.reserve(states->compound.size());
             for (auto const& [key, value] : states->compound) {
-                // 键保留原样：Bedrock 结构文件里状态键混用两套命名空间
-            // （minecraft:cardinal_direction 与裸 upside_down_bit 并存），strip 掉会让放置时无法还原成注册表认的那一个。
+                // 保留状态键原样，否则注册表可能无法解析带命名空间的键。
             entry.states.emplace_back(key, valueToString(value.get()));
             }
             std::sort(
@@ -183,7 +195,6 @@ ReadError readMcstructure(std::filesystem::path const& file, McstructureFile& ou
         out.palette.push_back(std::move(entry));
     }
 
-    // block_indices：两层
     auto const* indices = structure->find("block_indices");
     if (indices == nullptr) {
         indices = body->find("block_indices");
@@ -227,7 +238,6 @@ bool forEachBlock(McstructureFile const& file, std::function<bool(BlockRef const
         return false;
     }
 
-    // index = x·sizeZ·sizeY + y·sizeZ + z（z 最快），与旧实现一致。
     auto const planeYZ = static_cast<std::size_t>(sizeZ) * static_cast<std::size_t>(sizeY);
     auto const zy      = static_cast<std::size_t>(sizeZ);
 
@@ -246,10 +256,9 @@ bool forEachBlock(McstructureFile const& file, std::function<bool(BlockRef const
             return value;
         };
 
-        auto value = pick(file.blocks);
-        if (value < 0) {
-            value = pick(file.liquids); // 主层为空 → 用液体层
-        }
+        auto const primary = pick(file.blocks);
+        auto const extra = pick(file.liquids);
+        auto const value = primary >= 0 ? primary : extra; // 主层为空 → 保持原来的液体主层回退
         if (value < 0) {
             continue;
         }
@@ -263,6 +272,9 @@ bool forEachBlock(McstructureFile const& file, std::function<bool(BlockRef const
         ref.name         = entry.renderName;
         ref.properties   = &entry.states;
         ref.paletteIndex = static_cast<std::size_t>(value);
+        if (primary >= 0 && extra >= 0) {
+            ref.extraPaletteIndex = static_cast<std::size_t>(extra);
+        }
 
         if (!visit(ref)) {
             return true;

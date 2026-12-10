@@ -16,7 +16,7 @@ struct Label {
     std::string_view label;
 };
 
-// 16 色（基岩 `color` / Java 名字里的 `light_gray` 都走这张表）。
+// 16 色（基岩 color / Java 名字里的 light_gray 都走这张表）。
 constexpr Label kColors[] = {
     {"white",      "白色"  },
     {"orange",     "橙色"  },
@@ -38,7 +38,7 @@ constexpr Label kColors[] = {
     {"black",      "黑色"  },
 };
 
-// 木种（`.litematic` 里是 `oak_planks` 这种名字，基岩侧偶尔用 `wood_type=oak`）。
+// 木种（.litematic 里是 oak_planks 这种名字，基岩侧偶尔用 wood_type=oak）。
 constexpr Label kWoods[] = {
     {"oak",        "橡木"    },
     {"spruce",     "云杉木"  },
@@ -54,7 +54,7 @@ constexpr Label kWoods[] = {
     {"pale_oak",   "苍白橡木"},
 };
 
-// 基岩 `stone_type` / `sand_type` / `dirt_type` 的取值。
+// 基岩 stone_type / sand_type / dirt_type 的取值。
 constexpr Label kStones[] = {
     {"stone",            "石头"      },
     {"granite",          "花岗岩"    },
@@ -108,7 +108,7 @@ std::string trim(std::string text) {
     return text.substr(begin, end - begin);
 }
 
-// 状态值可能带引号（NBT 里字符串状态会写成 `"value"`）。
+// 状态值可能带引号（NBT 里字符串状态会写成 "value"）。
 std::string unquote(std::string value) {
     if (value.size() >= 2 && (value.front() == '"' || value.front() == '\'') && value.back() == value.front()) {
         value = value.substr(1, value.size() - 2);
@@ -155,7 +155,16 @@ ParsedState parseStateText(std::string const& stateText) {
     ParsedState parsed;
 
     auto const open = stateText.find('[');
-    parsed.name     = trim(stripNamespace(open == std::string::npos ? stateText : stateText.substr(0, open)));
+    parsed.name     = stripNamespace(trim(stateText.substr(0, open)));
+
+    if (parsed.name == "flowing_water" || parsed.name == "flowing_lava") {
+        // 基岩版的流体更新用 flowing_* ID。只有明确的零深度才归入源头。
+        parsed.name.erase(0, std::string_view{"flowing_"}.size());
+        parsed.countsAsMaterial = false;
+    } else if (parsed.name == "water_cauldron" || parsed.name == "lava_cauldron") {
+        parsed.name = "cauldron";
+    }
+    bool const fluid = parsed.name == "water" || parsed.name == "lava";
 
     if (open == std::string::npos) {
         return parsed;
@@ -165,9 +174,7 @@ ParsedState parseStateText(std::string const& stateText) {
     auto const  end   = close == std::string::npos ? stateText.size() : close;
     std::string body  = stateText.substr(open + 1, end - open - 1);
 
-    // 变体只认「材质分支」这一组键，且按固定优先级取第一个：
-    //   color > wood_type > stone_type > sand_type > dirt_type
-    // 朝向（facing / direction / axis）、开关（open / powered）一律忽略。
+    // 同一状态只采用第一个匹配的材质变体。
     constexpr char const* kKeys[] = {"color", "wood_type", "stone_type", "sand_type", "dirt_type"};
     std::string           found[std::size(kKeys)];
 
@@ -181,6 +188,9 @@ ParsedState parseStateText(std::string const& stateText) {
         if (equals != std::string::npos) {
             auto const key   = toLowerAscii(stripNamespace(unquote(trim(pair.substr(0, equals)))));
             auto const value = unquote(trim(pair.substr(equals + 1)));
+            if (fluid && (key == "level" || key == "liquid_depth")) {
+                parsed.countsAsMaterial = value == "0";
+            }
             for (std::size_t i = 0; i < std::size(kKeys); ++i) {
                 if (key == kKeys[i] && found[i].empty()) {
                     found[i] = materialVariantLabel(key, value);
@@ -208,7 +218,8 @@ MaterialReport countMaterials(
     std::vector<std::uint32_t> const& blockPaletteIds,
     std::vector<bool> const*          palettePlaceable
 ) {
-    constexpr std::size_t kNoIndex = static_cast<std::size_t>(-1);
+    constexpr std::size_t kNoIndex      = static_cast<std::size_t>(-1);
+    constexpr std::size_t kIgnoredIndex = kNoIndex - 1;
 
     MaterialReport report;
     report.items.reserve(64);
@@ -229,6 +240,10 @@ MaterialReport countMaterials(
         std::size_t slot = slotOf[id];
         if (slot == kNoIndex) {
             auto const parsed = parseStateText(paletteStates[id]);
+            if (!parsed.countsAsMaterial) {
+                slotOf[id] = kIgnoredIndex;
+                continue;
+            }
 
             std::string key = parsed.name;
             key.push_back('\x1f'); // 分隔符：方块名与变体里都不会出现这个字节
@@ -240,9 +255,12 @@ MaterialReport countMaterials(
             } else {
                 slot = report.items.size();
                 byKey.emplace(key, slot);
-                report.items.push_back(MaterialCount{parsed.name, parsed.variant, paletteStates[id], 0, true});
+                report.items.push_back(MaterialCount{parsed.name, parsed.variant, paletteStates[id], 0, true, rawId});
             }
             slotOf[id] = slot;
+        }
+        if (slot == kIgnoredIndex) {
+            continue;
         }
 
         auto& item = report.items[slot];
@@ -256,7 +274,7 @@ MaterialReport countMaterials(
     }
 
     for (auto const slot : slotOf) {
-        if (slot != kNoIndex) {
+        if (slot != kNoIndex && slot != kIgnoredIndex) {
             ++report.distinctStates;
         }
     }

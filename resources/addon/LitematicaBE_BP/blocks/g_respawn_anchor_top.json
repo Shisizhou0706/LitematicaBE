@@ -5,13 +5,58 @@
       "identifier": "lit:g_respawn_anchor_top",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:charge": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
       }
     },
     "components": {
       "minecraft:geometry": "minecraft:geometry.full_block",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_respawn_anchor_top",
+          "texture": "ghost_respawn_anchor_side0",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "north": {
+          "texture": "ghost_respawn_anchor_side0",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "south": {
+          "texture": "ghost_respawn_anchor_side0",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "east": {
+          "texture": "ghost_respawn_anchor_side0",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "west": {
+          "texture": "ghost_respawn_anchor_side0",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "up": {
+          "texture": "ghost_respawn_anchor_top_off",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "down": {
+          "texture": "ghost_respawn_anchor_bottom",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
@@ -24,6 +69,204 @@
       "minecraft:replaceable": {},
       "minecraft:light_dampening": 0,
       "minecraft:map_color": "#888888"
-    }
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:charge') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_respawn_anchor_side1",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_respawn_anchor_side1",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_respawn_anchor_side1",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_respawn_anchor_side1",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_respawn_anchor_side1",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_fixed_respawn_anchor_top",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_respawn_anchor_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:charge') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_respawn_anchor_side2",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_respawn_anchor_side2",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_respawn_anchor_side2",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_respawn_anchor_side2",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_respawn_anchor_side2",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_fixed_respawn_anchor_top",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_respawn_anchor_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:charge') == 3",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_respawn_anchor_side3",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_respawn_anchor_side3",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_respawn_anchor_side3",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_respawn_anchor_side3",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_respawn_anchor_side3",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_fixed_respawn_anchor_top",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_respawn_anchor_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:charge') == 4",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_respawn_anchor_side4",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "north": {
+              "texture": "ghost_respawn_anchor_side4",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "south": {
+              "texture": "ghost_respawn_anchor_side4",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "east": {
+              "texture": "ghost_respawn_anchor_side4",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "west": {
+              "texture": "ghost_respawn_anchor_side4",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "up": {
+              "texture": "ghost_fixed_respawn_anchor_top",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "down": {
+              "texture": "ghost_respawn_anchor_bottom",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      }
+    ]
   }
 }

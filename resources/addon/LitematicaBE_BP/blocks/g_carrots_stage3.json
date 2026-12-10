@@ -8,10 +8,10 @@
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.lit_missing_crop_rows",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_carrots_stage3",
+          "texture": "ghost_carrots_stage_1",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

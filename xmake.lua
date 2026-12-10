@@ -83,7 +83,7 @@ target("LitematicaBE")
     add_rules("@levibuildscript/linkrule")
     add_rules("@levibuildscript/modpacker", {
         modName = "LitematicaBE",
-        modVersion = "4.0.0",
+        modVersion = "21.130.0",
         modPlatform = "server"
     })
 
@@ -133,6 +133,13 @@ target("LitematicaBE")
     add_files("src/**.cpp")
     add_includedirs("src")
 
+    local pack_rc = path.join(project_root, "build", "embedded", "projection_packs.rc")
+    add_files(pack_rc, {always_added = true})
+    before_build(function ()
+        os.vrunv("python", {"-B", path.join(project_root, "tools", "embed_projection_packs.py"),
+                            path.join(project_root, "resources", "addon"), pack_rc})
+    end)
+
     -- HologramLib：编译期直链（前置缺失时只定义宏，不 include 也不链接）
     if hl_include then
         add_defines("LITEMATICABE_WITH_HOLOGRAMLIB=1")
@@ -154,11 +161,28 @@ target("LitematicaBE")
         else
             print("[LitematicaBE] warning: missing " .. hl_libdir .. ", link will fail")
         end
+    else
+        add_defines("LITEMATICABE_WITH_HOLOGRAMLIB=0")
+    end
+
+    -- 运行期数据随插件输出，与是否链接 HologramLib 无关。
+    after_build(function (target)
+        local dataSrc = path.join(project_root, "resources", "data")
+        local dataDst = path.join(project_root, "bin", target:name(), "data")
+        os.mkdir(dataDst)
+        for _, name in ipairs({"export_map.json", "ghost_map_v2.json", "occlusion.json"}) do
+            os.cp(path.join(dataSrc, name), path.join(dataDst, name))
+        end
+        local javaDst = path.join(dataDst, "java_blockmap")
+        os.mkdir(javaDst)
+        for _, name in ipairs({"blockmap.json", "state_families.json", "project_rules.json"}) do
+            os.cp(path.join(dataSrc, "java_blockmap", name), path.join(javaDst, name))
+        end
+        print("[LitematicaBE] copied runtime data -> " .. dataDst)
 
         -- 批量编码器（holo_core_encode_update_subchunk_blocks / holo_free）只在 holo_core.dll 里，
-        -- HologramLib.lib 没有这些导入符号。按发布约定随插件分发这个 DLL；
-        -- 同时把运行期映射表放进 data/，插件启动时从模组目录读。
-        after_build(function (target)
+        -- HologramLib.lib 没有这些导入符号。按发布约定随插件分发这个 DLL；没有前置就不带。
+        if hl_include then
             local src = hl_dir .. "/holo_core.dll"
             if os.isfile(src) then
                 local targets = {
@@ -176,20 +200,5 @@ target("LitematicaBE")
             else
                 print("[LitematicaBE] warning: " .. src .. " not found, release will lack the batch encoder")
             end
-
-            -- 运行期数据表：映射表 + 遮挡白名单（resources/data/*.json，不含 source/ 与 generated/）
-            local dataFiles = os.files(path.join(os.projectdir(), "resources", "data", "*.json"))
-            if #dataFiles > 0 then
-                local dataDst = path.join(os.projectdir(), "bin", target:name(), "data")
-                os.mkdir(dataDst)
-                for _, file in ipairs(dataFiles) do
-                    os.cp(file, path.join(dataDst, path.filename(file)))
-                end
-                print("[LitematicaBE] copied runtime data -> " .. dataDst)
-            else
-                print("[LitematicaBE] warning: no resources/data/*.json (run lit-tools mapgen / occlusion)")
-            end
-        end)
-    else
-        add_defines("LITEMATICABE_WITH_HOLOGRAMLIB=0")
-    end
+        end
+    end)

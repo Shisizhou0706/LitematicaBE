@@ -1,20 +1,54 @@
 {
-  "format_version": "1.21.70",
+  "format_version": "1.21.80",
   "minecraft:block": {
     "description": {
       "identifier": "lit:g_water_still",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:level": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_fluid",
+        "bone_visibility": {
+          "level_0": "q.block_state('lit:level') == 0",
+          "level_1": "q.block_state('lit:level') == 1",
+          "level_2": "q.block_state('lit:level') == 2",
+          "level_3": "q.block_state('lit:level') == 3",
+          "level_4": "q.block_state('lit:level') == 4",
+          "level_5": "q.block_state('lit:level') == 5",
+          "level_6": "q.block_state('lit:level') == 6",
+          "level_7": "q.block_state('lit:level') == 7",
+          "level_8": "q.block_state('lit:level') >= 8"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
           "texture": "ghost_water_still",
           "render_method": "blend",
           "face_dimming": false,
-          "ambient_occlusion": false
+          "ambient_occlusion": false,
+          "tint_method": "water"
         }
       },
       "minecraft:collision_box": false,

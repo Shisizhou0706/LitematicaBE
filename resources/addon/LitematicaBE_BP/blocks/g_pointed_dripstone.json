@@ -1,0 +1,126 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:block": {
+    "description": {
+      "identifier": "lit:g_pointed_dripstone",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "lit:tip": [
+          "tip",
+          "frustum",
+          "middle",
+          "base",
+          "merge"
+        ],
+        "lit:hanging": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.lit_round2_pointed_dripstone",
+        "bone_visibility": {
+          "tip": "q.block_state('lit:tip') == 'tip'",
+          "frustum": "q.block_state('lit:tip') == 'frustum'",
+          "middle": "q.block_state('lit:tip') == 'middle'",
+          "base": "q.block_state('lit:tip') == 'base'",
+          "merge": "q.block_state('lit:tip') == 'merge'"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ghost_pointed_dripstone_up_tip",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "tip": {
+          "texture": "ghost_pointed_dripstone_up_tip",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "frustum": {
+          "texture": "ghost_pointed_dripstone_up_frustum",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "middle": {
+          "texture": "ghost_pointed_dripstone_up_middle",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "base": {
+          "texture": "ghost_pointed_dripstone_up_base",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "merge": {
+          "texture": "ghost_pointed_dripstone_up_merge",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:replaceable": {},
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#888888"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:hanging') == true",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "ghost_pointed_dripstone_down_tip",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "tip": {
+              "texture": "ghost_pointed_dripstone_down_tip",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "frustum": {
+              "texture": "ghost_pointed_dripstone_down_frustum",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "middle": {
+              "texture": "ghost_pointed_dripstone_down_middle",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "base": {
+              "texture": "ghost_pointed_dripstone_down_base",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            },
+            "merge": {
+              "texture": "ghost_pointed_dripstone_down_merge",
+              "render_method": "blend",
+              "face_dimming": false,
+              "ambient_occlusion": false
+            }
+          }
+        }
+      }
+    ]
+  }
+}

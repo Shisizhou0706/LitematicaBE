@@ -8,10 +8,16 @@
       }
     },
     "components": {
-      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:geometry": "geometry.lit_fixed_flower_pot",
       "minecraft:material_instances": {
         "*": {
           "texture": "ghost_flower_pot",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "soil": {
+          "texture": "ghost_dirt_999999",
           "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false

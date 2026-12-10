@@ -11,19 +11,19 @@
       "minecraft:geometry": "geometry.lit_slab_top",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_cherry_planks",
+          "texture": "ghost_cherry_planks_model_outline",
           "render_method": "alpha_test",
           "face_dimming": false,
           "ambient_occlusion": false
         },
         "up": {
-          "texture": "ghost_cherry_planks",
+          "texture": "ghost_cherry_planks_model_outline",
           "render_method": "alpha_test",
           "face_dimming": false,
           "ambient_occlusion": false
         },
         "down": {
-          "texture": "ghost_cherry_planks",
+          "texture": "ghost_cherry_planks_model_outline",
           "render_method": "alpha_test",
           "face_dimming": false,
           "ambient_occlusion": false

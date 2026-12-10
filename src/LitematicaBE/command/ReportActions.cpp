@@ -17,8 +17,12 @@
 #include <cstdio>
 #include <ctime>
 #include <filesystem>
+#include <fstream>
+#include <format>
 #include <string>
+#include <string_view>
 #include <system_error>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -32,7 +36,7 @@ namespace util = litematicabe::util;
 // 报表里「TOP 材料」最多列几项：聊天栏只适合一行，完整清单在 xlsx 里。
 constexpr std::size_t kTopListed = 5;
 
-// `exports` 里文件名的安全化：Windows 不允许 `\ / : * ? " < > |` 与控制字符，
+// exports 里文件名的安全化：Windows 不允许 \ / : * ? " < > | 与控制字符，
 // 也不允许以空格或点结尾。非 ASCII 字节原样保留（不会切坏 UTF-8）。
 std::string sanitizeFileName(std::string name) {
     for (char& c : name) {
@@ -104,47 +108,84 @@ std::string layerRangeText(ghost::ProjectionSession::LayerRange range) {
          + " 层）";
 }
 
-// 「材料清单」表：序号 / 方块名 / 变体 / 数量 / 占比 / 可放置 / 状态串样例。
-rep::Sheet buildMaterialSheet(rep::MaterialReport const& materials) {
+using MaterialNames = std::unordered_map<std::string, std::string>;
+
+MaterialNames loadMaterialNames() {
+    MaterialNames names;
+    std::ifstream lang{std::filesystem::path{"resource_packs"} / "vanilla" / "texts" / "zh_CN.lang", std::ios::binary};
+    std::string line;
+    while (std::getline(lang, line)) {
+        if (line.starts_with("\xef\xbb\xbf")) {
+            line.erase(0, 3);
+        }
+        if (!line.starts_with("tile.") && !line.starts_with("item.")) {
+            continue;
+        }
+        auto const equals = line.find('=');
+        if (equals == std::string::npos || !line.substr(0, equals).ends_with(".name")) {
+            continue;
+        }
+        auto const start = equals + 1;
+        auto const end   = line.find_first_of("\t\r", start);
+        auto       value = line.substr(start, end - start);
+        value.erase(value.find_last_not_of(' ') + 1);
+        if (!value.empty()) {
+            names.insert_or_assign(line.substr(0, equals), std::move(value));
+        }
+    }
+    return names;
+}
+
+std::string localizedMaterialName(
+    MaterialNames const&       names,
+    std::string const&         descriptionId,
+    rep::MaterialCount const& item
+) {
+    if (item.name == "water") return "水源";
+    if (item.name == "lava") return "岩浆源";
+    if (item.name == "cauldron") return "炼药锅";
+
+    auto translation = names.find(descriptionId);
+    if (translation == names.end() && !descriptionId.empty() && !descriptionId.ends_with(".name")) {
+        translation = names.find(descriptionId + ".name");
+    }
+    if (translation == names.end() && item.name.find(':') == std::string::npos) {
+        translation = names.find("tile." + item.name + ".name");
+    }
+
+    auto name = translation == names.end() ? item.name : translation->second;
+    if (!item.variant.empty() && name.find(item.variant) == std::string::npos) {
+        name += "（" + item.variant + "）";
+    }
+    return name;
+}
+
+rep::Sheet buildMaterialSheet(ghost::ProjectionSession const& session, rep::MaterialReport const& materials) {
+    auto const names = loadMaterialNames();
     rep::Sheet sheet;
     sheet.name       = "材料清单";
-    sheet.widths     = {6.0, 34.0, 12.0, 10.0, 10.0, 9.0, 52.0};
+    sheet.widths     = {34.0, 14.0, 12.0};
     sheet.frozenRows = 1;
     sheet.autoFilter = true;
 
     sheet.rows.push_back(
-        {rep::Cell::str("序号", true),
-         rep::Cell::str("方块名", true),
-         rep::Cell::str("变体", true),
-         rep::Cell::str("数量", true),
-         rep::Cell::str("占比", true),
-         rep::Cell::str("可放置", true),
-         rep::Cell::str("状态串样例", true)}
+        {rep::Cell::str("材料中文名", true), rep::Cell::str("数量", true), rep::Cell::str("占比", true)}
     );
 
     auto const total = static_cast<double>(materials.totalBlocks);
-    for (std::size_t i = 0; i < materials.items.size(); ++i) {
-        auto const& item  = materials.items[i];
-        auto const  ratio = total > 0 ? static_cast<double>(item.count) / total : 0.0;
+    for (auto const& item : materials.items) {
+        auto const ratio = total > 0 ? static_cast<double>(item.count) / total : 0.0;
         sheet.rows.push_back(
-            {rep::Cell::integer(static_cast<double>(i + 1)),
-             rep::Cell::str(item.name),
-             rep::Cell::str(item.variant.empty() ? "—" : item.variant),
+            {rep::Cell::str(localizedMaterialName(names, session.materialDescriptionId(item), item)),
              rep::Cell::integer(static_cast<double>(item.count)),
-             rep::Cell::percent(ratio),
-             rep::Cell::str(item.placeable ? "是" : "否"),
-             rep::Cell::str(item.state)}
+             rep::Cell::percent(ratio)}
         );
     }
 
     sheet.rows.push_back(
-        {rep::Cell::blank(),
-         rep::Cell::str("合计", true),
-         rep::Cell::blank(),
+        {rep::Cell::str("合计", true),
          rep::Cell::integer(static_cast<double>(materials.totalBlocks), true),
-         rep::Cell::percent(materials.totalBlocks > 0 ? 1.0 : 0.0, true),
-         rep::Cell::blank(),
-         rep::Cell::str(std::to_string(materials.items.size()) + " 种材料", true)}
+         rep::Cell::percent(materials.totalBlocks > 0 ? 1.0 : 0.0, true)}
     );
 
     return sheet;
@@ -178,7 +219,10 @@ rep::Sheet buildInfoSheet(ghost::ProjectionSession const& session, rep::Material
     }
     lines.emplace_back("导出时间", localTimestamp());
     lines.emplace_back("插件版本", std::string{kVersion});
-    lines.emplace_back("统计口径", "按调色板状态聚合；同种方块合并，朝向/开关不区分；空气不计入");
+    lines.emplace_back(
+        "统计口径",
+        "按调色板状态聚合；同种方块合并，朝向/开关不区分；空气不计入。水和岩浆只计独立源头，方块含水及锅内流体不计入"
+    );
 
     sheet.rows.push_back({rep::Cell::str("项目", true), rep::Cell::str("值", true)});
     for (auto const& [key, value] : lines) {
@@ -213,6 +257,46 @@ std::string describeTop(rep::MaterialReport const& materials) {
 
 } // namespace
 
+std::vector<std::string> materialRows(ghost::ProjectionSession const& session) {
+    auto const materials = session.materials();
+    if (materials.items.empty()) {
+        return {};
+    }
+
+    constexpr std::uint64_t kBlocksPerStack = 64;
+    constexpr std::uint64_t kStacksPerBox   = 27;
+    constexpr std::uint64_t kBlocksPerBox   = kBlocksPerStack * kStacksPerBox;
+
+    // ui/server_form.json 按 UTF-8 字节切分：9 字节标记、32 字节数量、2 字节间隔。
+    // 数量字段的宽度可容纳 uint64_t 最大值换算成盒、组、个的结果。
+    constexpr std::size_t kQuantityBytes = 32;
+    constexpr char        kRowMarker[]   = "§r§l§r";
+    constexpr std::string_view kReset    = "§r";
+
+    auto const               names = loadMaterialNames();
+    std::vector<std::string> rows;
+    rows.reserve(materials.items.size());
+    for (auto const& item : materials.items) {
+        auto const quantity = std::format(
+            "{}盒 {}组 {}个",
+            item.count / kBlocksPerBox,
+            item.count % kBlocksPerBox / kBlocksPerStack,
+            item.count % kBlocksPerStack
+        );
+        auto const padding = kQuantityBytes - quantity.size();
+        std::string row = kRowMarker;
+        for (std::size_t i = 0; i < padding / kReset.size(); ++i) {
+            row += kReset;
+        }
+        row.append(padding % kReset.size(), ' ');
+        row += quantity;
+        row += "  ";
+        row += localizedMaterialName(names, session.materialDescriptionId(item), item);
+        rows.push_back(std::move(row));
+    }
+    return rows;
+}
+
 void exportMaterials(::CommandOutput& output) {
     auto& manager = ghost::ProjectionManager::getInstance();
     auto* session = manager.active();
@@ -220,10 +304,13 @@ void exportMaterials(::CommandOutput& output) {
         output.error("没有选中的投影：先 /lit load <file>（多份投影用 /lit projects + /lit select <id> 切换）");
         return;
     }
+    exportMaterials(output, *session);
+}
 
-    auto const materials = session->materials();
+void exportMaterials(::CommandOutput& output, ghost::ProjectionSession const& session) {
+    auto const materials = session.materials();
     if (materials.items.empty() || materials.totalBlocks == 0) {
-        output.error("§b[材料清单]§r 这份投影没有统计到方块（会话 #{}）", session->id());
+        output.error("§b[材料清单]§r 这份投影没有统计到方块（会话 #{}）", session.id());
         return;
     }
 
@@ -237,16 +324,16 @@ void exportMaterials(::CommandOutput& output) {
     std::error_code ec;
     std::filesystem::create_directories(exportsDir, ec);
 
-    auto const baseName = sanitizeFileName(stripExtension(session->file()));
+    auto const baseName = sanitizeFileName(stripExtension(session.file()));
     auto const fileName = "材料清单_" + baseName + ".xlsx";
     auto const filePath = exportsDir / util::fromUtf8(fileName);
 
     rep::Workbook book;
-    book.title   = "材料清单 - " + session->label();
+    book.title   = "材料清单 - " + session.label();
     book.subject = "LitematicaBE 投影材料统计";
     book.creator = "LitematicaBE " + std::string{kVersion};
-    book.sheets.push_back(buildMaterialSheet(materials));
-    book.sheets.push_back(buildInfoSheet(*session, materials));
+    book.sheets.push_back(buildMaterialSheet(session, materials));
+    book.sheets.push_back(buildInfoSheet(session, materials));
 
     bool const existed = std::filesystem::exists(filePath, ec);
 
@@ -279,7 +366,7 @@ void exportMaterials(::CommandOutput& output) {
 
     output.success(
         "§b[材料清单]§r {}：§a{}§r 种材料 / {} 格（{} 个状态）",
-        session->label(),
+        session.label(),
         materials.items.size(),
         materials.totalBlocks,
         materials.distinctStates
@@ -293,11 +380,11 @@ void exportMaterials(::CommandOutput& output) {
     );
     if (materials.unplaceable > 0) {
         output.success(
-            "    §e注意§r：{} 格在当前映射下解析不出可放置方块（表里标「否」）",
+            "    §e注意§r：{} 格在当前映射下解析不出可放置方块，详见「投影信息」",
             materials.unplaceable
         );
     }
-    output.success("    §7两张表：材料清单（名称/变体/数量/占比）+ 投影信息；统计口径与朝向无关§r");
+    output.success("    §7材料清单按数量降序排列，包含材料中文名、数量和占比§r");
 }
 
 } // namespace litematicabe::command::report

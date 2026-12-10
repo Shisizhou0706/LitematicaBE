@@ -1,8 +1,4 @@
-"""版本一致性校验。
-
-真源只有一个：`src/LitematicaBE/Version.h` 的 `kVersion`。
-`lip.toml` 的 `version` 与 `CHANGELOG.md` 的最新条目必须与它一致。
-"""
+"""检查清单和变更记录是否与 Version.h 一致。"""
 
 from __future__ import annotations
 

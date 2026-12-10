@@ -5,14 +5,27 @@
       "identifier": "lit:g_iron_chain",
       "menu_category": {
         "category": "none"
+      },
+      "states": {
+        "lit:axis": [
+          "y",
+          "x",
+          "z"
+        ]
       }
     },
     "components": {
-      "minecraft:geometry": "geometry.lit_chain",
+      "minecraft:geometry": "geometry.lit_fixed_iron_chain",
       "minecraft:material_instances": {
         "*": {
-          "texture": "ghost_iron_chain",
-          "render_method": "alpha_test",
+          "texture": "ghost_chain2",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": false
+        },
+        "cross": {
+          "texture": "ghost_chain1",
+          "render_method": "blend",
           "face_dimming": false,
           "ambient_occlusion": false
         }
@@ -23,25 +36,45 @@
       "minecraft:destructible_by_explosion": false,
       "minecraft:replaceable": {},
       "minecraft:light_dampening": 0,
-      "minecraft:map_color": "#888888",
-      "minecraft:transformation": {
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "scale": [
-          1,
-          1,
-          1
-        ],
-        "translation": [
-          0,
-          0,
-          0
-        ]
-      }
+      "minecraft:map_color": "#888888"
     },
-    "permutations": []
+    "permutations": [
+      {
+        "condition": "q.block_state('lit:axis') == 'x'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              90
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:axis') == 'y'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('lit:axis') == 'z'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              90,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    ]
   }
 }

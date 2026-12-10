@@ -1,15 +1,4 @@
-"""材料清单 xlsx 的端到端校验：跑 C++ 自检 → 用 openpyxl 真打开 → 逐格断言。
-
-为什么非要 openpyxl：xlsx 打不开时 Excel 只会说「文件已损坏」，日志里什么都看不到。
-zip 结构、`[Content_Types].xml`、关系表、`cellXfs` 索引、inlineStr 转义、
-百分比数字格式，任何一处写错都是这个结果，所以必须用真正的解析器过一遍。
-
-用法：
-    cd tools/xlsx-check
-    xmake f -P . -y -p windows -a x64 -m release
-    xmake -P . -y
-    python check.py            # 需要 openpyxl
-"""
+"""用 openpyxl 打开导出的材料表并检查单元格。"""
 
 from __future__ import annotations
 

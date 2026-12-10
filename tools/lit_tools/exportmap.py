@@ -1,32 +1,4 @@
-"""exportmap — 生成 `resources/data/export_map.json`（基岩 → Java 反查表）。
-
-导出 `.litematic` 需要把 BDS 里的方块（基岩口径）翻回 Java 口径：
-名字要变成 Java 的注册名，状态名要变成 Java 的属性名（`facing_direction` → `facing`、
-`pillar_axis` → `axis`、`weirdo_direction` → `facing` …）。
-
-数据来源（**不手写**）：
-
-* 旧项目 `src/mappings/BlockMappingRegistry.js`：约 880 条
-  `"minecraft:<java>":{b:"<bedrock>", …, s:{<javaKey>:"<bedrockKey>"}}` 对照；
-* `resources/data/java_bedrock.json`：Java 名与基岩注册名不同的那些（名字一致的不必列出）。
-
-输出结构::
-
-    {
-      "schema": 1,
-      "count": <条目数>,
-      "blocks": {
-        "<bedrock 裸名>": {
-          "java": "minecraft:<java>",
-          "states": {"<bedrockKey>": "<javaKey>", ...},
-          "aliases": ["minecraft:<另一个 java 名>", ...]
-        }
-      }
-    }
-
-C++ 侧 `mapping::BedrockToJava` 只读 `blocks`；状态值域的翻译（0..5 → north/south/…）
-在代码里，不在这张表里 —— 表只负责「键叫什么」。
-"""
+"""生成基岩到 Java 的导出映射，包括名称和状态值转换。"""
 
 from __future__ import annotations
 
@@ -40,7 +12,7 @@ from . import paths
 
 SCHEMA = 1
 
-#: 旧项目位置：允许用环境变量覆盖（CI 上没有旧仓库时跳过状态对照）。
+# 缺少旧仓库时只能生成部分导出规则。
 LEGACY_ENV = "LITEMATICABE_LEGACY"
 DEFAULT_LEGACY = Path("D:/GitHub/LitematicaBE")
 
@@ -53,7 +25,6 @@ KEYVAL_RE = re.compile(r'([a-z0-9_]+)\s*:\s*"([a-z0-9_:]+)"')
 class Report:
     names: int = 0
     state_maps: int = 0
-    aliases: int = 0
     from_java_bedrock: int = 0
     legacy: Path | None = None
     warnings: list[str] = field(default_factory=list)
@@ -93,11 +64,7 @@ def build() -> tuple[dict, Report]:
         text = _read_text(registry)
         for java_name, bedrock_name in NAME_RE.findall(text):
             bedrock = _bare(bedrock_name)
-            entry = blocks.setdefault(bedrock, {"java": f"minecraft:{java_name}", "states": {}})
-            if entry["java"] != f"minecraft:{java_name}":
-                entry.setdefault("aliases", []).append(f"minecraft:{java_name}")
-                report.aliases += 1
-        report.names = len(blocks)
+            blocks.setdefault(bedrock, {"java": f"minecraft:{java_name}", "states": {}})
 
         for java_name, body in STATE_RE.findall(text):
             pairs = KEYVAL_RE.findall(body)
@@ -112,7 +79,6 @@ def build() -> tuple[dict, Report]:
                 continue
             for java_key, bedrock_key in pairs:
                 target["states"].setdefault(_bare(bedrock_key), java_key)
-            report.state_maps += 1
 
     # java_bedrock.json：补「名字不同但旧表没覆盖」的条目
     java_bedrock = paths.data_dir() / "java_bedrock.json"
@@ -123,25 +89,27 @@ def build() -> tuple[dict, Report]:
             entry = blocks.setdefault(bedrock, {"java": f"minecraft:{_bare(java_name)}", "states": {}})
             if entry["java"] == f"minecraft:{_bare(java_name)}":
                 report.from_java_bedrock += 1
-            else:
-                aliases = entry.setdefault("aliases", [])
-                alias = f"minecraft:{_bare(java_name)}"
-                if alias not in aliases:
-                    aliases.append(alias)
-                    report.aliases += 1
 
-    # 空 states / 空 aliases 不落盘，文件更小也更好读
-    for entry in blocks.values():
+    # 基岩旧陶瓦名换成 Java 现行标识。
+    blocks["hardened_clay"] = {"java": "minecraft:terracotta"}
+    blocks["normal_stone_stairs"] = {"java": "minecraft:stone_stairs"}
+    blocks["stone_stairs"] = {"java": "minecraft:cobblestone_stairs"}
+    blocks["pale_oak_standing_sign"] = {"java": "minecraft:pale_oak_sign"}
+    blocks["poplar_standing_sign"] = {"java": "minecraft:poplar_sign"}
+    blocks["prismarine_bricks_stairs"] = {"java": "minecraft:prismarine_brick_stairs"}
+
+    # 同名使用运行时默认值；有状态映射的条目仍保留。
+    for bedrock, entry in blocks.items():
+        if entry.get("java") == f"minecraft:{bedrock}":
+            entry.pop("java")
         if not entry.get("states"):
             entry.pop("states", None)
-        if not entry.get("aliases"):
-            entry.pop("aliases", None)
 
+    report.names = sum("java" in entry for entry in blocks.values())
+    report.state_maps = sum("states" in entry for entry in blocks.values())
     payload = {
         "schema": SCHEMA,
-        "source": str(registry) if registry else "builtin",
-        "count": len(blocks),
-        "blocks": dict(sorted(blocks.items())),
+        "blocks": {name: entry for name, entry in sorted(blocks.items()) if entry},
     }
     return payload, report
 

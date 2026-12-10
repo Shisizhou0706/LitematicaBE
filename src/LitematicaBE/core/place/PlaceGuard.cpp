@@ -2,6 +2,7 @@
 
 #include "mc/nbt/ByteTag.h"
 #include "mc/nbt/CompoundTag.h"
+#include "mc/nbt/IntTag.h"
 #include "mc/nbt/ListTag.h"
 #include "mc/nbt/StringTag.h"
 #include "mc/nbt/Tag.h"
@@ -12,7 +13,6 @@
 #include "mc/world/item/ItemStackBase.h"
 #include "mc/world/level/block/Block.h"
 #include "mc/world/level/block/BlockType.h"
-#include "mc/world/level/block/actor/BlockActorType.h"
 
 #include <algorithm>
 #include <array>
@@ -31,39 +31,7 @@ bool nameHas(std::string_view haystack, std::string_view needle) {
     return haystack.find(needle) != std::string_view::npos;
 }
 
-// `BlockType` 是注册表单例，生命周期等于进程 —— 指针做键即可。
-std::unordered_map<::BlockType const*, RiskBits> gRiskCache;
-
-RiskBits computeRisk(::BlockType const& type) {
-    RiskBits bits;
-
-    // 有方块实体：`BlockItem::_useOn` 在写入之后还会按原物品做实体/数据后处理，
-    // 程序化放置会错配，直接不碰。
-    if (type.mBlockEntityType != ::BlockActorType::Undefined) {
-        bits.blockEntity = true;
-    }
-
-    auto const& name = type.getTypeName();
-
-    // 流体本轮不纳入放置范围。
-    if (nameHas(name, "water") || nameHas(name, "lava") || nameHas(name, "flowing")) {
-        bits.fluid = true;
-    }
-
-    // 多格方块：一次放置会写两格，逐格改写会拼出「目标方块 + 原方块残肢」。
-    if (nameHas(name, "door") || name == "minecraft:bed" || nameHas(name, "double_plant")) {
-        bits.multiblock = true;
-    }
-    if (name == "minecraft:tall_grass" || name == "minecraft:large_fern" || name == "minecraft:sunflower"
-        || name == "minecraft:lilac" || name == "minecraft:rose_bush" || name == "minecraft:peony") {
-        bits.multiblock = true;
-    }
-
-    return bits;
-}
-
-// 可顶替物品类型表：投影打印机在 `onlyAir=false` 时允许覆盖这些方块。
-// 不收藤蔓 / 睡莲 / 甘蔗 / 珊瑚扇（它们是玩家可能故意保留的装饰），要顶掉请用配置的 `extraReplaceable` 显式追加。
+// 玩家常用的装饰不默认覆盖，可在 extraReplaceable 中追加。
 constexpr std::string_view kReplaceable[] = {
     "minecraft:short_grass",    "minecraft:grass",          "minecraft:tallgrass",
     "minecraft:fern",           "minecraft:large_fern",     "minecraft:double_plant",
@@ -78,18 +46,11 @@ constexpr std::string_view kReplaceable[] = {
 
 } // namespace
 
-// ─────────────────────────── 潜影盒 ───────────────────────────
-//
-// 潜影盒的内容不在容器槽位里：槽位上只有一个物品栈，东西放在该栈的 `mUserData`（物品 NBT）中。
-//
-// 结构：{ Items: [ { Name: "minecraft:stone", Count: 5b, Damage: 0s, Slot: 0b }, ... ] }
-// 往根层写 Items 会被引擎丢弃、写进 tag.Items 才保留。
-// 少数导出工具/附加包会按 Java 习惯包一层 `BlockEntityTag`。
-// 全部实时解析。
+// 潜影盒的物品列表保存在物品 NBT 中，兼容工具写出的 BlockEntityTag。
+// 写入内容须保存在物品的 tag 中，根级 Items 会被引擎忽略。
 
 namespace {
 
-// 潜影盒 NBT 里的内容列表（只读）。
 ::ListTag const* containerItemsOf(::CompoundTag const* root) {
     if (root == nullptr) {
         return nullptr;
@@ -106,7 +67,6 @@ namespace {
     return nullptr;
 }
 
-// 潜影盒 NBT 里的内容列表（可写）。
 ::ListTag* mutableContainerItemsOf(::CompoundTag* root) {
     if (root == nullptr) {
         return nullptr;
@@ -132,7 +92,7 @@ namespace {
 
 ::CompoundTag* asMutableEntry(::UniqueTagPtr const& tag) { return const_cast<::CompoundTag*>(asEntry(tag)); }
 
-// `Items` 里一项的方块 ID。基岩版字段名是 `Name`，个别工具会写成 `id`。
+// 兼容工具写出的 id，基岩原生字段是 Name。
 std::string_view entryName(::CompoundTag const& entry) {
     if (entry.contains("Name", ::Tag::Type::String)) {
         return entry.at("Name").get<::StringTag>();
@@ -143,7 +103,7 @@ std::string_view entryName(::CompoundTag const& entry) {
     return {};
 }
 
-// `Items` 里一项的数量。基岩版规范是 Byte，工具产物可能是 Short/Int，都读得下。
+// 原生数量用 Byte，同时兼容 Short 和 Int。
 int entryCount(::CompoundTag const& entry) {
     if (entry.contains("Count", ::Tag::Type::Byte)) {
         return static_cast<int>(entry.at("Count").get<::ByteTag>());
@@ -157,12 +117,12 @@ int entryCount(::CompoundTag const& entry) {
     return 0;
 }
 
-// 这个物品栈是不是潜影盒。基岩版没有「容器物品」标记，按方块类型名匹配。
+// 基岩版没有容器物品标记，按方块类型名判断。
 bool isShulkerStack(::ItemStackBase const& stack) {
     if (stack.isNull() || stack.mCount == 0 || stack.mUserData == nullptr) {
         return false;
     }
-    auto const* item = stack.getItem();
+    auto const* item = stack.mItem.get();
     if (item == nullptr) {
         return false;
     }
@@ -170,13 +130,22 @@ bool isShulkerStack(::ItemStackBase const& stack) {
     return type != nullptr && nameHas(type->getTypeName(), "shulker_box");
 }
 
-// 从潜影盒里扣 `want` 个 `type`，返回实扣数量。
-//
-// 在 `userData` 的**副本**上改，全部成功才整体写回：中途任何一步不成立都不会破坏原 NBT。
+// 在 NBT 副本上扣除物品，成功后再整体写回。
 int takeFromContainer(::ItemStackBase& stack, ::BlockType const& type, int want) {
     if (want <= 0 || !isShulkerStack(stack)) {
         return 0;
     }
+
+    auto const* items = containerItemsOf(stack.mUserData.get());
+    if (items == nullptr) return 0;
+
+    auto const& wantName = type.getTypeName();
+    std::size_t first = 0;
+    for (; first < items->size(); ++first) {
+        auto const* entry = asEntry((*items)[first]);
+        if (entry && entryName(*entry) == wantName && entryCount(*entry) > 0) break;
+    }
+    if (first == items->size()) return 0;
 
     auto                           cloned = stack.mUserData->copy();
     std::unique_ptr<::CompoundTag> owned{static_cast<::CompoundTag*>(cloned.release())};
@@ -189,10 +158,9 @@ int takeFromContainer(::ItemStackBase& stack, ::BlockType const& type, int want)
         return 0;
     }
 
-    auto const& wantName  = type.getTypeName();
     int         remaining = want;
 
-    for (std::size_t i = 0; i < list->size() && remaining > 0;) {
+    for (std::size_t i = first; i < list->size() && remaining > 0;) {
         auto* entry = asMutableEntry((*list)[i]);
         if (entry == nullptr || entryName(*entry) != wantName) {
             ++i;
@@ -223,20 +191,36 @@ int takeFromContainer(::ItemStackBase& stack, ::BlockType const& type, int want)
 
 } // namespace
 
-RiskBits const& riskBitsOf(::BlockType const& type) {
-    if (auto const it = gRiskCache.find(&type); it != gRiskCache.end()) {
-        return it->second;
+std::optional<PairPart> pairPart(::Block const& block) {
+    std::string_view const name = block.getTypeName();
+    bool const bed = name == "minecraft:bed";
+    if (!bed && !name.ends_with("_door") && name != "minecraft:double_plant"
+        && name != "minecraft:tall_grass" && name != "minecraft:large_fern" && name != "minecraft:sunflower"
+        && name != "minecraft:lilac" && name != "minecraft:rose_bush" && name != "minecraft:peony"
+        && name != "minecraft:pitcher_plant" && name != "minecraft:small_dripleaf_block") {
+        return std::nullopt;
     }
-    return gRiskCache.emplace(&type, computeRisk(type)).first->second;
+    auto const& nbt = *block.mSerializationId;
+    if (!nbt.contains("states", ::Tag::Type::Compound)) return std::nullopt;
+    auto const& states = nbt.at("states").get<::CompoundTag>();
+    auto const* half = bed ? "head_piece_bit" : "upper_block_bit";
+    if (!states.contains(half, ::Tag::Type::Byte)) return std::nullopt;
+    bool const secondary = static_cast<int>(states.at(half).get<::ByteTag>()) != 0;
+    if (!bed) return PairPart{secondary, 0, 1, 0};
+    if (!states.contains("direction", ::Tag::Type::Int)) return std::nullopt;
+    switch (static_cast<int>(states.at("direction").get<::IntTag>())) {
+    case 0: return PairPart{secondary, 0, 0, 1};
+    case 1: return PairPart{secondary, -1, 0, 0};
+    case 2: return PairPart{secondary, 0, 0, -1};
+    case 3: return PairPart{secondary, 1, 0, 0};
+    default: return std::nullopt;
+    }
 }
 
-bool isRiskyType(::BlockType const& type, RiskFilter filter) {
-    auto const& bits = riskBitsOf(type);
-    return (filter.blockEntity && bits.blockEntity) || (filter.multiblock && bits.multiblock)
-        || (filter.fluid && bits.fluid);
+bool isFluidType(::BlockType const& type) {
+    auto const& name = type.getTypeName();
+    return nameHas(name, "water") || nameHas(name, "lava") || nameHas(name, "flowing");
 }
-
-bool isFluidType(::BlockType const& type) { return riskBitsOf(type).fluid; }
 
 bool stackIsBlockType(::ItemStackBase const& stack, ::BlockType const& type) {
     if (stack.isNull() || stack.mCount == 0) {
@@ -245,8 +229,9 @@ bool stackIsBlockType(::ItemStackBase const& stack, ::BlockType const& type) {
     if (stack.mBlock != nullptr && &stack.mBlock->getBlockType() == &type) {
         return true;
     }
-    auto const* item = stack.getItem();
-    return item != nullptr && item->mBlockType->get() == &type;
+    auto const* item = stack.mItem.get();
+    return item != nullptr && (item->mBlockType->get() == &type
+        || (type.getTypeName() == "minecraft:bed" && stack.getTypeName() == "minecraft:bed"));
 }
 
 int findBlockItemSlot(::Inventory& inv, ::BlockType const& type, int preferSlot) {
@@ -266,6 +251,17 @@ int findBlockItemSlot(::Inventory& inv, ::BlockType const& type, int preferSlot)
     return -1;
 }
 
+bool hasBlockItem(::Inventory& inv, ::BlockType const& type, int skipSlot) {
+    int const size = inv.getContainerSize();
+    for (int i = 0; i < size; ++i) {
+        if (i != skipSlot && stackIsBlockType(inv.getItem(i), type)) return true;
+    }
+    for (int i = 0; i < size; ++i) {
+        if (i != skipSlot && countInContainer(inv.getItem(i), type) > 0) return true;
+    }
+    return false;
+}
+
 int countBlockItem(::Inventory& inv, ::BlockType const& type, int skipSlot) {
     int const size  = inv.getContainerSize();
     int       total = 0;
@@ -278,7 +274,6 @@ int countBlockItem(::Inventory& inv, ::BlockType const& type, int skipSlot) {
             total += static_cast<int>(stack.mCount);
             continue;
         }
-        // 潜影盒：内容在物品 NBT 里，实时解析（不缓存）
         total += countInContainer(stack, type);
     }
     return total;
@@ -302,7 +297,7 @@ int countInContainer(::ItemStackBase const& stack, ::BlockType const& type) {
         if (entry == nullptr || entryName(*entry) != wantName) {
             continue;
         }
-        total += entryCount(*entry);
+        total += std::max(0, entryCount(*entry));
     }
     return total;
 }
@@ -314,7 +309,6 @@ int takeBlockItem(::Inventory& inv, ::BlockType const& type, int want, int skipS
     int const size      = inv.getContainerSize();
     int       remaining = want;
 
-    // 1) 先扣直接放在槽位里的方块物品（不碰 NBT，代价最低）
     for (int i = 0; i < size && remaining > 0; ++i) {
         if (i == skipSlot) {
             continue;
@@ -333,7 +327,6 @@ int takeBlockItem(::Inventory& inv, ::BlockType const& type, int want, int skipS
         remaining -= take;
     }
 
-    // 2) 不够再从潜影盒里掏（每次实时读写 NBT，不缓存）
     for (int i = 0; i < size && remaining > 0; ++i) {
         if (i == skipSlot) {
             continue;
@@ -346,6 +339,70 @@ int takeBlockItem(::Inventory& inv, ::BlockType const& type, int want, int skipS
     }
 
     return want - remaining;
+}
+
+void ShulkerMaterialIndex::build() {
+    // 倒序建表，扣完 vector 末尾的盒子后，直接取下一个背包槽位。
+    for (int i = mInventory.getContainerSize(); i-- > 0;) {
+        auto const& stack = mInventory.getItem(i);
+        if (!isShulkerStack(stack)) continue;
+        auto const* items = containerItemsOf(stack.mUserData.get());
+        if (!items) continue;
+
+        for (std::size_t j = 0; j < items->size(); ++j) {
+            auto const* entry = asEntry((*items)[j]);
+            if (!entry) continue;
+            auto const name = entryName(*entry);
+            int const count = entryCount(*entry);
+            if (name.empty() || count <= 0) continue;
+
+            auto& slots = mSlots[std::string{name}];
+            if (slots.empty() || slots.back().index != i) slots.push_back({i, 0});
+            slots.back().remaining += count;
+        }
+    }
+    mBuilt = true;
+}
+
+void ShulkerMaterialIndex::invalidate() {
+    mSlots.clear();
+    mBuilt = false;
+}
+
+ShulkerMaterialIndex::Slot* ShulkerMaterialIndex::firstSlot(::BlockType const& type) {
+    if (!mBuilt) build();
+    auto const it = mSlots.find(type.getTypeName());
+    return it == mSlots.end() || it->second.empty() ? nullptr : &it->second.back();
+}
+
+int ShulkerMaterialIndex::findSlot(::BlockType const& type) {
+    auto const* cached = firstSlot(type);
+    if (!cached) return -1;
+    if (cached->index < mInventory.getContainerSize()
+        && countInContainer(mInventory.getItem(cached->index), type) == cached->remaining) {
+        return cached->index;
+    }
+
+    invalidate();
+    auto const* refreshed = firstSlot(type);
+    return refreshed ? refreshed->index : -1;
+}
+
+bool ShulkerMaterialIndex::takeOne(::BlockType const& type, int slot) {
+    auto const it = mSlots.find(type.getTypeName());
+    if (slot >= 0 && slot < mInventory.getContainerSize() && it != mSlots.end()
+        && !it->second.empty() && it->second.back().index == slot) {
+        auto& slots = it->second;
+        auto& stack = const_cast<::ItemStack&>(mInventory.getItem(slot));
+        if (countInContainer(stack, type) == slots.back().remaining && takeFromContainer(stack, type, 1) == 1) {
+            if (--slots.back().remaining == 0) slots.pop_back();
+            return true;
+        }
+    }
+
+    // 方块写入可能同步触发其它插件操作背包，重新按最新库存扣料。
+    invalidate();
+    return takeBlockItem(mInventory, type, 1) == 1;
 }
 
 bool isReplaceableForPrint(::Block const& block, std::string_view const* extra, unsigned extraCount) {
