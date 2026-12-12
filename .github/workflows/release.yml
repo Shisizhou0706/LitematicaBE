@@ -26,6 +26,12 @@ jobs:
         with:
           llvm-version: 22
 
+      - name: Prepare HologramLib SDK
+        shell: pwsh
+        run: |
+          $env:PATH = "$env:LLVM_PATH\bin;$env:PATH"
+          python .github/scripts/setup-hologramlib.py
+
       - run: |
           xmake repo -u
 
@@ -72,6 +78,13 @@ jobs:
 
       - run: |
           xmake -w -y
+
+      - name: Verify bundled holo_core.dll
+        shell: pwsh
+        run: |
+          if ((Get-FileHash bin/LitematicaBE/holo_core.dll).Hash -ne (Get-FileHash hologramlib/holo_core.dll).Hash) {
+            throw 'Bundled holo_core.dll does not match the SDK'
+          }
 
       - uses: actions/upload-artifact@v7
         with:
@@ -120,6 +133,7 @@ jobs:
           [[ "$RELEASE_TAG" == v* ]] || exit 1
           archive="LitematicaBE-${RELEASE_TAG#v}-server-win-x64.zip"
           zip -r "../$archive" .
+          unzip -tq "../$archive" LitematicaBE/holo_core.dll
           printf 'archive=%s\n' "$archive" >> "$GITHUB_OUTPUT"
         working-directory: artifact
 
