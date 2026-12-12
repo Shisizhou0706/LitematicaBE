@@ -9,8 +9,10 @@
 #include "LitematicaBE/mapping/BlockStateResolve.h"
 #include "LitematicaBE/mapping/BlockStateText.h"
 #include "LitematicaBE/mapping/GhostMap.h"
+#include "LitematicaBE/mapping/PlaceRegistry.h"
 #include "LitematicaBE/mapping/PlaceResolve.h"
 #include "LitematicaBE/mapping/ProjectionMapping.h"
+#include "LitematicaBE/mapping/RedstonePlacement.h"
 #include "LitematicaBE/mapping/RedstoneWireGhost.h"
 #include "mc/server/commands/CommandOutput.h"
 
@@ -68,6 +70,7 @@ bool ProjectionSession::begin(
     std::vector<mapping::ProjectionModel> projectionPalette;
     std::vector<bool> inferWire;
     std::vector<mapping::PlaceResolve::Result> placementPalette;
+    decltype(mAssistPlacementOverrides) assistPlacementOverrides;
     auto& placer = mapping::PlaceResolve::getInstance();
     std::size_t usable = 0;
     std::size_t incompleteJavaStates = 0;
@@ -92,13 +95,30 @@ bool ProjectionSession::begin(
             auto [it, inserted] = projectionIds.try_emplace(source);
             auto& resolved = it->second;
             if (inserted) {
+                resolved.paletteId = static_cast<std::uint32_t>(palette.size());
+                auto rememberAssistTarget = [&](mapping::BedrockBlockState const& block) {
+                    // 伸出的活塞头由活塞本体生成，蓝图中的头不单独消耗物品。
+                    if (mapping::isPistonExtensionBlock(block.name)) {
+                        assistPlacementOverrides.emplace(resolved.paletteId, nullptr);
+                        return;
+                    }
+                    auto const inactive = mapping::inactiveRedstonePlacement(block);
+                    if (!inactive) return;
+                    auto const* target = isMcstructure
+                        ? mapping::detail::lookupBedrockTarget(inactive->name, inactive->states)
+                        : mapping::detail::lookupJavaTarget(inactive->name, inactive->states);
+                    assistPlacementOverrides.emplace(resolved.paletteId, target);
+                };
                 if (isMcstructure) {
-                    mapping::BedrockBlockState block{std::string(sourceName), properties};
+                    mapping::BedrockBlockState block{mapping::detail::withNamespace(sourceName), properties};
                     placementPalette.push_back(placer.resolve(block));
+                    rememberAssistTarget(block);
+                    if (block.name != sourceName) block.name = sourceName;
                     projectionPalette.push_back({std::move(block)});
                 } else {
                     auto const mapped = javaMap.map(sourceName, properties);
                     placementPalette.push_back(placer.resolve(mapped, sourceName, !properties.empty()));
+                    if (mapped.kind == mapping::JavaBlockMap::Kind::Mapped) rememberAssistTarget(mapped.primary);
                     projectionPalette.push_back(mapping::prepareProjectionModel(sourceName, properties, mapped.primary));
                     if (mapped.extra) {
                         auto extra = mapping::buildStateText(mapped.extra->name, mapped.extra->states);
@@ -116,10 +136,11 @@ bool ProjectionSession::begin(
                     }
                 }
                 inferWire.push_back(mapping::hasMissingWireConnections(projectionPalette.back().block));
-                if (placementPalette.back().block) ++usable;
+                auto const assist = assistPlacementOverrides.find(resolved.paletteId);
+                usable += (assist == assistPlacementOverrides.end() ? placementPalette.back().block : assist->second)
+                    != nullptr;
                 auto const model = mapping::projectionState(projectionPalette.back(), 0);
                 resolved.valid = states.resolve(model, resolved.runtimeId);
-                resolved.paletteId = static_cast<std::uint32_t>(palette.size());
                 resolved.occludes = resolved.valid && occlusion.occludes(ref.name);
                 if (!resolved.valid && firstBadId.empty()) firstBadId = model.empty() ? source : model;
                 palette.push_back(std::move(source));
@@ -234,6 +255,8 @@ bool ProjectionSession::begin(
     mProjectionPalette = std::move(projectionPalette);
     mPlacementPalette = std::move(placementPalette);
     mRotatedPlacementPalette.clear();
+    mAssistPlacementOverrides = std::move(assistPlacementOverrides);
+    mRotatedAssistPlacementOverrides.clear();
     std::int32_t minY = pending.front().y;
     std::int32_t maxY = pending.front().y;
     for (auto const& block : pending) {
@@ -271,6 +294,7 @@ bool ProjectionSession::begin(
     }
     mBounds = LayerRange{minY, maxY};
     mShown  = LayerRange{minY, minY - 1}; // 空区间
+    mLastShown.reset();
 
     mBaseX      = baseX;
     mBaseZ      = baseZ;
@@ -307,7 +331,7 @@ bool ProjectionSession::begin(
     }
     if (overflow) {
         output.error(
-            "投影超过收集上限 {} 格，只处理了前 {} 格（改 config/projection.json 的 maxLoadBlocks 可放宽）",
+            "投影超过收集上限 {} 格，只处理前 {} 格（详情见 config/projection.json maxLoadBlocks 项）",
             collectCap,
             collectCap
         );

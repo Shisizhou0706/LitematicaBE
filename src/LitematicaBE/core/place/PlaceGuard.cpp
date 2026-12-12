@@ -1,4 +1,5 @@
 #include "LitematicaBE/core/place/PlaceGuard.h"
+#include "LitematicaBE/mapping/RedstonePlacement.h"
 
 #include "mc/deps/nbt/ByteTag.h"
 #include "mc/deps/nbt/CompoundTag.h"
@@ -8,6 +9,7 @@
 #include "mc/deps/nbt/Tag.h"
 #include "mc/deps/nbt/UniqueTagPtr.h"
 #include "mc/world/actor/player/Inventory.h"
+#include "mc/world/actor/player/Player.h"
 #include "mc/world/item/Item.h"
 #include "mc/world/item/ItemStack.h"
 #include "mc/world/item/ItemStackBase.h"
@@ -103,6 +105,10 @@ std::string_view entryName(::CompoundTag const& entry) {
     return {};
 }
 
+std::string_view entryMaterialName(::CompoundTag const& entry) {
+    return mapping::redstonePlacementItemName(entryName(entry));
+}
+
 // 原生数量用 Byte，同时兼容 Short 和 Int。
 int entryCount(::CompoundTag const& entry) {
     if (entry.contains("Count", ::Tag::Type::Byte)) {
@@ -139,11 +145,11 @@ int takeFromContainer(::ItemStackBase& stack, ::BlockType const& type, int want)
     auto const* items = containerItemsOf(stack.mUserData.get());
     if (items == nullptr) return 0;
 
-    auto const& wantName = type.getTypeName();
+    auto const wantName = mapping::redstonePlacementItemName(type.getTypeName());
     std::size_t first = 0;
     for (; first < items->size(); ++first) {
         auto const* entry = asEntry((*items)[first]);
-        if (entry && entryName(*entry) == wantName && entryCount(*entry) > 0) break;
+        if (entry && entryMaterialName(*entry) == wantName && entryCount(*entry) > 0) break;
     }
     if (first == items->size()) return 0;
 
@@ -162,7 +168,7 @@ int takeFromContainer(::ItemStackBase& stack, ::BlockType const& type, int want)
 
     for (std::size_t i = first; i < list->size() && remaining > 0;) {
         auto* entry = asMutableEntry((*list)[i]);
-        if (entry == nullptr || entryName(*entry) != wantName) {
+        if (entry == nullptr || entryMaterialName(*entry) != wantName) {
             ++i;
             continue;
         }
@@ -230,8 +236,11 @@ bool stackIsBlockType(::ItemStackBase const& stack, ::BlockType const& type) {
         return true;
     }
     auto const* item = stack.mItem.get();
+    auto const& name = type.getTypeName();
+    auto const materialName = mapping::redstonePlacementItemName(name);
     return item != nullptr && (item->mBlockType == &type
-        || (type.getTypeName() == "minecraft:bed" && stack.getTypeName() == "minecraft:bed"));
+        || (name == "minecraft:bed" && stack.getTypeName() == "minecraft:bed")
+        || (materialName != name && mapping::redstonePlacementItemName(stack.getTypeName()) == materialName));
 }
 
 int findBlockItemSlot(::Inventory& inv, ::BlockType const& type, int preferSlot) {
@@ -290,11 +299,11 @@ int countInContainer(::ItemStackBase const& stack, ::BlockType const& type) {
         return 0;
     }
 
-    auto const& wantName = type.getTypeName();
+    auto const wantName = mapping::redstonePlacementItemName(type.getTypeName());
     int         total    = 0;
     for (std::size_t i = 0; i < list->size(); ++i) {
         auto const* entry = asEntry((*list)[i]);
-        if (entry == nullptr || entryName(*entry) != wantName) {
+        if (entry == nullptr || entryMaterialName(*entry) != wantName) {
             continue;
         }
         total += std::max(0, entryCount(*entry));
@@ -352,7 +361,7 @@ void ShulkerMaterialIndex::build() {
         for (std::size_t j = 0; j < items->size(); ++j) {
             auto const* entry = asEntry((*items)[j]);
             if (!entry) continue;
-            auto const name = entryName(*entry);
+            auto const name = entryMaterialName(*entry);
             int const count = entryCount(*entry);
             if (name.empty() || count <= 0) continue;
 
@@ -371,7 +380,7 @@ void ShulkerMaterialIndex::invalidate() {
 
 ShulkerMaterialIndex::Slot* ShulkerMaterialIndex::firstSlot(::BlockType const& type) {
     if (!mBuilt) build();
-    auto const it = mSlots.find(type.getTypeName());
+    auto const it = mSlots.find(std::string{mapping::redstonePlacementItemName(type.getTypeName())});
     return it == mSlots.end() || it->second.empty() ? nullptr : &it->second.back();
 }
 
@@ -388,21 +397,88 @@ int ShulkerMaterialIndex::findSlot(::BlockType const& type) {
     return refreshed ? refreshed->index : -1;
 }
 
-bool ShulkerMaterialIndex::takeOne(::BlockType const& type, int slot) {
-    auto const it = mSlots.find(type.getTypeName());
-    if (slot >= 0 && slot < mInventory.getContainerSize() && it != mSlots.end()
-        && !it->second.empty() && it->second.back().index == slot) {
-        auto& slots = it->second;
-        auto& stack = const_cast<::ItemStack&>(mInventory.getItem(slot));
-        if (countInContainer(stack, type) == slots.back().remaining && takeFromContainer(stack, type, 1) == 1) {
-            if (--slots.back().remaining == 0) slots.pop_back();
-            return true;
+::ItemStack ShulkerMaterialIndex::extractOne(::BlockType const& type, int slot) {
+    if (slot < 0 || slot != findSlot(type)) return {};
+
+    auto const materialName = mapping::redstonePlacementItemName(type.getTypeName());
+    auto const it = mSlots.find(std::string{materialName});
+    auto& slots = it->second;
+    auto& box = const_cast<::ItemStack&>(mInventory.getItem(slot));
+    auto const* entries = containerItemsOf(box.mUserData.get());
+    if (!entries) return {};
+
+    for (std::size_t i = 0; i < entries->size(); ++i) {
+        auto const* entry = asEntry((*entries)[i]);
+        if (!entry || entryMaterialName(*entry) != materialName || entryCount(*entry) <= 0) continue;
+        auto tag = *entry;
+        tag["Name"] = ::StringTag(std::string{entryName(*entry)});
+        tag["Count"] = ::ByteTag(1);
+        auto item = ::ItemStack::fromTag(tag);
+        if (!stackIsBlockType(item, type) || takeFromContainer(box, type, 1) != 1) return {};
+        if (--slots.back().remaining == 0) slots.pop_back();
+        return item;
+    }
+    return {};
+}
+
+EquipResult equipPlacementItem(
+    ::Player& player,
+    ::Block const& target,
+    ShulkerMaterialIndex& shulkers,
+    HotbarSelection selection,
+    bool creativeSupply
+) {
+    auto& inventory = player.getInventory();
+    auto const& type = target.getBlockType();
+    constexpr int hotbarSize = 9;
+    int const size = inventory.getContainerSize();
+    int const selected = player.getSelectedItemSlot();
+    if (selected < 0 || selected >= std::min(hotbarSize, size)) return EquipResult::NoSpace;
+
+    int const slot = findBlockItemSlot(inventory, type, selected);
+    if (slot == selected) return EquipResult::Ready;
+    if (slot >= 0) {
+        if (slot < hotbarSize && selection == HotbarSelection::PreferMatching) {
+            player.setSelectedSlot(slot);
+        } else {
+            ::ItemStack previous = inventory.getItem(selected);
+            ::ItemStack material = inventory.getItem(slot);
+            if (isContainerStack(previous) || isContainerStack(material)) shulkers.invalidate();
+            inventory.setItem(slot, previous);
+            inventory.setItem(selected, material);
         }
+        return EquipResult::Changed;
     }
 
-    // 方块写入可能同步触发其它插件操作背包，重新按最新库存扣料。
-    invalidate();
-    return takeBlockItem(mInventory, type, 1) == 1;
+    int const boxSlot = creativeSupply ? -1 : shulkers.findSlot(type);
+    if (!creativeSupply && boxSlot < 0) return EquipResult::Missing;
+
+    // 潜影盒留在原位。若主手有物品，先为它留出一个可写回的空槽。
+    int empty = selected;
+    if (!inventory.getItem(selected).isNull()) {
+        empty = 0;
+        while (empty < size && !inventory.getItem(empty).isNull()) ++empty;
+        if (empty == size) return EquipResult::NoSpace;
+    }
+
+    ::ItemStack material;
+    if (creativeSupply) material.reinit(target, 1);
+    else material = shulkers.extractOne(type, boxSlot);
+    if (!stackIsBlockType(material, type)) return EquipResult::Missing;
+    material.serverInitNetId();
+
+    if (empty < hotbarSize && selection == HotbarSelection::PreferMatching) {
+        inventory.setItem(empty, material);
+        if (empty != selected) player.setSelectedSlot(empty);
+    } else {
+        if (empty != selected) {
+            ::ItemStack previous = inventory.getItem(selected);
+            if (isContainerStack(previous)) shulkers.invalidate();
+            inventory.setItem(empty, previous);
+        }
+        inventory.setItem(selected, material);
+    }
+    return EquipResult::Changed;
 }
 
 bool isReplaceableForPrint(::Block const& block, std::string_view const* extra, unsigned extraCount) {

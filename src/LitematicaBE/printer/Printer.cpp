@@ -6,6 +6,7 @@
 #include "LitematicaBE/ghost/ProjectionSession.h"
 #include "LitematicaBE/mapping/BlockStateText.h"
 #include "LitematicaBE/mapping/PlaceResolve.h"
+#include "LitematicaBE/mapping/RedstonePlacement.h"
 #include "LitematicaBE/printer/PrinterConfig.h"
 
 #include "ll/api/mod/Mod.h"
@@ -92,11 +93,13 @@ bool noticeAllowed(::Player& player, std::int64_t cooldownMs) {
     return true;
 }
 
-void notifyMissingItem(::Player& player, ::BlockType const& type) {
+void notifyMissingItem(::Player& player, ::BlockType const& type, bool noSpace) {
     if (!noticeAllowed(player, gOptions.notifyCooldownMs)) {
         return;
     }
-    player.sendMessage("§e[投影打印机] 背包里没有 §f" + type.getTypeName() + "§e，已跳过该格§r");
+    player.sendMessage(noSpace
+        ? "§e[投影打印机] 背包没有空槽来换上 §f" + type.getTypeName() + "§e，已跳过该格§r"
+        : "§e[投影打印机] 背包和潜影盒里都没有 §f" + type.getTypeName() + "§e，已跳过该格§r");
 }
 
 void notifyNoShownLayer(::Player& player) {
@@ -265,7 +268,6 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
     auto const opts       = gOptions; // 本轮快照：reload 不会在一轮中途改参数
     bool const creative   = player.getPlayerGameType() == ::GameType::Creative;
     bool const needItem   = creative ? !opts.creativeFree : opts.consumeInSurvival;
-    int const  preferSlot = player.getSelectedItemSlot();
 
     std::vector<std::string_view> extraReplaceable;
     extraReplaceable.reserve(opts.extraReplaceable.size());
@@ -312,7 +314,7 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
         auto const* currentExtra = cell.extra ? &source.getExtraBlock(pos) : nullptr;
         auto const* currentOther = other ? &source.getBlock(otherPos) : nullptr;
         auto const* currentOtherExtra = otherExtra ? &source.getExtraBlock(otherPos) : nullptr;
-        bool const primaryChange = current != *cell.target;
+        bool const primaryChange = !mapping::matchesAssistPlacement(current, *cell.target);
         bool const extraChange = currentExtra && *currentExtra != *cell.extra;
         bool const otherChange = currentOther && *currentOther != *other;
         bool const otherExtraChange = currentOtherExtra && *currentOtherExtra != *otherExtra;
@@ -350,18 +352,26 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
         // 只补附加层不重复扣主方块材料。创造模式默认豁免。
         bool const needsPrimaryItem = needItem && primaryChange;
         int slot = -1;
-        int shulkerSlot = -1;
-        if (needsPrimaryItem) {
-            slot = place::findBlockItemSlot(inv, targetType, preferSlot);
-            if (slot < 0) shulkerSlot = shulkerMaterials.findSlot(targetType);
-            if (slot < 0 && shulkerSlot < 0) {
+        if (primaryChange || otherChange) {
+            auto const equip = place::equipPlacementItem(
+                player, *cell.target, shulkerMaterials, place::HotbarSelection::PreferMatching, creative && !needItem
+            );
+            bool const hasItem = equip == place::EquipResult::Ready || equip == place::EquipResult::Changed;
+            if (!hasItem && needsPrimaryItem) {
                 ++sStats.noItem;
-                notifyMissingItem(player, targetType);
+                notifyMissingItem(player, targetType, equip == place::EquipResult::NoSpace);
                 continue;
+            }
+            if (hasItem) slot = player.getSelectedItemSlot();
+            if (equip == place::EquipResult::Changed) {
+                player.sendInventory(true);
+                ++sStats.inventorySyncs;
             }
         }
 
-        auto const written = ghost::detail::writeCell(source, pos, *cell.target, cell.extra);
+        auto const written = ghost::detail::writeCell(
+            source, pos, *cell.target, cell.extra, mapping::matchesAssistPlacement
+        );
         if (other) {
             bool const anchorOk = written.primaryOk && written.extraOk;
             auto const second = anchorOk
@@ -379,14 +389,12 @@ void runForPlayer(::Player& player, ghost::ProjectionSession& session) {
 
         // 主层已落地就扣主材料，即使附加层失败；之后重试只补附加层，不重复扣料。
         if (written.primaryOk && needsPrimaryItem) {
-            if (slot < 0 || slot >= inv.getContainerSize() || !place::stackIsBlockType(inv.getItem(slot), targetType)) {
-                slot = place::findBlockItemSlot(inv, targetType, preferSlot);
-            }
-            if (slot >= 0) {
+            if (slot >= 0 && slot < inv.getContainerSize() && place::stackIsBlockType(inv.getItem(slot), targetType)) {
                 if (place::isContainerStack(inv.getItem(slot))) shulkerMaterials.invalidate();
                 inv.removeItem(slot, 1);
                 invDirty = true;
-            } else if (shulkerMaterials.takeOne(targetType, shulkerSlot)) {
+            } else if (place::takeBlockItem(inv, targetType, 1) == 1) {
+                shulkerMaterials.invalidate();
                 invDirty = true;
             } else {
                 ++sStats.freePlaced;

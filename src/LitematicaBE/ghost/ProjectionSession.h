@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <span>
 #include <string>
 #include <unordered_map>
@@ -51,6 +52,8 @@ public:
 
     // 无玩家时只准备待显示的方块批次。
     std::size_t prepareLayers(::CommandOutput& output, std::int32_t from, std::int32_t to);
+
+    void reloadDisplay(::CommandOutput& output, ::Player& player);
 
     std::size_t clear(::CommandOutput& output, ::Player& player) { return clear(output, &player); }
     std::size_t clear(::CommandOutput& output, ::Player* player);
@@ -127,7 +130,7 @@ public:
 
     // 返回 false 表示坐标不在投影内。命中时 out 为空表示无法解析目标方块。
     [[nodiscard]] bool
-    targetCell(std::int32_t x, std::int32_t y, std::int32_t z, ::Block const*& out) const;
+    targetCell(std::int32_t x, std::int32_t y, std::int32_t z, ::Block const*& out, bool shownOnly = false) const;
 
     // 记录放置进度，供打印机和放置后的显示补偿使用。
     void markFilled(std::int32_t x, std::int32_t y, std::int32_t z);
@@ -235,6 +238,9 @@ private:
     std::vector<mapping::ProjectionModel>      mProjectionPalette;
     std::vector<mapping::PlaceResolve::Result> mPlacementPalette;
     std::vector<mapping::PlaceResolve::Result> mRotatedPlacementPalette;
+    // 存在空值时跳过辅助放置，缺项时使用普通放置调色板。
+    std::unordered_map<std::uint32_t, ::Block const*> mAssistPlacementOverrides;
+    std::unordered_map<std::uint32_t, ::Block const*> mRotatedAssistPlacementOverrides;
 
     auto const& placementPalette() const {
         return mRotation == 0 ? mPlacementPalette : mRotatedPlacementPalette;
@@ -252,6 +258,7 @@ private:
     std::int32_t                mMaxZ{};
     LayerRange                  mBounds{};
     LayerRange                  mShown{};
+    std::optional<LayerRange>   mLastShown;
     Stats                       mStats{};
 };
 

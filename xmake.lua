@@ -59,7 +59,7 @@ target("LitematicaBE")
     add_rules("@levibuildscript/linkrule")
     add_rules("@levibuildscript/modpacker", {
         modName = "LitematicaBE",
-        modVersion = "26.60.2",
+        modVersion = "26.60.3",
         modPlatform = "server"
     })
 

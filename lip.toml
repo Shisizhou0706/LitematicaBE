@@ -1,6 +1,6 @@
 format = 4
 id = "github.com/Shisizhou0706/LitematicaBE"
-version = "26.60.2"
+version = "26.60.3"
 
 [info]
 name = "LitematicaBE"
@@ -8,8 +8,6 @@ description = "基岩版最好的服务端一站式投影集成插件"
 tags = ["minecraft-bedrock", "levilamina", "litematica", "projection", "schematic"]
 logo = "https://{{id}}/raw/refs/tags/v{{version}}/resources/addon/LitematicaBE_RP/pack_icon.png"
 
-# 只有服务端变体：投影是服务端能力，客户端侧不需要任何产物。
-# 前置 HologramLib 不写进 deps —— 它的发布线按 BDS 版本切分，需要与底座基线严格一致，
 # Deploy must place it under mods/ (see README). manifest.json declares the HologramLib dependency.
 
 [[variants.""]]
@@ -17,7 +15,7 @@ side = "server"
 platform = "win-x64"
 
 [variants."".deps]
-"github.com/LiteLDev/LeviLamina" = ">=26.60.0 <26.61.0"
+"github.com/LiteLDev/LeviLamina" = ">=26.60.0 <26.70.0"
 
 [[variants."".assets]]
 # lip 仅部署插件目录。插件加载时会将内嵌的 BP/RP 安装到当前存档并登记。

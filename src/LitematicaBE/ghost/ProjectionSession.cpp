@@ -88,8 +88,11 @@ ProjectionSession::findCell(std::int32_t x, std::int32_t y, std::int32_t z) cons
     return it == mIndex.end() ? nullptr : &mBlocks[it->second];
 }
 
-bool ProjectionSession::targetCell(std::int32_t x, std::int32_t y, std::int32_t z, ::Block const*& out) const {
+bool ProjectionSession::targetCell(
+    std::int32_t x, std::int32_t y, std::int32_t z, ::Block const*& out, bool shownOnly
+) const {
     auto const* entry = findCell(x, y, z);
+    if (shownOnly && entry && (entry->hidden || !isShownY(y))) entry = nullptr;
     out = entry ? assistTargetBlock(*entry) : nullptr;
     return entry != nullptr;
 }
@@ -97,6 +100,9 @@ bool ProjectionSession::targetCell(std::int32_t x, std::int32_t y, std::int32_t 
 ::Block const* ProjectionSession::assistTargetBlock(Entry const& entry) const {
     auto const& palette = placementPalette();
     if (entry.paletteId >= palette.size()) return nullptr;
+
+    auto const& overrides = mRotation == 0 ? mAssistPlacementOverrides : mRotatedAssistPlacementOverrides;
+    if (auto const it = overrides.find(entry.paletteId); it != overrides.end()) return it->second;
 
     // 含液体的炼药锅可能在严格解析时失败，因此按原始方块名取空锅。
     auto name = mapping::stateNameOf(mPalette[entry.paletteId]);
@@ -137,6 +143,7 @@ std::size_t ProjectionSession::rotate(::CommandOutput& output, ::Player* player)
 
     // 每次从原始调色板旋转，包括当前隐藏的方块。
     std::vector<mapping::PlaceResolve::Result> rotatedPlacement;
+    decltype(mAssistPlacementOverrides) rotatedAssistPlacement;
     if (turns != 0) {
         rotatedPlacement = mPlacementPalette;
         for (auto& entry : rotatedPlacement) {
@@ -149,6 +156,17 @@ std::size_t ProjectionSession::rotate(::CommandOutput& output, ::Player* player)
                 return 0;
             }
         }
+        rotatedAssistPlacement = mAssistPlacementOverrides;
+        for (auto& [id, block] : rotatedAssistPlacement) {
+            if (!block) continue;
+            block = ::VanillaBlockStateTransformUtils::transformBlock(
+                *block, static_cast<::Rotation>(turns), ::Mirror::None
+            );
+            if (!block) {
+                output.error("无法旋转到 {}°：{} 没有可用的辅助放置排列，已保留原投影", nextRotation, mPalette[id]);
+                return 0;
+            }
+        }
     }
 
     auto const wasShown = !mShownIndices.empty();
@@ -157,6 +175,7 @@ std::size_t ProjectionSession::rotate(::CommandOutput& output, ::Player* player)
     else invalidateDisplay();
 
     mRotatedPlacementPalette = std::move(rotatedPlacement);
+    mRotatedAssistPlacementOverrides = std::move(rotatedAssistPlacement);
     mRotation = nextRotation;
     for (auto& entry : mBlocks) {
         if (!entry.hidden) entry.runtimeId = *rotatedIds[entry.projectionPaletteId];

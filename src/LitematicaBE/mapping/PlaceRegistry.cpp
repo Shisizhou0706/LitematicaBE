@@ -1,4 +1,5 @@
 #include "LitematicaBE/mapping/PlaceRegistry.h"
+#include "LitematicaBE/mapping/RedstonePlacement.h"
 
 #include "mc/deps/core/string/HashedString.h"
 #include "mc/deps/nbt/CompoundTag.h"
@@ -110,3 +111,26 @@ std::string javaTargetText(::Block const& block, std::string const& name, StateP
 }
 
 } // namespace litematicabe::mapping::detail
+
+namespace litematicabe::mapping {
+
+bool matchesAssistPlacement(::Block const& current, ::Block const& target) {
+    if (current == target) return true;
+    auto const& currentName = current.getTypeName();
+    if (redstonePlacementName(currentName) != target.getTypeName()) return false;
+
+    auto const& nbt = *current.mSerializationId;
+    if (currentName == target.getTypeName()) {
+        if (!nbt.contains("states", Tag::Type::Compound)) return false;
+        auto const& states = nbt.at("states").get<CompoundTag>();
+        if (!std::ranges::any_of(states, [&](auto const& state) {
+                return isRedstoneActivationState(currentName, state.first);
+            })) return false;
+    }
+
+    auto const text = detail::javaTargetText(current, currentName, {});
+    auto const inactive = inactiveRedstonePlacement({currentName, parseStatePairs(stateBodyOf(text))});
+    return inactive && detail::lookupBedrockTarget(inactive->name, inactive->states) == &target;
+}
+
+} // namespace litematicabe::mapping

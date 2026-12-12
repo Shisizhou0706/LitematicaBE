@@ -8,7 +8,7 @@
 namespace litematicabe::printer {
 
 // 打印机在服务端线程定时执行，与直接放置共用单格写入和回读。
-// 蓝图未声明的附加层保持原状。每轮最多同步一次背包。
+// 蓝图未声明的附加层保持原状。换手时同步所选槽位，轮末批量同步余料。
 
 struct Options {
     float range{5.0f};         // 手长：球心到方块中心的欧氏距离
@@ -58,7 +58,7 @@ struct Stats {
     std::uint64_t riskySkipped{};       // 缺少匹配的另一半 / 流体
     std::uint64_t playerCellSkipped{};  // 玩家身体占用的格
     std::uint64_t playerBreakSkipped{}; // 玩家刚挖掉、冷却期内不补的格
-    std::uint64_t noItem{};             // 背包里没有目标方块
+    std::uint64_t noItem{};             // 缺料或没有空间换手
     std::uint64_t writeFailed{};        // setBlock 失败或回读不一致
     std::uint64_t inventorySyncs{};     // 背包同步次数（不是格数）
     std::uint64_t freePlaced{};         // 写成功但没扣到料（槽位在两步之间变了）

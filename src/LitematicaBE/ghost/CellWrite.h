@@ -22,19 +22,30 @@ struct CellWrite {
     bool extraOk{true};
 };
 
-inline void restorePermutation(::BlockSource& source, ::BlockPos const& pos, ::Block const& desired) {
+using PrimaryMatch = bool (*)(::Block const&, ::Block const&);
+
+inline bool exactPrimaryMatch(::Block const& current, ::Block const& desired) { return current == desired; }
+
+inline void restorePermutation(
+    ::BlockSource& source, ::BlockPos const& pos, ::Block const& desired, PrimaryMatch matches
+) {
     auto* const chunk = source.getChunkAt(pos);
     if (!chunk) return;
     auto const& landed = source.getBlock(pos);
-    if (landed == desired || landed.getTypeName() != desired.getTypeName()) return;
+    if (matches(landed, desired) || landed.getTypeName() != desired.getTypeName()) return;
     // 仅修复正常写入后同类型的排列漂移，不绕过失败写入或强塞别的类型。
     chunk->setBlockSimple(::ChunkBlockPos{pos, source.getMinHeight()}, desired);
     source.fireBlockChanged(pos, kPrimaryLayer, desired, landed, kNotifyClients,
                             ::BlockChangedEventTarget::SelfBlock, nullptr, nullptr);
 }
 
-[[nodiscard]] inline CellWrite
-writeCell(::BlockSource& source, ::BlockPos const& pos, ::Block const& desired, ::Block const* extra) {
+[[nodiscard]] inline CellWrite writeCell(
+    ::BlockSource& source,
+    ::BlockPos const& pos,
+    ::Block const& desired,
+    ::Block const* extra,
+    PrimaryMatch matches = exactPrimaryMatch
+) {
     if (!source.getChunkAt(pos)) return {};
 
     auto const& old = source.getBlock(pos);
@@ -43,11 +54,11 @@ writeCell(::BlockSource& source, ::BlockPos const& pos, ::Block const& desired, 
     if (previousExtra && *previousExtra != *extra) source.setExtraBlock(pos, *extra, kNotifyClients);
 
     // 生产覆盖时保留已有的兼容方块实体；无实体时走 Probe 的原生写入路径。
-    bool const accepted = old == desired || (std::as_const(source).getBlockEntity(pos)
+    bool const accepted = matches(old, desired) || (std::as_const(source).getBlockEntity(pos)
         ? source.setBlockAndRetainCompatibleBlockActor(pos, desired, kNotifyClients)
         : source.setBlock(pos, desired, kNotifyClients, nullptr, ::BlockChangeContext{}));
-    if (accepted) restorePermutation(source, pos, desired);
-    if (!accepted || source.getBlock(pos) != desired) {
+    if (accepted) restorePermutation(source, pos, desired, matches);
+    if (!accepted || !matches(source.getBlock(pos), desired)) {
         if (previousExtra && source.getBlock(pos).isAir() && source.getExtraBlock(pos) == *extra
             && *previousExtra != *extra) {
             source.setExtraBlock(pos, *previousExtra, kNotifyClients);
@@ -57,7 +68,7 @@ writeCell(::BlockSource& source, ::BlockPos const& pos, ::Block const& desired, 
 
     // 未声明附加层时不主动清理它；带附加层时必须双层回读。
     if (extra && source.getExtraBlock(pos) != *extra) source.setExtraBlock(pos, *extra, kNotifyClients);
-    bool const primaryMatches = source.getBlock(pos) == desired;
+    bool const primaryMatches = matches(source.getBlock(pos), desired);
     return {primaryMatches, !primaryMatches, !extra || source.getExtraBlock(pos) == *extra};
 }
 

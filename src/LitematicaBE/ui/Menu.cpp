@@ -2,6 +2,7 @@
 
 #include "LitematicaBE/ui/ActionSink.h"
 
+#include "LitematicaBE/Version.h"
 #include "LitematicaBE/command/ProbeActions.h"
 #include "LitematicaBE/command/ReportActions.h"
 #include "LitematicaBE/command/SaveActions.h"
@@ -49,9 +50,6 @@ namespace report    = litematicabe::command::report;
 namespace savetool  = litematicabe::command::savetool;
 
 using ActionFn = std::function<void(::Player&)>;
-
-constexpr char const* kVersion = "26.60.2";
-
 
 std::string onOff(bool on) { return on ? "§a开§r" : "§c关§r"; }
 
@@ -273,6 +271,8 @@ char const* pageTitle(Page page) {
         return "显示特定层";
     case Page::About:
         return "关于投影";
+    case Page::Experimental:
+        return "实验性功能";
     }
     return "LitematicaBE 控制面板";
 }
@@ -425,8 +425,7 @@ void buildProjectOps(MenuForm& menu, std::string const& name, PlayerUiState& sta
                 out.error("这份投影已经不存在");
                 return;
             }
-            target->sendCachedTo(p);
-            out.success("已启动 #{} {} 的当前显示层重发", target->id(), target->label());
+            target->reloadDisplay(out, p);
         });
     });
 
@@ -902,15 +901,31 @@ void showLayerRangeForm(::Player& player, std::string const& name) {
 
 
 void buildAbout(MenuForm& menu) {
-    menu.line("LitematicaBE " + std::string(kVersion));
-    menu.line("基岩版最好的服务端一站式投影集成插件");
-    menu.line("维护仓库：https://github.com/Shisizhou0706/LitematicaBE");
-    menu.line("原团队仓库：https://github.com/copper-lamp/LitematicaBE");
+    menu.line("§lLitematicaBE §r" + std::string(kVersion));
+    menu.line("§o基岩版最好的服务端一站式投影集成插件§r");
+    menu.line("项目仓库：");
+    menu.line("https://github.com/Shisizhou0706/LitematicaBE");
     menu.line("QQ 群：861900673");
-    menu.line("本项目为 AGPL v3.0 开源，欢迎参与贡献");
+    menu.line("本项目为 AGPL v3.0 开源");
+    menu.line("维护者：Shisizhou");
     menu.line("更多内容正在开发完善中，当前不代表最终品质");
     menu.blank();
+    menu.button("实验性功能", [](::Player& p) { showPage(p, Page::Experimental); });
     menu.button("返回", [](::Player& p) { showPage(p, Page::Main); });
+}
+
+
+void buildExperimental(MenuForm& menu, PlayerUiState const& state) {
+    menu.line("实验性功能，可能优化使用体验");
+    if (state.airPlacementEnabled) {
+        menu.line("§7同时开启轻松放置，视角对准投影即可悬空放置方块§r");
+    }
+    menu.button("悬空放置：" + onOff(state.airPlacementEnabled), [](::Player& p) {
+        auto& playerState = MenuState::getInstance().get(p.getRealName());
+        playerState.airPlacementEnabled = !playerState.airPlacementEnabled;
+        showPage(p, Page::Experimental);
+    });
+    appendBack(menu, Page::About);
 }
 
 
@@ -1012,6 +1027,9 @@ void showPage(::Player& player, Page page) {
         return;
     case Page::About:
         buildAbout(menu);
+        break;
+    case Page::Experimental:
+        buildExperimental(menu, state);
         break;
     default:
         buildMain(menu);

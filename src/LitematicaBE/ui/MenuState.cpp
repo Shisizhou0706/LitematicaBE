@@ -32,6 +32,8 @@ char const* pageName(Page page) {
         return "about";
     case Page::Materials:
         return "materials";
+    case Page::Experimental:
+        return "experimental";
     }
     return "?";
 }

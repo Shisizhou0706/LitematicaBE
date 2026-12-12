@@ -209,16 +209,20 @@ void ProjectionManager::requestRepaintAt(std::int32_t x, std::int32_t y, std::in
     }
 }
 
-bool ProjectionManager::targetBlockAt(std::int32_t x, std::int32_t y, std::int32_t z, ::Block const*& out) const {
+bool ProjectionManager::targetBlockAt(
+    std::int32_t x, std::int32_t y, std::int32_t z, ::Player const& player, ::Block const*& out, bool shownOnly
+) const {
     out               = nullptr;
     bool inProjection = false;
+    auto const dimension = static_cast<std::int32_t>(player.getDimensionId());
+    auto const name = player.getRealName();
     for (auto const& [id, session] : mSessions) {
         (void)id;
-        if (!session->active()) {
+        if (!session->active() || session->dimension() != dimension || !session->visibleTo(name)) {
             continue;
         }
         ::Block const* cell = nullptr;
-        if (!session->targetCell(x, y, z, cell)) {
+        if (!session->targetCell(x, y, z, cell, shownOnly)) {
             continue;
         }
         inProjection = true;

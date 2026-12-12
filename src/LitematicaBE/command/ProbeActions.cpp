@@ -399,6 +399,17 @@ void printProbe(::CommandOutput& output) {
         output.error("映射表未加载：{}", map.lastError());
     }
 
+    auto const easyStats = easyplace::stats();
+    output.success(
+        "虚空放置：请求 {} / 限速拦截 {} / 落地 {}",
+        easyStats.airRequests,
+        easyStats.airThrottled,
+        easyStats.airPlaced
+    );
+    if (easyStats.airShortestGapMs > 0) {
+        output.success("虚空放置：同一玩家最短落地间隔 {} ms", easyStats.airShortestGapMs);
+    }
+
     output.success("§7/lit info <file> 看投影统计；/lit load <file> 铺投影；/lit share 改可见性§r");
 }
 

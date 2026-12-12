@@ -1,4 +1,5 @@
 #include "LitematicaBE/mapping/JavaBlockMap.h"
+#include "LitematicaBE/mapping/RedstonePlacement.h"
 
 #include <iostream>
 #include <stdexcept>
@@ -97,6 +98,10 @@ int main(int argc, char** argv) {
         auto const unlitTorch = map.map("redstone_torch", {{"lit", "false"}});
         check(unlitTorch.primary.name == "minecraft:unlit_redstone_torch" && unlitTorch.unsupportedKeys.empty()
             && unlitTorch.primary.states == StatePairs{{"torch_facing_direction", "top"}}, "unlit floor torch");
+        auto const placeTorch = inactiveRedstonePlacement(unlitTorch.primary);
+        check(placeTorch && placeTorch->name == "minecraft:redstone_torch"
+            && placeTorch->states == unlitTorch.primary.states, "unlit torch uses held item placement");
+        check(!inactiveRedstonePlacement(litTorch.primary), "lit torch already uses held item placement");
         checkStates("torch", {}, {{"torch_facing_direction", "top"}});
         checkStates("copper_torch", {{"facing", "east"}}, {{"torch_facing_direction", "east"}});
         checkStates("unlit_redstone_torch", {{"facing", "west"}}, {{"torch_facing_direction", "west"}});
@@ -140,6 +145,9 @@ int main(int argc, char** argv) {
             auto const daylight = map.map("daylight_detector", {{"inverted", active ? "true" : "false"}, {"power", "10"}});
             check(daylight.primary.name == (active ? "minecraft:daylight_detector_inverted" : "minecraft:daylight_detector")
                 && daylight.primary.states == StatePairs{{"redstone_signal", "10"}}, "daylight detector inversion and strength");
+            auto const placeDaylight = inactiveRedstonePlacement(daylight.primary);
+            check(placeDaylight && placeDaylight->name == daylight.primary.name
+                && placeDaylight->states == StatePairs{{"redstone_signal", "0"}}, "daylight placement retains inversion");
             for (auto const* facing : {"north", "east", "south", "west"}) {
                 auto const comparator = map.map("comparator", {
                     {"facing", facing}, {"mode", active ? "subtract" : "compare"}, {"powered", active ? "true" : "false"},
@@ -149,6 +157,11 @@ int main(int argc, char** argv) {
                         {"minecraft:cardinal_direction", facing},
                         {"output_lit_bit", active ? "1" : "0"}, {"output_subtract_bit", active ? "1" : "0"},
                     }, "comparator ID and state");
+                auto const placement = inactiveRedstonePlacement(comparator.primary);
+                check(active ? (placement && placement->name == "minecraft:unpowered_comparator"
+                        && placement->states == StatePairs{
+                            {"minecraft:cardinal_direction", facing}, {"output_lit_bit", "0"}, {"output_subtract_bit", "1"},
+                        }) : !placement, "comparator placement retains mode and facing");
             }
         }
         auto const prismarine = map.map("prismarine_bricks_stairs", {{"facing", "north"}, {"half", "top"}});
@@ -160,10 +173,42 @@ int main(int argc, char** argv) {
         check(repeater.primary.states == StatePairs{
             {"minecraft:cardinal_direction", "east"}, {"repeater_delay", "3"},
         }, "repeater state");
+        auto const placeRepeater = inactiveRedstonePlacement(repeater.primary);
+        check(placeRepeater && placeRepeater->name == "minecraft:unpowered_repeater"
+            && placeRepeater->states == repeater.primary.states, "repeater placement retains facing and delay");
         auto const observer = map.map("observer", {{"facing", "up"}, {"powered", "true"}});
         check(observer.primary.states == StatePairs{
             {"minecraft:facing_direction", "up"}, {"powered_bit", "1"},
         }, "observer state");
+        auto const placeObserver = inactiveRedstonePlacement(observer.primary);
+        check(placeObserver && placeObserver->states == StatePairs{
+            {"minecraft:facing_direction", "up"}, {"powered_bit", "0"},
+        }, "observer placement clears pulse");
+        auto const wire = inactiveRedstonePlacement({"minecraft:redstone_wire", {
+            {"minecraft:redstone_signal", "12"}, {"redstone_east", "up"},
+        }});
+        check(wire && wire->states == StatePairs{{"minecraft:redstone_signal", "0"}, {"redstone_east", "up"}},
+            "native wire placement retains shape");
+        auto const lamp = inactiveRedstonePlacement({"minecraft:lit_redstone_lamp", {}});
+        check(lamp && lamp->name == "minecraft:redstone_lamp" && lamp->states.empty(), "native lamp placement");
+        for (auto const* lit : {"false", "true"}) {
+            auto const javaLamp = map.map("redstone_lamp", {{"lit", lit}});
+            auto const placeLamp = inactiveRedstonePlacement(javaLamp.primary);
+            check(placeLamp && placeLamp->name == "minecraft:redstone_lamp" && placeLamp->states.empty(),
+                "Java lamp placement uses a stateless Bedrock block");
+        }
+        auto const piston = inactiveRedstonePlacement({"minecraft:sticky_piston", {
+            {"extended_bit", "1"}, {"facing_direction", "2"},
+        }});
+        check(piston && piston->states == StatePairs{{"facing_direction", "2"}}
+            && isPistonExtensionBlock(map.map("piston_head", {{"type", "sticky"}}).primary.name),
+            "extended piston places its base and retains facing");
+        check(!inactiveRedstonePlacement({"minecraft:oak_trapdoor", {{"open_bit", "1"}}})
+            && !inactiveRedstonePlacement({"custom:stone_button", {{"button_pressed_bit", "1"}}}),
+            "non-redstone and custom states retain their values");
+        check(redstonePlacementItemName(placeRepeater->name) == "minecraft:repeater"
+            && redstonePlacementItemName("minecraft:powered_comparator") == "minecraft:comparator"
+            && redstonePlacementItemName(wire->name) == "minecraft:redstone", "redstone placement item IDs");
         auto const furnace = map.map("furnace", {{"facing", "west"}, {"lit", "true"}});
         check(furnace.primary.name == "minecraft:lit_furnace" && furnace.primary.states == StatePairs{
             {"minecraft:cardinal_direction", "west"},

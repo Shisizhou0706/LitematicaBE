@@ -9,7 +9,9 @@
 class Block;
 class BlockType;
 class Inventory;
+class ItemStack;
 class ItemStackBase;
+class Player;
 
 namespace litematicabe::core::place {
 
@@ -45,7 +47,7 @@ public:
     explicit ShulkerMaterialIndex(::Inventory& inventory) : mInventory(inventory) {}
 
     [[nodiscard]] int findSlot(::BlockType const& type);
-    [[nodiscard]] bool takeOne(::BlockType const& type, int slot);
+    [[nodiscard]] ::ItemStack extractOne(::BlockType const& type, int slot);
     void invalidate();
 
 private:
@@ -61,6 +63,17 @@ private:
     std::unordered_map<std::string, std::vector<Slot>> mSlots;
     bool mBuilt{};
 };
+
+enum class EquipResult { Ready, Changed, Missing, NoSpace };
+enum class HotbarSelection { KeepCurrent, PreferMatching };
+
+[[nodiscard]] EquipResult equipPlacementItem(
+    ::Player& player,
+    ::Block const& target,
+    ShulkerMaterialIndex& shulkers,
+    HotbarSelection selection,
+    bool creativeSupply
+);
 
 [[nodiscard]] bool isFluidType(::BlockType const& type);
 

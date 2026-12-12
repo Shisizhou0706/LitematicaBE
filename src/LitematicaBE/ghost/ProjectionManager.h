@@ -46,8 +46,11 @@ public:
 
     void requestRepaintAt(std::int32_t x, std::int32_t y, std::int32_t z, std::int32_t dimension);
 
-    // 返回 false 表示坐标不在投影内。命中时 out 仍可能为空，表示解析失败。
-    [[nodiscard]] bool targetBlockAt(std::int32_t x, std::int32_t y, std::int32_t z, ::Block const*& out) const;
+    // 返回 false 表示坐标不在该玩家可用的投影内。命中时 out 仍可能为空，表示解析失败。
+    [[nodiscard]] bool targetBlockAt(
+        std::int32_t x, std::int32_t y, std::int32_t z, ::Player const& player, ::Block const*& out,
+        bool shownOnly = false
+    ) const;
 
     // 放下真方块后标记已填充，下一刻同步真方块并补发相邻虚影。
     void onCellFilled(std::int32_t x, std::int32_t y, std::int32_t z, ::Player& player);

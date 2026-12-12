@@ -59,6 +59,10 @@ struct Stats {
     std::uint64_t denied{};           // 背包没有目标物品，拒绝放置
     std::uint64_t accounted{};        // 完成净额修正的次数
     std::uint64_t accountMissing{};   // 修正时目标物品不足（不守恒，已计数）
+    std::uint64_t airRequests{};
+    std::uint64_t airThrottled{};
+    std::uint64_t airPlaced{};
+    std::int64_t  airShortestGapMs{}; // 同一玩家两次成功落地的最短间隔，0 表示尚无样本。
 };
 
 [[nodiscard]] Stats stats();

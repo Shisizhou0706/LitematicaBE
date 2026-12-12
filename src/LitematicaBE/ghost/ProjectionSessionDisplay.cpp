@@ -127,7 +127,7 @@ std::size_t ProjectionSession::clear(::CommandOutput& output, ::Player* player) 
 
 bool ProjectionSession::setDisplayLayers(::CommandOutput& output, ::Player* player, LayerRange range) {
     if (!mActive) {
-        output.error("没有活动会话：先 /lit load <file> [x y z]");
+        output.error("没有活动会话：先加载一个投影");
         return false;
     }
     if (range.to < mBounds.from || range.from > mBounds.to) {
@@ -169,6 +169,7 @@ bool ProjectionSession::setDisplayLayers(::CommandOutput& output, ::Player* play
     mShownIndices = std::move(indices);
     mShownBatchEnds = std::move(batchEnds);
     mShown = range;
+    mLastShown = range;
     mWireframeHidden = false;
     refreshWireframe();
     return true;
@@ -250,7 +251,7 @@ std::size_t ProjectionSession::showLayers(
         }
         return true;
     });
-    auto const visibility = privateMode() ? "｜§e私有：只发给你自己§r" : "";
+    auto const visibility = privateMode() ? "｜§e私有：只发给自己§r" : "";
     if (players == 0) {
         output.success("§b[层就绪]§r 层 {}~{}：{} 个投影格，{} 批（当前没有可见玩家）{}",
                        range.from, range.to, mShownIndices.size(), mShownBatchEnds.size(), visibility);
@@ -269,6 +270,20 @@ std::size_t ProjectionSession::prepareLayers(::CommandOutput& output, std::int32
     output.success("§b[层就绪]§r 层 {}~{}：{} 个投影格，{} 批（待发送）",
                    range.from, range.to, mShownIndices.size(), mShownBatchEnds.size());
     return mShownBatchEnds.size();
+}
+
+void ProjectionSession::reloadDisplay(::CommandOutput& output, ::Player& player) {
+    if (!acceptsViewer(player)) {
+        output.error("当前玩家无法在此维度查看这份投影");
+        return;
+    }
+    if (mShownBatchEnds.empty()) {
+        auto const range = mLastShown.value_or(mBounds);
+        showLayers(output, player, range.from, range.to);
+        return;
+    }
+    sendCachedTo(player);
+    output.success("已启动 #{} {} 的当前显示层重发", mId, mLabel);
 }
 
 void ProjectionSession::sendCachedTo(::Player& player) {
